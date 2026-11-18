@@ -1,88 +1,59 @@
 # prompt
 
 ```text
-/publish 下面我们规划前端设计模式系列的第12篇文章，具体如下：
+/publish 下面我们规划端运维系列的第1篇文章，具体如下：
 {{
 ## 知识点范围
 
-### 第 11 篇：策略模式：从表单校验到 Hook 封装的算法替换术
+### 第 01 篇：Linux 基础与文件系统：发行版脉络/FHS 目录结构/权限位与 inode/常用命令实战
 
-**副标题**：把"算法"封装成可互换的对象，让调用方不知道也不关心用的是哪一种
+**副标题**：从"为什么有这么多发行版"到"一切皆文件"的目录组织哲学，再到权限位背后的 inode 数据结构
 
-#### 一、场景切入
+#### 一、使用与实践
 
-- 医疗平台的药品搜索排序：可以按"价格升序"、"销量降序"、"综合评分"、"距离"排序，每种排序逻辑都是一个策略，用户切换时直接替换策略对象，排序函数本身不变
-- 处方表单校验：普通处方、精神类处方、麻醉处方有不同的校验规则，用策略模式把校验规则从表单逻辑里剥离，各规则独立可测
+- `uname -a`/`cat /etc/os-release` 查看当前系统内核版本与发行版信息
+- `ls -li`/`stat file` 查看文件的 inode 号与详细元信息
+- `ls -l` 权限位字符（`drwxr-xr-x`）的逐位含义现场解读
+- `df -h`/`du -sh`/`lsblk` 查看磁盘挂载与占用情况
+- 医院 HIS 系统部署脚本里常见的目录约定：应用装在 `/opt/his-api`，日志写到 `/var/log/his-api`，配置放 `/etc/his-api`——现场对照 FHS 规范逐条解释为什么这么放
 
-#### 二、意图与本质
+#### 二、设计与原理
 
-- **意图**：定义一系列算法，将每一个封装起来，并使它们可以相互替换——调用方只面向策略接口编程，不依赖具体算法实现（DIP + OCP 的直接体现）
-- 解决的核心矛盾："同一功能多种算法"与"切换/新增算法不能改调用方"之间的张力
+- **发行版脉络**：Linux 严格来说只是一个内核，发行版是"内核 + 包管理 + 一套用户空间工具"的组合——按包管理谱系可以分成三条主线：Debian 系（Debian/Ubuntu，`apt`/`dpkg`）、RHEL 系（RHEL/CentOS/Rocky Linux，`yum`/`dnf`/`rpm`）、其他独立谱系（Alpine 用 `apk`，体积极小，是容器镜像的常见基础镜像）——理解这条谱系关系，才能看懂"同一个命令在不同发行版上包名/参数不一样"的根本原因
+- **FHS（Filesystem Hierarchy Standard）目录结构**（重点）：`/bin`/`/sbin` 系统命令，`/etc` 配置文件，`/var` 运行时可变数据（日志/缓存/PID 文件），`/opt` 第三方独立软件包，`/home` 用户目录，`/tmp` 临时文件（重启清空），`/proc`/`/sys` 是内核向用户空间暴露的虚拟文件系统（不占用磁盘，实时反映内核状态）——记住这套规范不是死记硬背路径，而是理解"数据的生命周期和用途决定了它该放哪"这条设计原则
+- **一切皆文件**：Linux 把设备（`/dev/sda`）、进程信息（`/proc/1/status`）、内核参数（`/sys/class/...`）都抽象成文件路径，统一用同一套系统调用（`open`/`read`/`write`）访问——这是"进程排查为什么要看 `/proc/<pid>/`"这类操作背后的设计哲学
+- **inode 与文件权限位**（重点）：文件名只是目录项里指向 inode 的一个映射，inode 本身存储文件的元信息（权限、所有者、大小、数据块指针），不存储文件名——这解释了"硬链接为什么两个不同路径指向同一份数据"（共享同一个 inode）、"删除一个文件为什么只是删掉目录项而不一定立即释放磁盘空间"（inode 的链接计数归零才真正释放）；权限位 `rwx` 分别对 owner/group/other 三组身份生效，对目录而言 `x` 权限的含义是"能否 `cd` 进入并列出内部文件的 inode 信息"，不同于对普通文件的"可执行"含义，这个目录/文件语义差异是高频面试混淆点
+- **软链接与硬链接的本质区别**：硬链接是"多个目录项共享同一个 inode"，不能跨文件系统，删除源文件不影响硬链接；软链接是"一个独立的文件，内容是目标路径的字符串"，可以跨文件系统，删除源文件会导致软链接失效（悬空链接）
 
-#### 三、结构与角色
+#### 三、配置解析
 
-```mermaid
-classDiagram
-    class Context {
-        -strategy: Strategy
-        +execute()
-    }
-    class Strategy {
-        <<interface>>
-        +algorithm()
-    }
-    class ConcreteStrategyA {
-        +algorithm()
-    }
-    class ConcreteStrategyB {
-        +algorithm()
-    }
-    Context --> Strategy
-    Strategy <|.. ConcreteStrategyA
-    Strategy <|.. ConcreteStrategyB
-```
+1. FHS 规范全文：Linux Foundation `Filesystem Hierarchy Standard` 3.0 — 各顶级目录用途的正式定义
+2. `man 7 inode`（Linux man-pages 项目）— inode 结构字段详解
+3. `man 1 ls`/`man 1 chmod` — 权限位显示格式与修改语法规范
 
-- **Strategy**（策略接口）/ **ConcreteStrategy**（具体算法）/ **Context**（上下文，持有策略，委托执行）
-- JavaScript 一等函数下的简化：策略不需要封装成 class，直接用函数对象 `Map<string, (data: T) => R>` 作为策略注册表
+#### 四、实践演示与验证
 
-#### 四、核心实现
+在本机或云主机上创建一个文件，用 `ls -li` 记录其 inode 号；用 `ln file file_hard` 创建硬链接，`ln -s file file_soft` 创建软链接，再用 `ls -li` 对比三者的 inode 号（硬链接与源文件相同，软链接是新的 inode）；删除源文件后分别用 `cat file_hard` 和 `cat file_soft` 验证硬链接依然能访问数据、软链接变成悬空链接。
 
-```typescript
-// 校验策略注册表（函数式版）
-type ValidateStrategy = (value: string) => string | null;
-const prescriptionValidators: Record<string, ValidateStrategy> = {
-  normal: (v) => v.trim() ? null : '不能为空',
-  controlled: (v) => /^[A-Z]{2}\d{6}$/.test(v) ? null : '格式不符合管制药品规范',
-  anesthetic: (v) => v.length >= 20 ? null : '麻醉药品处方编号不足20位',
-};
-function validate(type: string, value: string) {
-  return prescriptionValidators[type]?.(value) ?? null;
-}
-```
+#### 五、参考
+- https://refspecs.linuxfoundation.org/FHS_3.0/fhs-3.0.html
+- https://man7.org/linux/man-pages/man7/inode.7.html
+- https://man7.org/linux/man-pages/man1/chmod.1.html
 
-#### 五、易混淆辨析
-
-- **策略 vs if-else**：`if (type === 'price') sort by price; else if ...` 每新增一种排序就要改函数内部——违反 OCP；策略模式新增排序只加一个策略类，调用方零改动
-- **策略 vs 状态模式**（辨析，为第 14 篇埋点）：策略模式的"策略"是由外部传入的（调用方决定用哪个），状态模式的"状态"是内部自主迁移的（对象自己管理自己用哪个）——**谁决定切换**是核心区分点
-
-#### 六、前端工程落地
-
-- 笔记中 jQuery `animate` 的 easing（swing/linear）是策略模式
-- Zod / yup 等校验库的 schema 设计（策略模式的实际应用）
-- 表单校验规则剥离（普通/管制/麻醉三种处方各自独立可测）
-
-#### 七、面试高频问
-
-- 策略模式和状态模式的区别是什么？（策略由外部注入，状态由内部迁移）
-- 用 if-else 实现多种算法和用策略模式实现有什么本质区别？
-- JavaScript 里不用 class 怎么实现策略模式？
-
+**面试核心问**：
+- Linux 内核和发行版是什么关系？主流发行版按包管理可以分成哪几条谱系？
+- FHS 规范里 `/etc`、`/var`、`/opt` 分别存放什么类型的数据，设计依据是什么？
+- inode 和文件名是什么关系？硬链接和软链接的本质区别是什么？
+- 目录的 `x` 权限位和普通文件的 `x` 权限位含义有什么不同？
 
 ---
 
 ## 已有笔记
 
-- @docs\notes\11 design\05 行为模式\19 策略模式.md
+- @docs\notes\11 design\05 行为模式\15 中介者模式_.md
+- @docs\notes\11 design\05 行为模式\16 备忘录模式_.md
+- @docs\notes\11 design\05 行为模式\21 访问者模式_.md
+- @docs\notes\11 design\05 行为模式\22 解释器模式_.md
 
 ## plans 地址
 
