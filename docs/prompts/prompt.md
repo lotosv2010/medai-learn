@@ -50,25 +50,28 @@
 
 ## 已有笔记
 
-- @docs\notes\11 design\05 行为模式\15 中介者模式_.md
-- @docs\notes\11 design\05 行为模式\16 备忘录模式_.md
-- @docs\notes\11 design\05 行为模式\21 访问者模式_.md
-- @docs\notes\11 design\05 行为模式\22 解释器模式_.md
+- @docs\notes\12 ops\01 Linux\01 Linux.md
 
 ## plans 地址
 
-- @docs\plans\08 design-patterns-series-outline.md
+- @docs\plans\10 frontend-ops-series-outline.md
 
 ## 规则
 
-- 笔记只关注 @docs\notes\11 design 目录下的，其他目录禁止自行读取
+- 笔记只关注 @docs\notes\12 ops 目录下的，其他目录禁止自行读取
 - 补全内容（保留原有内容，只增不删），保留图片，一些知识点的说明图片可以从网络上获取，尽量使用图片加以说明，这样跟容易学习和理解
-- 将整理后的内容生成公众号文章，输出到 @docs\articles\11 design
+- 将整理后的内容生成公众号文章，输出到 @docs\articles\12 ops
 - 文章结构：先出大纲等我确认，再逐节写作
 }}
 ，注意⚠️：
-- 本系列 适用于 5-10年的开发者，想要系统性的学习，并且想要完全掌握 设计模式 相关 的开发者。
-- 保留笔记完整代码和图片，样式格式保持一致和这篇@docs\articles\11 design\2026-10-28-uml-and-design-patterns-overview.md，不读我没要求到的文件；
+- 本系列 适用于 5-10年的开发者，想要系统性的学习，并且想要完全掌握 前端运维 相关 的开发者。
+- 保留笔记完整代码和图片，一些笔记中没有的配图从网络上搜索。
+- 样式格式保持一致和这篇@docs\articles\11 design\2026-10-28-uml-and-design-patterns-overview.md，不读我没要求到的文件；
 - 可以根据你的经验和最佳实践查漏补缺；主线要明确清晰；每个知识点都要由浅入深的彻底讲透，讲明白。
 
+```
+
+
+```text
+ /publish 根据大纲@docs\roadmap\ai-phase-03-context-engineering-outline.md 和学习路线@docs\roadmap\ai-agent-learning-roadmap.md，规划第三阶段第3篇文章(第 03 篇：上下文压缩：多轮对话不越聊越超预算)，公众号不支持 mermaid，直接从网络上搜索图片，案例代码不需要太复杂，只要简短讲解清楚就行，参考@labs\phase2-api\02-sse-server, 先讲概念-再讲应用-再讲原理-再写案例代码-再讲扩展-再总结-再面试-再参考 按照这条主线规划文章
 ```
