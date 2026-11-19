@@ -22,12 +22,15 @@
     "p2-sdk-test": "tsx --test phase2-api/07-concurrency-sdk/contract.test.ts",
     "p3-prompt": "tsx phase3-context/01-prompt-asset/index.ts",
     "p3-assemble": "tsx phase3-context/02-context-assembly/index.ts",
-    "p3-compress": "tsx phase3-context/03-context-compression/index.ts"
+    "p3-compress": "tsx phase3-context/03-context-compression/index.ts",
+    "p3-memory": "tsx phase3-context/04-memory/index.ts"
   },
   "dependencies": {
-    "gpt-tokenizer": "^4.1.0"
+    "gpt-tokenizer": "^4.1.0",
+    "pg": "^8.13.1"
   },
   "devDependencies": {
+    "@types/pg": "^8.11.10",
     "@types/node": "^22.7.0",
     "esbuild": "^0.24.0",
     "tsx": "^4.20.0",

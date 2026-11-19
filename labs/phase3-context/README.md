@@ -11,7 +11,7 @@
 | 01 Prompt 工程进阶 | `prompts.ts` | 可版本化的 Prompt 模板（v1/v2/v3 + 回归用 v4） |
 | 02 上下文组装 | `assemble.ts` | 六类内容的预算统计 + 顺序排布（`measureBudget` / `assemble`） |
 | 03 上下文压缩 | `compress.ts`（已建） | 历史瘦身：摘要化 / 滑动窗口 / 关键信息提取 |
-| 04 记忆系统 | `memory.ts`（待建） | 跨会话事实的写入 / 检索 / 遗忘更新 |
+| 04 记忆系统 | `memory.ts`（已建） | 跨会话事实的写入 / 检索 / 遗忘更新（`InMemoryStore` + `PgVectorStore` 双实现） |
 | 05 Prompt Caching | `cost.ts`（待建） | 缓存命中收益估算（hit/miss token 计数） |
 | 06 长上下文策略 | `long-doc.ts`（待建） | 分段摘要 / 定位后精读 |
 
@@ -31,8 +31,9 @@
 | `01-prompt-asset/` | 三版 Prompt 对照 + 最小版本管理器回归 | `pnpm --filter @medai/labs p3-prompt` |
 | `02-context-assembly/` | 预算分配表 + temperature 隐藏变量对照 | `pnpm --filter @medai/labs p3-assemble` |
 | `03-context-compression/` | 三种历史策略的 token 增长 + 过敏事实是否保住 | `pnpm --filter @medai/labs p3-compress` |
+| `04-memory/` | 写入 → 跨会话检索 → 遗忘更新（内存版 + pgvector 版） | `pnpm --filter @medai/labs p3-memory` |
 
-（03~06 待建，脚本名依次为 `p3-compress` / `p3-memory` / `p3-cache` / `p3-long`）
+（05~06 待建，脚本名依次为 `p3-cache` / `p3-long`）
 
 ## 跑之前
 
