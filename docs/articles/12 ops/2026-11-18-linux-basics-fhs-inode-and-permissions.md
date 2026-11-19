@@ -106,9 +106,13 @@ Linux 本身只是内核，由 Linus Torvalds 发起并维护，负责进程调�
 | `/tmp` | 临时文件，多数发行版开机清空 | 进程的临时套接字、编辑器临时文件 |
 | `/dev` | 设备文件 | `/dev/sda`、`/dev/null` |
 | `/proc`、`/sys` | 内核暴露的虚拟文件系统，第三章展开 | `/proc/meminfo` |
+| `/run` | 开机后生成的运行时数据，重启即清空 | `/run/nginx.pid`、`/run/systemd` |
+| `/srv` | 本机对外提供服务的数据 | 网站内容、FTP 目录 |
 | `/mnt`、`/media` | 临时挂载点、可移动设备的自动挂载点 | U 盘、光盘 |
 | `/boot` | 内核镜像和引导相关文件 | `vmlinuz-*`、`initramfs-*` |
 | `/lib`、`/lib64` | 启动阶段必需的共享库 | `ld-linux-x86-64.so.2` |
+
+笔记里还列了 `/misc`（磁带机的自动挂载点），这是 autofs 时代的遗留目录，现代发行版基本不创建它，看到时知道它的来历即可，不用记。
 
 ### 用 HIS 部署来理解为什么要分家
 
@@ -224,6 +228,24 @@ Linux 不靠扩展名判断文件类型。`ls -l` 第一列的第一个字符就
 
 所以 `.sh`、`.conf`、`.rpm` 这些扩展名，是**给人看的约定**。删掉 `deploy.sh` 的后缀改成 `deploy`，它照样可以执行，只要有 `x` 权限且开头有正确的解释器声明。笔记里列的那些扩展名，是为了让管理员一眼看出用途，系统本身并不依赖它们。
 
+### 查漏补缺：大小写敏感、`file` 命令与扩展名的真实分工
+
+笔记在对比 Windows 时还提了两条，日常里极易被忽略，但每一条都能变成线上事故：
+
+- **Linux 严格区分大小写。** `App.log` 和 `app.log` 是两个文件，`/etc/Nginx` 和 `/etc/nginx` 是两个路径。三个高频翻车场景：从 Windows/Mac 拷过来的部署脚本路径大小写写错；MySQL 在 Linux 上表名默认区分大小写（`lower_case_table_names=0`），开发在大小写不敏感的系统上建了 `Users` 表，上线后 SQL 写 `users` 就报「表不存在」；在大小写不敏感的文件系统上，只改文件名大小写的重命名会被 Git 当成「没有变化」，要用 `git mv a.txt A.txt` 才能提进仓库。
+- **Windows 的可执行文件不能直接在 Linux 上跑。** 这不是扩展名问题，而是系统调用和动态库完全不同：`.exe` 依赖 Win32 API 和 `kernel32.dll` 这一套，Linux 提供的是 POSIX 接口。Wine 是兼容层（把调用翻译过去），不是虚拟机；WSL 则是干脆在 Windows 上跑了真实的 Linux 内核。容器时代这条更明显：Linux 镜像里的程序只能是 Linux 程序，Windows 容器的宿主必须是 Windows。
+- **服务器默认不带图形界面，这是刻意的。** 同配置的机器，跑一套 GNOME 桌面要多吃几百 MB 内存和一整批常驻进程；更重要的是，图形栈（X11、桌面会话、显示管理器）是攻击面里占比很大的一块。所以服务器装的经常只是「最小化安装（Minimal）」，只有字符界面。这也是 SSH 成为运维标配的原因：绝大多数操作只要一个 shell 就够了，图形界面在需要时再单独装。
+
+还有一条：**判断文件类型靠内容，不靠后缀。** 拿不准一个文件是什么，用 `file`，它读的是文件头部的**魔数**（magic number）：
+
+```bash
+file /usr/bin/ls        # ELF 64-bit LSB executable
+file /etc/hosts         # ASCII text
+file deploy             # Bourne-Again shell script, ASCII text executable
+```
+
+所以「去掉 `.sh` 后缀就跑不起来」是错觉——只要还有 `x` 权限、开头还有 `#!/bin/bash`，它照样执行；反过来，一个叫 `deploy.sh` 的纯文本文件，没有 `x` 权限就是跑不了。**权限决定能不能执行，内容决定怎么执行，后缀只决定人怎么读。**
+
 > **面试官**：请讲一个「一切皆文件」在真实排查中帮到你的例子。
 >
 > **标准答案**：服务进程 CPU 异常，可以先 `ls -l /proc/<PID>/fd` 看它打开了哪些文件和网络连接，再 `cat /proc/<PID>/status` 看内存状态。不需要安装额外工具，因为观察进程的接口本身就是文件。
@@ -294,6 +316,24 @@ ls -li /etc/hosts
 ```
 
 第一列 `1310733` 就是 inode 号，`-rw-r--r--` 是类型和权限，紧跟的 `1` 是硬链接计数，之后依次是所有者、所属组、大小、修改时间和文件名。
+
+### 查漏补缺：为什么目录的链接计数至少是 2
+
+用 `-d` 看一个目录本身，链接计数从来不是 1：
+
+```bash
+ls -ld /var /var/log /var/log/nginx
+```
+
+```text
+drwxr-xr-x 14 root root 4096 Nov 18 09:00 /var
+drwxrwxr-x 12 root root 4096 Nov 18 09:00 /var/log
+drwxr-xr-x  2 root root 4096 Nov 10 17:30 /var/log/nginx
+```
+
+规律是：**目录的链接数 = 它直接子目录的数量 + 2**。`/var/log/nginx` 没有任何子目录，所以链接数是 `2`；`/var` 有 12 个直接子目录，链接数就是 `14`。多出来的两个，是目录里的 `.`（指向自己）和 `..`（指向父目录）——它们不是特殊符号，而是货真价实的硬链接目录项。每 `mkdir` 一个子目录，父目录就多一个来自该子目录的 `..`，链接数加 1。反过来，看到某个目录的链接数，也能反推它有多少个直接子目录。
+
+这条也解释了「为什么目录不能做硬链接」：给目录建硬链接会让目录树出现环，`find`、`du`、备份程序都可能陷进死循环。内核直接禁止（`ln -d` 只允许超级用户尝试，且多数系统仍会失败），软链接则没有这个限制，因为它只是路径字符串，不参与 inode 计数。
 
 ### 删除文件的真实过程
 
@@ -588,8 +628,26 @@ Linux 会自动识别硬件，并以设备文件的形式放在 `/dev` 下：
 | 光驱 | `/dev/cdrom` 或 `/dev/sr0` |
 | 软盘 | `/dev/fd[0-1]` |
 | 打印机（25 针） | `/dev/lp[0-2]` |
+| 打印机（USB） | `/dev/usb/lp[0-15]` |
+| 鼠标 | `/dev/mouse`（通常是指向 `/dev/input/mouse0` 的软链接） |
 
 命名规则是按发现顺序分配：第一块 SATA 硬盘是 `sda`，它的第一个分区是 `sda1`，以此类推。注意：**这个名字不是稳定的**，插拔设备、调整 BIOS 顺序后可能变化，所以生产上配置 `fstab` 时应该用 UUID 而不是设备名。
+
+### 扇区、块与簇：三个层级的单位，别混为一谈
+
+在讲 MBR 之前，先把三个「存储最小单位」分清，面试里常被追问「块和扇区有什么区别」：
+
+| 单位 | 属于谁 | 典型大小 | 说明 |
+|---|---|---|---|
+| 扇区（sector） | 硬盘硬件 | 512 B（新盘物理扇区常为 4 KB，称 4Kn） | 硬盘上最小的**读写**单位，由硬件决定，操作系统改不了 |
+| 块（block） | 文件系统 | 4 KB（`stat` 里的 `IO Block`） | 文件系统分配空间的单位，一个块通常等于 8 个传统扇区 |
+| 簇（cluster） | Windows 的文件系统 | 4 KB 起，随分区大小变化 | 微软体系的术语，FAT/NTFS 里「一组扇区」的分配单位 |
+
+由此得到三个常见结论：
+
+- **一个 1 字节的文件也占一个块。** 所以 `du` 统计的永远比 `ls -l` 显示的实际内容大，差额就是块内碎片（小文件越多，浪费越多）。
+- **物理扇区与逻辑扇区不是一回事。** 操作系统看到的是逻辑扇区（默认 512 B），硬盘内部的物理扇区可能是 4 KB。中间这层映射还承担了**坏扇区重映射**：某个物理扇区坏了，硬盘固件会把逻辑地址悄悄重定向到备用扇区，系统层完全无感，硬盘寿命因此延长——但坏道数量可以从 SMART 信息里看出来。
+- **「块」在 Linux 文档里就对应 Windows 的「簇」。** 换系统时不要被两个词绕晕。
 
 ### 分区与 MBR
 
@@ -599,7 +657,71 @@ Linux 会自动识别硬件，并以设备文件的形式放在 `/dev` 下：
 - 中间 64 字节：**分区表**，最多 4 项，每项 16 字节，记录每个主分区的类型、起止位置和扇区数。
 - 最后 2 字节：签名 `0x55AA`，表明这个磁盘可以用于启动。
 
+那 16 个字节的每一项是这样排的，知道它才能看懂 `fdisk -l` 里那些奇怪的数字：
+
+| 字节偏移 | 长度 | 含义 |
+|---|---|---|
+| 0 | 1 | 分区状态：`0x80` 表示激活分区（可引导），`0x00` 表示普通分区。**四个分区里只能有一个是 `0x80`** |
+| 1–3 | 3 | 分区起始的物理地址：柱面（Cylinder）、磁头（Heads）、扇区号（Sector），即 CHS 寻址 |
+| 4 | 1 | 分区类型：`0x83` Linux、`0x82` Linux swap、`0x8e` Linux LVM、`0x07` NTFS、`0x0b` FAT32 |
+| 5–7 | 3 | 分区结束的物理地址（同样 CHS） |
+| 8–11 | 4 | 起始扇区的 **LBA**（逻辑块地址），现代系统实际用的是这个 |
+| 12–15 | 4 | 该分区的扇区总数 |
+
+两个结论：
+
+- **改 `fdisk` 里的 `82` 就是改这张表的第 4 个字节。** 所以「把分区类型改成 swap」不是格式化，只是打了个标签告诉系统「这块是 swap」，真正的格式化是 `mkswap`。
+- **CHS 那 3 个字节是很老的寻址方式，最大只能摸到约 8 GB。** 今天真正起作用的是后面 4 字节的 LBA 扇区数：`2^32 × 512 B = 2 TB`，这正是 MBR 的容量天花板。所以「MBR 最多 2 TB」不是分区表项数的限制，而是**记录扇区数的位宽**的限制——扩容到 4 字节以上，就是 GPT 做的事之一。
+
 启动流程是：BIOS 自检后，读取启动设备的 MBR，执行引导代码，找到激活分区，再由 VBR（卷引导记录）加载内核，内核启动后第一个运行的进程是 `init`（或 `systemd`），PID 为 1。
+
+这一条链路值得完整走一遍，因为排查「服务器起不来」时，你判断的是「它卡在哪一段」：
+
+```text
+通电 → BIOS/UEFI 读取 ROM 中的固件程序
+     → POST 硬件自检（内存、CPU、显卡；失败时主板蜂鸣）
+     → 按「启动顺序（Boot Sequence）」逐个尝试设备
+     → 读取该设备第一个扇区（512 B = MBR），检查末两字节是否为 0x55AA
+     → 是则执行 MBR 里的引导代码，转入「激活分区」的第一个扇区（VBR）
+     → 引导程序（GRUB/LILO）加载 /boot 下的内核（vmlinuz-*）与 initramfs
+     → 内核接管硬件，挂载真正的根文件系统
+     → 启动 PID 1：SysVinit 时代是 /sbin/init 读 /etc/inittab，现在多为 systemd
+     → 按配置启动各项服务，最后拉起登录程序（/bin/login 或 getty），出现登录界面
+```
+
+两个容易被问倒的点：
+
+- **`0x55AA` 校验失败会怎样？** 控制权直接转交给启动顺序里的下一台设备。这就是为什么一台装了系统的机器，插着 U 盘却总从 U 盘启动——不是系统坏了，是启动顺序把它排在了前面。
+- **PID 1 是 `init` 还是 `systemd`？** 两者都是 PID 1。SysVinit 用 `/etc/inittab` 定义**运行级别**（runlevel 0–6：0 关机、1 单用户、3 多用户文本、5 图形界面、6 重启），现代系统用 systemd 的 **target** 取代了运行级别（`multi-user.target` 对应 3，`graphical.target` 对应 5），`init 0` / `init 6` 依然可用，是 systemd 提供的兼容接口。笔记里把 `inittab` 写成了 `initab`，是拼写笔误。
+
+> **注意**：这里讲的是 **Legacy BIOS + MBR** 的老链路。今天的服务器多数是 **UEFI + GPT**：固件直接读 GPT 里的 **ESP 分区（EFI System Partition，通常是 `/boot/efi`，FAT32 格式）**，加载其中的 `.efi` 引导文件，不再有「MBR 引导代码」这一环，秒开、支持 2 TB 以上磁盘、可签名校验（Secure Boot）。「MBR 引导代码 → VBR」这一步在新机器上已经不存在了。
+
+这也顺带解释了一个 FHS 上的疑问：`/boot` 为什么值得单独分区？因为内核和 initramfs 都在里面，根文件系统的驱动模块也在 initramfs 里——`/boot` 写满或损坏，系统连「启动到能修」的机会都没有。
+
+### 查漏补缺：系统起不来时，安装盘就是最好的救援工具
+
+上面这条链路任何一段断了，系统都起不来。这时候的正确做法不是重装，而是**用安装镜像启动，进入救援模式**。RHEL/CentOS 安装菜单里那几个看起来很老的选项，其实各有明确用途：
+
+```text
+Install or upgrade an existing system   安装或升级
+Install system with basic video driver  用最基础的显卡驱动安装（图形界面花屏时用）
+Rescue installed system                 救援模式——不装系统，把你坏掉的系统挂到 /mnt/sysimage
+Boot from local drive                   跳过光盘，从硬盘启动
+Memory test                             内存检测
+```
+
+**救援模式**是这里最有价值的一项：它加载一个最小系统，把你的根分区挂到 `/mnt/sysimage`，然后给你一个 shell。`/etc/fstab` 写错导致起不来、`grub` 配置损坏、误删了关键库文件，都可以在这里修：
+
+```bash
+chroot /mnt/sysimage      # 进入你自己的系统环境，PATH 和工具都恢复成正常系统
+vi /etc/fstab             # 修好配置
+exit
+reboot
+```
+
+Debian/Ubuntu 没有同名选项，做法是启动时在 GRUB 里选 `Advanced options` → `recovery mode`，或者用 Live CD 启动后手动 `mount` 根分区再 `chroot`。两条路径的**原理完全一样：换一个能跑的环境，把你的系统当普通目录挂上来修**。理解这一点，比记住菜单项更有用。
+
+熟悉 `systemd` 之后还有更轻的办法：在 GRUB 的内核行末尾加 `systemd.unit=rescue.target`（单用户、只挂根分区）或 `systemd.unit=emergency.target`（更彻底，几乎不启动任何服务），直接进救援 shell 而不必插安装盘。这是「按键进不去」时的常用手段。
 
 由于分区表只有 4 项，传统的划分方式是：
 
@@ -627,6 +749,29 @@ MBR 的限制在今天已经很明显，于是出现了 GPT（GUID 分区表）�
 | 配套工具 | `fdisk` | `gdisk`、`parted` |
 
 2 TB 的上限来自 MBR 用 32 位记录扇区数，超过 2 TB 的磁盘必须用 GPT。新购买的大容量硬盘，默认都应该用 GPT。
+
+`fdisk` 也能读 GPT，但改分区表更稳的是 `parted` 或 `gdisk`。用 `parted` 把一块盘改成 GPT 并划两个区的完整流程：
+
+```bash
+parted /dev/sdb
+```
+
+```text
+(parted) mklabel gpt                    # 写入 GPT 分区表，会清空原有分区表
+(parted) print                          # 确认 Partition Table: gpt
+(parted) mkpart system ext4 0% 2000
+(parted) mkpart data   xfs  2000 100%
+(parted) quit
+```
+
+`mkpart 名称 文件系统类型 起点 终点`，起止点可以写 `0%`、`100%` 或 MB 数。`parted` 里所有操作**立即生效**，没有 `fdisk` 那种 `w` 才落盘的机会，所以在生产机上执行前必须确认设备名。
+
+分完区还要格式化、挂载，这两步和 MBR 盘完全一样——**分区表和文件系统是两件独立的事**，这是新手最容易混的一点：`mklabel gpt` 只是画了格子，`mkfs.xfs` 才是往里装文件系统。
+
+```bash
+mkfs.ext4 /dev/sdb1
+mkfs.xfs  /dev/sdb2
+```
 
 ### 格式化：把分区切成块，并建立索引
 
@@ -706,6 +851,28 @@ sda
 
 `FSTYPE` 列直接显示每个分区用的什么文件系统，`UUID` 列就是写进 `fstab` 的那串标识。
 
+### 查漏补缺：挂载光驱、U 盘与「Linux 打不开 NTFS」
+
+挂载不是只有硬盘。光盘和 U 盘是最常见的两个临时挂载场景，也是新人第一次 `mount` 报错的地方：
+
+```bash
+# 光驱：ISO9660 是光盘的标准文件系统，设备名现代系统多为 /dev/sr0
+mkdir -p /mnt/cdrom
+mount -t iso9660 /dev/sr0 /mnt/cdrom
+umount /mnt/cdrom
+
+# U 盘：先看清楚它叫什么，再挂
+lsblk -f
+mount -t vfat /dev/sdb1 /mnt/usb
+umount /mnt/usb
+```
+
+三个要点：
+
+- **先 `lsblk -f` 确认设备名和文件系统类型，再挂。** 挂错设备比挂不上更危险，尤其在有数据的生产机上。`lsblk -f` 的 `FSTYPE` 列会直接告诉你该用 `vfat`（FAT32）、`exfat` 还是 `ntfs3`。
+- **`-t` 可以省略。** 现代 Linux 的 `mount` 会读分区里的文件系统标识自动判断，写 `-t` 只是显式声明，方便排查。
+- **NTFS 是「需要额外驱动」，不是「不支持」。** 老内核里 NTFS 只有只读驱动；Linux 5.15 起内核自带了读写驱动 `ntfs3`，`ntfs-3g` 用户态驱动则是兼容性最好的传统方案（Debian/Ubuntu 装 `ntfs-3g` 包即可）。能读不读得到，取决于发行版内核有没有编译/加载 `ntfs3` 模块，`modprobe ntfs3` 可以确认。拷数据这种一次性需求，`ntfs-3g` 最省事；长期使用的数据盘，还是格成 ext4 或 XFS 更稳。
+
 ### swap：用 `free` 看交换区
 
 ```bash
@@ -731,6 +898,56 @@ swapoff /dev/sdb3
 - **桥接模式**：虚拟机像局域网里的一台独立主机，需要手动配置同网段的 IP。
 - **仅主机模式**：虚拟机之间、虚拟机与宿主机互通，但与外网隔离。
 - **NAT 模式**：虚拟机借助宿主机访问外网，外部无法主动访问虚拟机。
+
+补三个原笔记里有、但日常最常用的配套概念：
+
+- **三层各有自己的虚拟网络设备**：桥接用 `VMnet0`，仅主机用 `VMnet1`（自带 DHCP），NAT 用 `VMnet8`（自带 DHCP 和 NAT 服务）。网络不通时，先看「虚拟网络编辑器」里对应 VMnet 的配置，比在虚拟机里瞎改 IP 快得多。
+- **快照（Snapshot）**：记录某一时刻的整机状态（磁盘 + 内存），随时可以「回滚到那一刻」。做破坏性实验（改分区、改启动参数、练 `rm -rf`）之前先打一个快照，是把「实验」和「事故」区分开的最便宜手段。它的代价是占磁盘，快照链越长越慢，验证完记得删除。
+- **克隆（Clone）**：从当前虚拟机或某个快照复制出一台新机器。**链接克隆**共享母盘的只读数据、只记录差异，省空间但离开母盘就不能用；**完整克隆**是彻底独立的副本，占空间但可随意迁移。做集群实验（一主两从）时，完整克隆最不容易出问题。
+
+### 查漏补缺：装完系统的两份「出厂记录」与网卡配置
+
+装完系统别急着敲命令，有两个地方能立刻告诉你「这台机器是怎么装出来的」：
+
+```bash
+cat /root/install.log          # 装了哪些软件包、各自什么版本
+cat /root/install.log.syslog   # 安装过程中的事件和告警
+cat /root/anaconda-ks.cfg      # 安装时做的所有选择，本身就是一份可复用的应答文件
+```
+
+第三份尤其有用：`anaconda-ks.cfg` 记录了分区方案、语言、时区、软件组、root 密码加密串。要批量装十台一样的机器，改这个文件就是最简单的一致性方案；要复盘「这台机器当初分了多少区」，它也是唯一的一手证据。这套文件只在 **Anaconda 安装器（RHEL/CentOS/Fedora 系）** 下生成，Debian/Ubuntu 用 `debootstrap`/`subiquity`，没有对应产物。
+
+网卡配置则是一个典型的「FHS 分工」实例——**权限最高、最容易被改、必须持久化的东西，放在 `/etc` 下**：
+
+```bash
+cat /etc/sysconfig/network-scripts/ifcfg-eth0
+```
+
+| 参数 | 含义 |
+|---|---|
+| `TYPE=Ethernet` | 网卡类型 |
+| `DEVICE=eth0` | 接口名 |
+| `ONBOOT=yes` | 开机时是否自动启用这块网卡（默认 `no` 是「装完系统没网」的第一大原因） |
+| `BOOTPROTO=static` | 地址获取方式：`static` 静态、`dhcp` 动态、`none` |
+| `IPADDR` / `NETMASK` / `GATEWAY` | 静态地址三件套 |
+| `HWADDR` | MAC 地址，给这块网卡「上户口」 |
+| `DNS1` / `DNS2` | DNS 服务器（老版本写在 `/etc/resolv.conf`） |
+
+改完后重启网络生效：
+
+```bash
+ifdown eth0 && ifup eth0     # 只重启这一块网卡
+service network restart      # RHEL 6 / 早期 7 的整套网络服务
+```
+
+这里有个现实背景必须补一句：**`network-scripts` 这套做法已经是遗留方案**。RHEL 8+ 默认用 **NetworkManager** 管理网络，网卡配置放在 `/etc/NetworkManager/system-connections/`，推荐用 `nmcli` 或 `nmtui` 修改；Debian/Ubuntu 用 `/etc/netplan/*.yaml` 或 `/etc/network/interfaces`。你在老教程里看到的 `ifcfg-eth0` 和 `service network restart`，在 RHEL 8 之后可能根本没有 `network` 服务。判断当前系统用哪套的办法：
+
+```bash
+systemctl status NetworkManager
+ls /etc/sysconfig/network-scripts/ 2>/dev/null
+```
+
+如果目标是「学一次能长期用」，优先学 `nmcli`（`nmcli connection show`、`nmcli device status`），`ifcfg` 只需要看得懂老机器上的文件。
 
 ### 「df 满了，du 加起来对不上」怎么查
 
@@ -762,8 +979,13 @@ lsof +L1
 | `df` | `-H` | 按 1000 进制显示 |
 | `df` | `-T` | 显示文件系统类型 |
 | `df` | `-i` | 显示 inode 使用情况 |
+| `df` | `-l` | 只显示本地文件系统，排除 NFS、CIFS 等网络挂载 |
+| `df` | `-a` | 连大小为 0 的伪文件系统（`/proc`、`/sys`）一起显示 |
+| `df` | `-t ext4` | 只显示指定类型的文件系统 |
+| `df` | `-x tmpfs` | 排除指定类型的文件系统 |
 | `du` | `-s` | 只显示总计，不逐项展开 |
 | `du` | `-h`、`-k`、`-m` | 单位换算 |
+| `du` | `-b` | 以字节为单位统计（等价 `-B1`，同时按 `--apparent-size` 计） |
 | `du` | `--si` | 按 1000 进制显示（`du` 没有 `-H` 这个短选项） |
 
 ```bash
@@ -771,6 +993,8 @@ du -s /etc
 du -sh /etc
 du --si /etc
 ```
+
+`df -x tmpfs` 在生产上很实用：容器和 systemd 的机器上会挂几十个 tmpfs，`df -h` 一屏刷满，加 `-x tmpfs -x devtmpfs` 才能一眼看到真正的磁盘分区。
 
 这里有一个特别容易踩的坑：**`-H` 在 `df` 和 `du` 里是两回事**。`df -H` 是 1000 进制（对应 `--si`），但 `du` 的 `-H` 是 `--dereference-args`，含义是「对命令行上直接列出的符号链接，解引用后统计它指向的目标」，跟进制无关。`du` 想要 1000 进制显示，只能用长选项 `--si`。面试里被问到「`du -H` 和 `df -H` 是不是一回事」，答错的人不在少数。
 
@@ -853,6 +1077,30 @@ which cd
 ```
 
 `locate` 依赖数据库，数据库由 `updatedb` 生成，通常每天更新一次。新建的文件可能搜不到，手动执行 `updatedb` 即可。Debian 系新版本常用 `plocate` 实现，用法相同。
+
+### 查漏补缺：`locate` 搜不到文件，先看它到底索引了什么
+
+`locate` 快，是因为它查的是一张预生成的索引表，而这张表**不是全盘的**——哪些目录进索引、哪些被跳过，由 `/etc/updatedb.conf` 决定：
+
+```bash
+cat /etc/updatedb.conf
+```
+
+```text
+PRUNE_BIND_MOUNTS="yes"
+PRUNEFS="9p afs anon_inodefs auto autofs bdev binfmt_misc cgroup cifs coda configfs cpuset debugfs devpts ..."
+PRUNENAMES=".git .bzr .hg .svn"
+PRUNEPATHS="/tmp /var/spool /media /var/lib/os-prober /var/lib/ceph /home/.ecryptfs"
+```
+
+- `PRUNE_BIND_MOUNTS="yes"`：不索引任何 bind mount 进来的内容，避免 `/var/lib/docker` 之类的挂载点被重复扫一遍。
+- `PRUNEFS`：不索引的网络与伪文件系统。所以 `locate` 永远找不到 NFS 挂载里的文件。
+- `PRUNENAMES`：跳过这些**目录名**（注意是目录，不是文件名）。`.git`、`.svn` 在列，所以你在仓库里 `locate` 某个源码文件会一无所获。
+- `PRUNEPATHS`：完全跳过的路径。`/tmp` 默认在列——这正好解释了「我刚在 `/tmp` 建的文件，`locate` 找不到」。
+
+遇到「`locate` 明明该有却没有」，排查顺序是：先跑一次 `updatedb`，仍然没有就看这四个变量。生产上最常见的原因是文件落在大数据盘或网络存储上，而那正是被 `PRUNEFS` / `PRUNEPATHS` 排除掉的地方。
+
+顺带补齐 `whereis` 的两个选项，原笔记只写了 `-b`：`-b` 只查可执行文件，`-m` 只查 man 帮助页。`whereis -bm ls` 两个一起给，比默认输出干净。而 `which` 有时会显示 `ls: aliased to ls --color=auto` 这样一行——这是它在**当前 shell 里**看到了别名。别名的优先级高于 `PATH` 中的可执行文件，这正是「同一个命令在不同人机器上行为不同」的另一个来源（另一个是 `PATH` 里同名命令的顺序）。想一次性看清某个名字到底是别名、函数、内建命令还是外部程序，用 `type -a 命令名`，它会把所有可能逐条列出来。
 
 `which cd` 没有输出，原因是 `cd` 是 shell 的**内建命令**，不是一个独立的可执行文件，它存在于 bash 的代码里，不在 PATH 的任何目录中。这也是 `whereis` 找不到就说明它是内建命令的原因。
 
@@ -976,6 +1224,20 @@ tar -jxvf zip.tar.bz2
 
 `-c` 创建、`-x` 解压、`-v` 显示过程、`-f` 指定文件名、`-z` 或 `-j` 选择压缩算法。这五个选项的组合记住，基本够用。
 
+补三个生产上高频、但笔记里没有的用法：
+
+```bash
+tar -tf app.tar.gz                  # 只看包里有什么，不解压
+tar -zxf app.tar.gz -C /opt/release # 解压到指定目录，不要先 cd
+tar -zcvf app.tar.gz --exclude=node_modules --exclude=.git .   # 打包时排除目录
+```
+
+- **`-t`（list）先看一眼再解压。** 接手一个来路不明的压缩包，`tar -tf` 是零风险的第一动作：能看清顶层目录结构，避免「解压出来一堆文件散在当前目录」或者「包里带着 `../` 路径覆盖了系统文件」（tar 历史上有过这类漏洞，现代 GNU tar 默认会拒绝绝对路径和 `..`）。
+- **`-C` 指定解压目标。** 比 `cd` 过去再解压干净，因为 `-C` 只影响 tar 自己的路径解析，脚本里的当前目录不会被改变。
+- **`--exclude` 打包时排除。** 只对 `-c` 创建时有效，且路径要**跟在被打包目录的写法后面**——`tar -czf a.tgz myapp --exclude=myapp/node_modules` 才不会连 `node_modules` 一起打进去。这一点踩坑率极高。
+
+顺带纠正笔记里的一处笔误：`bzip2 -k 源文件` 那一行的示例写成了 `gzip -k a.txt`，正确是 `bzip2 -k a.txt`。`-k` 的含义是「保留源文件」，`gzip` 和 `bzip2` 都支持。
+
 ### 查看文件：cat、more、head、tail
 
 ```bash
@@ -1071,7 +1333,12 @@ tail -f /var/log/his-api/app.log
 | 权限短路检查 | 命中 owner 就不看 group 和 other | 中 |
 | df 与 du 不一致 | 查 `lsof +L1`（已删除仍占用）和挂载点覆盖 | 高 |
 | inode 耗尽 | `df -h` 有空间但写不进，查 `df -i` | 中 |
+| 目录链接数 | 等于直接子目录数 + 2，`.` 和 `..` 就是硬链接 | 中 |
+| 扇区 / 块 / 簇 | 扇区是硬件读写单位，块是文件系统分配单位，簇是 Windows 术语 | 中 |
 | MBR vs GPT | MBR 最多 4 个主分区、单分区 2TB，GPT 更大更多 | 中 |
+| BIOS+MBR vs UEFI+GPT | 新机器从 ESP 分区加载 `.efi`，不再经过 MBR 引导代码 | 中 |
+| 大小写敏感 | `App.log` ≠ `app.log`，跨平台脚本与 MySQL 表名是重灾区 | 中 |
+| 扩展名只是约定 | 能不能执行看 `x` 权限和 shebang，判断类型用 `file` | 中 |
 
 ---
 
