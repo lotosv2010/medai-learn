@@ -23,7 +23,8 @@
     "p3-prompt": "tsx phase3-context/01-prompt-asset/index.ts",
     "p3-assemble": "tsx phase3-context/02-context-assembly/index.ts",
     "p3-compress": "tsx phase3-context/03-context-compression/index.ts",
-    "p3-memory": "tsx phase3-context/04-memory/index.ts"
+    "p3-memory": "tsx phase3-context/04-memory/index.ts",
+    "p3-cache": "tsx phase3-context/05-prompt-caching/index.ts"
   },
   "dependencies": {
     "gpt-tokenizer": "^4.1.0",

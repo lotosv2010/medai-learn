@@ -21,10 +21,13 @@ labs/
 │   ├── 02-boundary/      ← 幻觉 / 知识截止 / 过度自信
 │   ├── 03-params/        ← temperature / Top-p / 推理模型
 │   └── 04-cost/          ← 模型选型与成本估算
-└── phase2-api/           ← 对应路线图阶段二：应用底座（大纲已定稿，7 个实验待建）
-    ├── _sdk/             ← 逐篇长大的网关：Adapter / 错误分类 / 流式 / 执行器
-    │   └── mock-provider.ts  ← 假模型：注入 401/429/500/超时，零成本
-    └── 01-provider-router … 07-concurrency-sdk/  ← 一篇一目录，编号见阶段二大纲
+├── phase2-api/           ← 对应路线图阶段二：应用底座（大纲已定稿，7 个实验待建）
+│   ├── _sdk/             ← 逐篇长大的网关：Adapter / 错误分类 / 流式 / 执行器
+│   │   └── mock-provider.ts  ← 假模型：注入 401/429/500/超时，零成本
+│   └── 01-provider-router … 07-concurrency-sdk/  ← 一篇一目录，编号见阶段二大纲
+└── phase3-context/       ← 对应路线图阶段三：上下文工程（05 篇已跑通）
+    ├── _sdk/             ← prompts / assemble / memory / cost，逐篇加一块
+    └── 01-prompt-asset … 05-prompt-caching/  ← 一篇一目录
 ```
 
 实验目录内按需再建 `_fixtures/`（原始响应快照），不是每个实验都要有——见规则 8。
