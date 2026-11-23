@@ -2,8 +2,8 @@
   "currentPhase": 1,
   "currentWeek": 1,
   "startDate": "2025-01-01",
-  "totalSessionCount": 611,
-  "lastSession": "2026-11-19T10:16:28.895Z",
+  "totalSessionCount": 624,
+  "lastSession": "2026-11-23T03:18:13.942Z",
   "completedTopics": [
     {
       "JavaScript": [
@@ -206,6 +206,19 @@
             "矛盾若不在写入阶段消解，会原样变成回答里的自相矛盾（模型只会「两头都提」）",
             "实验对照必须选「模型不可能靠通用知识猜出」的个人病史，否则两组都答对，对照失效"
           ]
+        },
+        {
+          "Prompt Caching 前缀缓存": [
+            "命中单位是前缀 token 序列而非句子：服务端从第一个 token 逐位比对历史请求",
+            "分叉点物理含义：注意力全连接，第 k 个 token 变了，它后面每个 token 的 K/V 都要重算",
+            "缓存友好排列一条规则：稳定在前（System/工具/few-shot/长文档）、易变在后（历史只追加、用户输入垫底）",
+            "反面清单：头部塞时间戳、requestId、随用户变化的字段，第一个 token 就分叉，命中率恒为 0",
+            "与注意力排序合流：Lost in the Middle 要关键放头尾，缓存要稳定在前，一条规则服务两个维度",
+            "压缩与缓存正交可叠加：压缩省 token 数量、缓存省重复前缀单价，先压短再命中，收益相乘",
+            "ratio 口径只比输入成本：把输出算进分母会把 1/10 稀释成 0.5，那是分母灌水不是缓存失效",
+            "厂商三种形态：DeepSeek 自动（usage 多 hit/miss 字段）、通义显式建缓存、Anthropic cache_control 标记",
+            "缓存三条边界：每轮换话题天然低命中、缓存有 TTL、换模型版本字面一致也不算同一次调用"
+          ]
         }
       ]
     },
@@ -322,7 +335,12 @@
       "consolidation 阈值与 LLM 判定": "理解",
       "记忆与 RAG 的边界（同一套 pgvector 两个场景）": "理解",
       "InMemoryStore / PgVectorStore 双实现（接口与存储解耦）": "理解",
-      "pgvector <=> 算子是距离不是相似度（1 - distance 换算）": "理解"
+      "pgvector <=> 算子是距离不是相似度（1 - distance 换算）": "理解",
+      "Prompt Caching 前缀命中原理": "理解",
+      "缓存友好排列（稳定在前、易变在后）": "理解",
+      "命中/未命中 token 计量与成本估算": "理解",
+      "压缩与缓存的正交与叠加": "理解",
+      "三家厂商缓存机制差异（自动/显式/标记）": "理解"
     },
     "engineering": {
       "Monorepo + Turborepo": "理解",
