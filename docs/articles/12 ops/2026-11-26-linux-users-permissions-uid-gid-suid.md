@@ -317,7 +317,7 @@ passwd -u wangwu2               # 解锁用户 wangwu2 的密码
 
 这张示意图把普通权限位的构成画得很直观：
 
-![Linux 普通文件权限位示意图：从文件类型标识到 owner、group、other 三组读写执行权限的逐位含义](https://upload.wikimedia.org/wikipedia/commons/7/74/Linux_file_permissions.png)
+![Linux 普通文件权限位示意图：从文件类型标识到 owner、group、other 三组读写执行权限的逐位含义](https://commons.wikimedia.org/w/thumb.php?f=Linux_file_permissions.png&w=700)
 
 这一章真正要补的，是第 1 篇没展开的 **chown**，以及数字/符号两种改法在生产上的取舍。
 

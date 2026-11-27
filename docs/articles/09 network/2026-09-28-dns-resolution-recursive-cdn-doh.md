@@ -112,7 +112,7 @@ DNS（Domain Name System，域名系统）的本质是一张**全球分布式、
 
 > 📌 **图文对照**：下图直观展示了从客户端到权威服务器之间的完整解析链路（图源 Wikimedia Commons，发布时请替换为公众号素材库）。
 
-![DNS 递归解析完整链路](https://upload.wikimedia.org/wikipedia/commons/a/a5/Example_of_an_iterative_DNS_resolver.svg)
+![DNS 递归解析完整链路](https://commons.wikimedia.org/w/thumb.php?f=Example_of_an_iterative_DNS_resolver.svg&w=800)
 
 如果对照文字流程一步步看，就是这条路径：先搜**浏览器 DNS 缓存**（一张域名↔IP 对应表）→ 未命中搜**操作系统缓存** → 仍未命中，操作系统把域名发给**本地 DNS 服务器**，本地 DNS 递归查询自己的缓存 → 本地 DNS 缓存也没命中，就向上级做**迭代查询**（问根拿顶级域地址 → 问顶级域拿权威地址 → 问权威拿最终 IP）→ 本地 DNS 拿到 IP 后返回给操作系统并缓存 → 操作系统返回给浏览器并缓存 → 浏览器也缓存。整条「查询过程」如下：
 

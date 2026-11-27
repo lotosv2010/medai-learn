@@ -441,7 +441,7 @@ cat: c.txt: No such file or directory
 
 下图把硬链接的本质画得很直接：两个目录项指向同一个 inode，链接计数是 2。
 
-![硬链接：a.txt 与 b.txt 两个目录项指向同一个 inode，链接计数为 2，删除其中一个名字不影响数据](https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Hard_Link_Illustration.svg/314px-Hard_Link_Illustration.svg.png)
+![硬链接：a.txt 与 b.txt 两个目录项指向同一个 inode，链接计数为 2，删除其中一个名字不影响数据](https://commons.wikimedia.org/w/thumb.php?f=Hard_Link_Illustration.svg&w=420)
 
 跨文件系统的错误长这样：
 
