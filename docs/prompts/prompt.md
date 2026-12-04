@@ -1,50 +1,50 @@
 # prompt
 
 ```text
-/publish 下面我们规划端运维系列的第12篇文章，具体如下：
+/publish 下面我们规划端运维系列的第13篇文章，具体如下：
 {{
 ## 知识点范围
 
-### 第 12 篇：Nginx 核心与反向代理配置：master-worker 进程模型/配置文件结构/反向代理与负载均衡实操
+### 第 13 篇：Nginx 生产实战：SPA history 路由/gzip 与缓存头/HTTPS 证书配置/常见性能调优
 
-**副标题**：为什么 Nginx 能用少量进程扛住海量并发连接，以及怎么把它配置成流量入口
+**副标题**：把一个前端项目真正稳定跑在生产环境需要配置的那些细节
 
 #### 一、使用与实践
 
-- `nginx -t` 检查配置文件语法，`nginx -s reload` 不中断服务的情况下重新加载配置
-- 编写最简 `server` 块配置一个静态站点，配置 `location` 块处理不同路径的请求
-- `proxy_pass` 配置反向代理，把请求转发到后端的 Node.js 服务
-- `upstream` 块配置多个后端实例，`ps aux | grep nginx` 观察 master/worker 进程数量
-- 医院 HIS 系统场景：Nginx 作为统一入口，把 `/api/*` 路径的请求反代到后端 Node.js 服务，其余路径返回前端静态资源
+- 配置 SPA 项目的 `try_files $uri $uri/ /index.html;` 支持前端路由 history 模式
+- `gzip on;`/`gzip_types` 开启响应压缩，配置静态资源的 `Cache-Control`/`expires` 缓存头
+- `ssl_certificate`/`ssl_certificate_key` 配置 HTTPS，`listen 443 ssl;` 与 HTTP 自动跳转 HTTPS 的 `return 301` 配置
+- `access_log`/`error_log` 日志格式自定义与日志切割（配合 `logrotate`）
+- 医院 HIS 系统前端项目部署实战：静态资源 CDN 化、API 请求反代、HTTPS 全站启用的完整生产配置
 
 #### 二、设计与原理
 
-- **master-worker 进程模型**（重点）：Nginx 启动后有一个 master 进程负责读取配置、管理 worker 进程的生命周期（不直接处理请求），以及若干个 worker 进程真正处理网络请求——worker 进程数量通常配置为等于 CPU 核心数（`worker_processes auto;`），每个 worker 是单线程的事件循环，通过操作系统的 I/O 多路复用机制（Linux 下是 `epoll`）同时监听大量连接的事件，一个 worker 能用非阻塞的方式并发处理数千甚至上万个连接——这是"Nginx 用远少于 Apache 传统模型（每个连接一个进程/线程）的进程数量却能支撑更高并发"的核心原因
-- **`nginx -s reload` 的热更新机制**：收到 reload 信号后，master 进程重新读取并校验配置文件，如果校验通过就启动一批新的 worker 进程（用新配置），同时给旧的 worker 进程发送信号让它们不再接受新连接，处理完当前已有的连接后再退出——这个"新旧 worker 交替"的过程实现了配置更新时不丢失正在处理的请求，是生产环境修改配置后能做到"零停机重载"的关键设计
-- **配置文件的层级结构**：Nginx 配置由 `http` 块（全局 HTTP 相关配置）→ `server` 块（对应一个虚拟主机，通过 `server_name` 匹配域名）→ `location` 块（对应一类 URL 路径规则）逐层嵌套，子级配置项默认继承父级，也可以覆盖——`location` 的匹配规则有精确匹配（`=`）、正则匹配（`~`/`~*`）、前缀匹配等多种，且存在优先级顺序（不是简单按配置文件里出现的顺序匹配），这是"明明配置了一个 location 规则却没生效，因为被另一个优先级更高的规则先匹配了"这类问题的原因
-- **`proxy_pass` 反向代理的请求头处理**：Nginx 把请求转发给后端时，默认后端看到的 `Host` 头、客户端 IP 等信息可能已经失真（后端看到的连接来源 IP 是 Nginx 自己，不是真实客户端）——需要显式配置 `proxy_set_header X-Real-IP $remote_addr;`、`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` 等指令，把真实客户端信息通过约定的请求头传递给后端，后端应用需要读取这些头而不是直接用连接层面的 IP 信息——这是"后端日志里记录的用户 IP 全部显示成 Nginx 所在服务器的 IP"这个高频问题的根源
-- **`upstream` 与负载均衡策略**：`upstream` 块定义一组后端服务器地址，默认策略是加权轮询（可以用 `weight` 指定权重比例），此外还支持 `ip_hash`（同一客户端 IP 固定分配到同一台后端，用于需要会话保持的场景）、`least_conn`（优先分配给当前连接数最少的后端）——这几种策略与网络原理系列反向代理篇讲的负载均衡算法原理一一对应，本篇聚焦"在 Nginx 配置里具体怎么写这几种策略"
+- **SPA history 路由为什么需要服务端配合**（重点）：前端路由的 history 模式下，URL 路径变化（如从 `/list` 跳到 `/detail/1`）是前端 JS 通过 `history.pushState` 修改浏览器地址栏实现的，不会向服务端发起真实的页面请求——但用户直接在地址栏输入或刷新 `/detail/1` 这个 URL 时，浏览器会发起一次真实的 HTTP 请求，如果服务端没有对应的 `/detail/1` 这个物理路径就会返回 404——`try_files $uri $uri/ /index.html;` 的作用是：先尝试按请求路径找真实文件，找不到就统一回退返回 `index.html`，让前端路由脚本加载后自己根据当前 URL 渲染正确的页面，这是所有 SPA 生产部署都需要配置的关键一步
+- **gzip 压缩的配置权衡**：`gzip_comp_level` 压缩级别在 1-9 之间，级别越高压缩率越好但 CPU 开销越大——对于已经是二进制压缩格式的资源（如图片、视频），gzip 二次压缩效果有限甚至可能增大体积，应该只对文本类资源（`gzip_types text/plain text/css application/javascript application/json` 等）启用；生产环境通常直接在构建阶段预生成 `.gz` 或 `.br` 压缩文件（配合 `gzip_static on;`），避免每次请求都实时压缩消耗 CPU（这与网络原理系列 05 篇讲的"离线压缩 vs 实时压缩"的权衡是同一个原理在 Nginx 配置层的具体落地）
+- **静态资源缓存头策略**：对于文件名带内容哈希的构建产物（如 `app.a1b2c3.js`），可以配置超长的 `Cache-Control: max-age=31536000, immutable`，因为内容变化必然对应新的文件名，不存在缓存过期后拿到旧内容的风险；对于 `index.html` 这个入口文件本身，则应该配置 `Cache-Control: no-cache`（每次都向服务端验证），因为它引用的资源文件名会随着每次构建变化，如果 `index.html` 本身被强缓存，用户可能长期加载到引用旧资源文件名的旧版本入口页——这组"入口文件不缓存、内容哈希资源永久缓存"的策略组合是 SPA 生产部署的标准实践
+- **HTTPS 配置与证书链**：`ssl_certificate` 指令需要提供包含完整证书链（服务器证书 + 中间 CA 证书）的文件，只提供服务器证书本身会导致部分客户端（尤其是移动端浏览器和一些旧版本客户端）验证信任链失败——这是"证书配置正确、桌面浏览器访问正常，但某些移动端提示证书不可信"这类问题的常见原因；`ssl_protocols`/`ssl_ciphers` 配置项用于禁用过时不安全的 TLS 版本和加密套件（如禁用 TLS 1.0/1.1，只保留 TLS 1.2/1.3），是安全合规检查的常见要求项
+- **常见性能调优项**：`worker_connections` 决定单个 worker 能同时处理的最大连接数（需要配合操作系统层面的文件描述符上限 `ulimit -n` 一起调整，否则配置了很大的 `worker_connections` 也会被系统限制卡住）；`keepalive_timeout` 控制客户端连接的持久连接保持时长；`sendfile on;` 启用内核级别的文件发送优化（数据直接从内核缓冲区发送到网络接口，不需要先拷贝到用户空间再发送，减少一次数据拷贝），是静态文件服务性能优化的基础配置项
 
 #### 三、配置解析
 
-1. Nginx 官方文档 *Nginx Architecture* — master/worker 进程模型与事件驱动机制说明
-2. Nginx 官方文档 `ngx_http_core_module` — `server`/`location` 块的匹配规则与优先级
-3. Nginx 官方文档 `ngx_http_upstream_module` — 负载均衡策略配置项
+1. Nginx 官方文档 `ngx_http_gzip_module` — gzip 压缩相关配置指令
+2. Nginx 官方文档 `ngx_http_ssl_module` — HTTPS/TLS 相关配置指令
+3. Nginx 官方文档 *Tuning Nginx for Performance* — `worker_connections`/`sendfile`/`keepalive_timeout` 等性能相关配置说明
 
 #### 四、实践演示与验证
 
-配置一个 Nginx 反向代理，后端启动两个不同端口的简单 HTTP 服务（分别返回不同的标识字符串），`upstream` 块加入这两个实例，用默认轮询策略连续发起多次请求，观察响应交替来自两个后端；改用 `ip_hash` 策略后从同一个客户端连续请求，验证请求始终落在同一个后端实例上；修改配置后执行 `nginx -s reload`，在持续请求的同时观察是否有请求失败，验证热更新不中断服务。
+部署一个简单的 SPA 前端项目（如 Vite 构建的 React 应用），先不配置 `try_files`，验证直接访问 `/detail/1` 返回 404；加上正确配置后验证刷新任意子路由都能正常加载；再配置构建产物的缓存头策略，用浏览器 DevTools Network 面板验证 `index.html` 请求走协商缓存（304），带内容哈希的 JS/CSS 文件走强缓存（200 from disk cache）。
 
 #### 五、参考
-- https://nginx.org/en/docs/
-- https://nginx.org/en/docs/http/ngx_http_core_module.html
-- https://nginx.org/en/docs/http/ngx_http_upstream_module.html
+- https://nginx.org/en/docs/http/ngx_http_gzip_module.html
+- https://nginx.org/en/docs/http/ngx_http_ssl_module.html
+- https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers/Cache-Control
 
 **面试核心问**：
-- Nginx 的 master-worker 进程模型是怎么支撑高并发的？和传统的每连接一个进程/线程模型相比优势在哪？
-- `nginx -s reload` 是怎么做到不中断现有连接的情况下更新配置的？
-- `location` 块的匹配优先级规则是怎样的？
-- 反向代理场景下，为什么后端应用看到的客户端 IP 会失真？怎么正确获取真实客户端 IP？
+- SPA 项目为什么需要 `try_files` 这类配置才能支持前端路由刷新不 404？原理是什么？
+- 为什么生产环境通常建议预生成压缩文件而不是让 Nginx 实时压缩？
+- SPA 生产部署里 `index.html` 和带内容哈希的静态资源，缓存策略应该分别怎么配置，为什么？
+- HTTPS 配置里只提供服务器证书、不提供中间 CA 证书链会导致什么问题？
 
 ---
 
