@@ -1,56 +1,57 @@
 # prompt
 
 ```text
-/publish 下面我们规划端运维系列的第13篇文章，具体如下：
+/publish 下面我们规划端运维系列的第18篇文章，具体如下：
 {{
 ## 知识点范围
 
-### 第 13 篇：Nginx 生产实战：SPA history 路由/gzip 与缓存头/HTTPS 证书配置/常见性能调优
+### 第 18 篇：Kubernetes 前端部署实战：容器化部署/滚动更新与健康检查/HPA 自动扩缩容/故障排查
 
-**副标题**：把一个前端项目真正稳定跑在生产环境需要配置的那些细节
+**副标题**：把前端项目的完整部署流程串起来，以及线上问题排查的基本思路
 
 #### 一、使用与实践
 
-- 配置 SPA 项目的 `try_files $uri $uri/ /index.html;` 支持前端路由 history 模式
-- `gzip on;`/`gzip_types` 开启响应压缩，配置静态资源的 `Cache-Control`/`expires` 缓存头
-- `ssl_certificate`/`ssl_certificate_key` 配置 HTTPS，`listen 443 ssl;` 与 HTTP 自动跳转 HTTPS 的 `return 301` 配置
-- `access_log`/`error_log` 日志格式自定义与日志切割（配合 `logrotate`）
-- 医院 HIS 系统前端项目部署实战：静态资源 CDN 化、API 请求反代、HTTPS 全站启用的完整生产配置
+- 为一个前端项目编写完整的 `Deployment` + `Service` + `Ingress` 三件套 YAML，串联本系列 Docker 篇构建的镜像
+- 配置 `readinessProbe`/`livenessProbe` 健康检查，观察探针失败时 Pod 的状态变化
+- `kubectl rollout status`/`kubectl rollout undo` 观察和回滚一次滚动更新
+- 配置 `HorizontalPodAutoscaler`（HPA）基于 CPU 使用率自动扩缩容
+- 医院 HIS 系统场景：前端应用更新版本时如何做到用户无感知的滚动更新，流量高峰期自动扩容应对负载
 
 #### 二、设计与原理
 
-- **SPA history 路由为什么需要服务端配合**（重点）：前端路由的 history 模式下，URL 路径变化（如从 `/list` 跳到 `/detail/1`）是前端 JS 通过 `history.pushState` 修改浏览器地址栏实现的，不会向服务端发起真实的页面请求——但用户直接在地址栏输入或刷新 `/detail/1` 这个 URL 时，浏览器会发起一次真实的 HTTP 请求，如果服务端没有对应的 `/detail/1` 这个物理路径就会返回 404——`try_files $uri $uri/ /index.html;` 的作用是：先尝试按请求路径找真实文件，找不到就统一回退返回 `index.html`，让前端路由脚本加载后自己根据当前 URL 渲染正确的页面，这是所有 SPA 生产部署都需要配置的关键一步
-- **gzip 压缩的配置权衡**：`gzip_comp_level` 压缩级别在 1-9 之间，级别越高压缩率越好但 CPU 开销越大——对于已经是二进制压缩格式的资源（如图片、视频），gzip 二次压缩效果有限甚至可能增大体积，应该只对文本类资源（`gzip_types text/plain text/css application/javascript application/json` 等）启用；生产环境通常直接在构建阶段预生成 `.gz` 或 `.br` 压缩文件（配合 `gzip_static on;`），避免每次请求都实时压缩消耗 CPU（这与网络原理系列 05 篇讲的"离线压缩 vs 实时压缩"的权衡是同一个原理在 Nginx 配置层的具体落地）
-- **静态资源缓存头策略**：对于文件名带内容哈希的构建产物（如 `app.a1b2c3.js`），可以配置超长的 `Cache-Control: max-age=31536000, immutable`，因为内容变化必然对应新的文件名，不存在缓存过期后拿到旧内容的风险；对于 `index.html` 这个入口文件本身，则应该配置 `Cache-Control: no-cache`（每次都向服务端验证），因为它引用的资源文件名会随着每次构建变化，如果 `index.html` 本身被强缓存，用户可能长期加载到引用旧资源文件名的旧版本入口页——这组"入口文件不缓存、内容哈希资源永久缓存"的策略组合是 SPA 生产部署的标准实践
-- **HTTPS 配置与证书链**：`ssl_certificate` 指令需要提供包含完整证书链（服务器证书 + 中间 CA 证书）的文件，只提供服务器证书本身会导致部分客户端（尤其是移动端浏览器和一些旧版本客户端）验证信任链失败——这是"证书配置正确、桌面浏览器访问正常，但某些移动端提示证书不可信"这类问题的常见原因；`ssl_protocols`/`ssl_ciphers` 配置项用于禁用过时不安全的 TLS 版本和加密套件（如禁用 TLS 1.0/1.1，只保留 TLS 1.2/1.3），是安全合规检查的常见要求项
-- **常见性能调优项**：`worker_connections` 决定单个 worker 能同时处理的最大连接数（需要配合操作系统层面的文件描述符上限 `ulimit -n` 一起调整，否则配置了很大的 `worker_connections` 也会被系统限制卡住）；`keepalive_timeout` 控制客户端连接的持久连接保持时长；`sendfile on;` 启用内核级别的文件发送优化（数据直接从内核缓冲区发送到网络接口，不需要先拷贝到用户空间再发送，减少一次数据拷贝），是静态文件服务性能优化的基础配置项
+- **滚动更新（Rolling Update）机制**（重点）：Deployment 更新镜像版本时，默认策略是滚动更新——按配置的步长（`maxSurge`/`maxUnavailable`）逐步创建新版本 Pod、逐步终止旧版本 Pod，整个过程始终保持一定数量的可用 Pod 在线，不会出现"全部旧 Pod 同时下线导致服务中断"的情况——这是"部署新版本不影响线上用户访问"这一诉求在 Kubernetes 层面的标准解法；如果新版本上线后发现问题，`kubectl rollout undo` 能快速回滚到上一个版本，Kubernetes 内部记录了 Deployment 的历史版本信息支撑这个回滚能力
+- **健康检查探针的两种类型与区别**（重点）：`readinessProbe`（就绪探针）判断 Pod 是否"准备好接收流量"，探测失败时 Pod 会被从 Service 的负载均衡后端列表中临时移除（但不会被重启），常用于应用启动后有一段初始化时间（如预热缓存、建立数据库连接池）的场景，避免流量打到还没准备好的实例上；`livenessProbe`（存活探针）判断 Pod 是否"仍然存活正常"，探测失败会触发 Pod 被杀掉重启，用于应对"进程存活但业务逻辑已经死锁/卡死无响应"这类僵死状态——混淆这两种探针的用途是常见的配置误区，比如误把 `livenessProbe` 配置成检测一个依赖数据库的接口，数据库短暂波动时会导致大量 Pod 被无谓重启，反而加剧故障
+- **滚动更新与就绪探针的配合**：滚动更新过程中，Kubernetes 判断"新 Pod 是否可以开始接收流量、旧 Pod 是否可以被终止"依赖的正是就绪探针的状态——如果没有正确配置就绪探针，Kubernetes 可能会把流量过早导向一个容器进程已经启动但应用逻辑还没完全初始化好的新 Pod，导致滚动更新期间出现短暂的请求失败，这是"配置了滚动更新但发布时仍有零星报错"的常见原因
+- **HPA 自动扩缩容原理**：HPA 持续从 Metrics Server 获取 Pod 的资源使用指标（默认是 CPU/内存使用率，也可以扩展为自定义指标如 QPS），当实际使用率超过配置的目标阈值时自动增加副本数，负载降低后自动缩减副本数——这套自动化能力建立在前面篇章的基础之上：HPA 调整的是 Deployment 管理的副本数量（依赖声明式控制器模式），扩容出的新 Pod 要靠就绪探针判断何时能接收流量，多个副本之间的流量分发靠 Service 的负载均衡机制
+- **前端项目部署实战的完整链路**：本地开发的前端项目代码 → Jenkins Pipeline（14-15 篇）检出代码并执行 lint/测试/构建 → 用 Dockerfile 多阶段构建（10-11 篇）打包成一个精简的生产镜像并推送到镜像仓库 → Kubernetes Deployment 引用该镜像版本创建 Pod → Service 提供稳定访问入口 → Ingress（17 篇）把外部域名请求路由到该 Service——这条链路把本系列前面所有篇章串成了一个完整的"代码提交到用户访问"的工程闭环
+- **故障排查基本思路**：Pod 处于 `Pending` 状态通常是调度失败（资源不足或没有匹配的节点），需要 `kubectl describe pod` 查看 Events 里的调度失败原因；Pod 处于 `CrashLoopBackOff` 意味着容器反复启动后立即退出，需要 `kubectl logs --previous` 查看上一次崩溃前的日志定位应用层面的错误；Pod 状态正常但访问不通，则回到 Service 的 selector 标签是否与 Pod 标签匹配、Ingress 规则是否正确这条链路逐层排查——这套排查顺序本质是"先看资源对象状态是否符合期望，再看网络链路是否通"的分层思路，与 09 篇 Linux 网络排查的分层思想是同一套方法论在不同层级的应用
 
 #### 三、配置解析
 
-1. Nginx 官方文档 `ngx_http_gzip_module` — gzip 压缩相关配置指令
-2. Nginx 官方文档 `ngx_http_ssl_module` — HTTPS/TLS 相关配置指令
-3. Nginx 官方文档 *Tuning Nginx for Performance* — `worker_connections`/`sendfile`/`keepalive_timeout` 等性能相关配置说明
+1. Kubernetes 官方文档 *Performing a Rolling Update* — 滚动更新策略配置与回滚操作
+2. Kubernetes 官方文档 *Configure Liveness, Readiness and Startup Probes* — 三种探针的配置字段与行为差异
+3. Kubernetes 官方文档 *Horizontal Pod Autoscaling* — HPA 的工作原理与配置方式
 
 #### 四、实践演示与验证
 
-部署一个简单的 SPA 前端项目（如 Vite 构建的 React 应用），先不配置 `try_files`，验证直接访问 `/detail/1` 返回 404；加上正确配置后验证刷新任意子路由都能正常加载；再配置构建产物的缓存头策略，用浏览器 DevTools Network 面板验证 `index.html` 请求走协商缓存（304），带内容哈希的 JS/CSS 文件走强缓存（200 from disk cache）。
+给一个前端应用的 Deployment 配置滚动更新策略和就绪/存活探针，先部署 v1 版本验证正常访问；修改镜像版本为 v2 并 `kubectl apply`，用 `kubectl get pods -w` 观察滚动更新过程中新旧 Pod 交替的完整过程，确认更新期间持续请求没有失败；故意让 v2 版本的健康检查接口返回失败，观察 Kubernetes 是否正确识别并阻止有问题的新版本完全替换旧版本（配合 `maxUnavailable` 配置观察效果）；用 `kubectl rollout undo` 回滚到 v1，验证回滚过程同样是滚动进行。
 
 #### 五、参考
-- https://nginx.org/en/docs/http/ngx_http_gzip_module.html
-- https://nginx.org/en/docs/http/ngx_http_ssl_module.html
-- https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers/Cache-Control
+- https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/
+- https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+- https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
 
 **面试核心问**：
-- SPA 项目为什么需要 `try_files` 这类配置才能支持前端路由刷新不 404？原理是什么？
-- 为什么生产环境通常建议预生成压缩文件而不是让 Nginx 实时压缩？
-- SPA 生产部署里 `index.html` 和带内容哈希的静态资源，缓存策略应该分别怎么配置，为什么？
-- HTTPS 配置里只提供服务器证书、不提供中间 CA 证书链会导致什么问题？
+- 滚动更新是怎么做到发布过程中不中断服务的？
+- `readinessProbe` 和 `livenessProbe` 的区别是什么？配置错误分别会导致什么问题？
+- HPA 自动扩缩容依赖哪些前置机制才能正常工作？
+- Pod 处于 `CrashLoopBackOff` 状态，你会怎么一步步排查？
 
 ---
 
 ## 已有笔记
 
-- @docs\notes\12 ops\03  Nginx\01 Nginx.md
+- @
 
 ## plans 地址
 
