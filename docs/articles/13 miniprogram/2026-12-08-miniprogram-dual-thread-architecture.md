@@ -216,7 +216,19 @@ Native 层就是微信客户端本身。对开发者来说它是黑盒，但它�
 下面这段代码，就是下行链路的完整落点。注意注释里强调的「异步」：
 
 ```typescript
-// 逻辑层：Page 或 Component 中触发 setData
+// 数据类型：处方列表项
+interface Prescription {
+  id: string;
+  patientName: string;
+  status: '待审核' | '已通过';
+}
+
+// 模拟网络请求：真实项目里这里是 wx.request 封装后的调用
+async function fetchPrescriptions(): Promise<Prescription[]> {
+  return [{ id: '001', patientName: '张三', status: '待审核' }];
+}
+
+// 逻辑层：Page 中触发 setData
 // 数据变更不会同步反映到界面，而是异步经由 Native 转发到渲染层
 Page({
   data: { prescriptionList: [] as Prescription[] },
@@ -257,12 +269,16 @@ Page({
 既然 `setData` 是异步的，那怎么在界面更新完成后再做后续操作？答案是它的第二个参数：
 
 ```typescript
-this.setData({ prescriptionList: list }, () => {
-  // 回调在渲染层完成更新后触发，此时可以安全地查询节点尺寸
-  this.createSelectorQuery().select('#list').boundingClientRect((rect) => {
-    console.log('列表渲染完成，高度为', rect?.height);
-  }).exec();
-});
+// 在页面方法里：setData 的第二个参数是「渲染层更新完成」的回调
+async loadAndMeasure() {
+  const list = await fetchPrescriptions();     // list 来自上文的 fetchPrescriptions
+  this.setData({ prescriptionList: list }, () => {
+    // 回调在渲染层完成更新后触发，此时可以安全地查询节点尺寸
+    this.createSelectorQuery().select('#list').boundingClientRect((rect) => {
+      console.log('列表渲染完成，高度为', rect?.height);
+    }).exec();
+  });
+}
 ```
 
 这个回调在**渲染层更新完毕**后触发，而不是逻辑层 `this.data` 修改完毕时触发。如果你需要等「下一轮」更新再执行逻辑，还可以用 `wx.nextTick`。
@@ -440,6 +456,11 @@ JS 执行、DOM 渲染、事件处理，理论上都挤在同一个主线程里�
 做一个大数据量列表，分别测两种写法：
 
 ```typescript
+// 数据类型与准备：200 条药品数据（真实项目里来自网络请求）
+interface DrugItem { index: number; name: string; price: number; }
+const list: DrugItem[] = [/* ...200 条药品数据 */];
+const drugList: DrugItem[] = [];   // 页面 data 里用于渲染的列表
+
 // 反模式：连续多次 setData，每一条数据都过一次桥
 list.forEach((item) => {
   this.setData({ [`drugList[${item.index}]`]: item });
@@ -447,7 +468,7 @@ list.forEach((item) => {
 ```
 
 ```typescript
-// 优化：合并成一次 setData，只过一座桥
+// 优化：合并成一次 setData，只过一座桥（list、drugList 见上一个代码块）
 this.setData({ drugList: list });
 ```
 

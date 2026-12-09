@@ -17,6 +17,15 @@
 - 内容结构：五段式（使用与实践 → 设计与原理 → 工程落地参考 → 实践演示与验证 → 参考）
 - 特色：每篇 3-5 个「面试官会问」；代码示例统一用 TypeScript（小程序原生 + `wx.` API 类型声明）；场景命名贴近医疗/药品/处方业务；重点标注与 Web/Vue/React 知识体系的对照与辨析（setData vs 虚拟 DOM diff、behaviors vs mixin、Taro 编译时 vs uni-app 运行时）
 
+### 示例代码约定（串联案例）
+
+全系列以**同一个虚拟的「处方助手」小程序**为案例串联：所有文章里的代码示例、页面路径、数据模型、业务场景都来自这同一个项目，读者读完 12 篇，等于完整走了一遍这个项目的设计。
+
+- **案例设定**：一个「在线问诊 → 电子处方 → 购药支付」的医疗小程序。核心页面路径统一为 `/pages/xxx/index`（如 `/pages/prescription/index` 处方详情、`/pages/payment/index` 支付页、`/pages/result/index` 结果页）；核心数据模型统一为 `Prescription`（处方）、`DrugItem`（药品）、`Order`（订单）等 TypeScript 类型，各篇复用同一套命名。
+- **不新建项目**：仓库里**不落真实的小程序工程**（不建 `project.config.json`、不建 wxml/wxss 等可运行目录）。案例项目只存在于文章的示例代码中，靠「同一套页面路径 + 同一套数据模型 + 同一套命名」形成跨篇一致性。
+- **每篇只补完整代码块**：每篇文章的代码示例都是**完整、可复制、类型正确**的代码块——类型定义有出处、方法体有实现、变量有来源，读者照抄到自己的项目里即可运行；但不要求跨文件真实编译通过，也不以「仓库里能跑起来」为目标。
+- **跨篇演进**：后一篇的示例可在前一篇基础上「增量生长」（如第 02 篇给出 `Page({})` 完整写法，第 03 篇复用同一药品列表页讲 setData 优化，第 04 篇把其中的药品卡片抽成组件），让读者看到同一段代码如何在系列里一步步完善。
+
 ---
 
 ## 文章规划总览
@@ -24,7 +33,7 @@
 | 编号 | 标题 | 核心主题 | 状态 |
 |------|------|----------|------|
 | 01 | 小程序架构解密：双线程模型与渲染层-逻辑层通信机制 | 架构基础 | ✅ 已写（2026-12-08） |
-| 02 | 生命周期与路由栈：App/Page/Component 三级生命周期 + 页面栈管理 | 生命周期/路由 | ⬜ 待写 |
+| 02 | 生命周期与路由栈：App/Page/Component 三级生命周期 + 页面栈管理 | 生命周期/路由 | ✅ 已写（2026-12-09） |
 | 03 | 数据绑定与更新原理：setData 序列化开销与渲染性能陷阱 | setData 机制 | ⬜ 待写 |
 | 04 | 组件化开发：Component 构造器 / behaviors 混入 / 组件通信全解 | 组件系统 | ⬜ 待写 |
 | 05 | WXML/WXSS 底层机制：模板编译 / rpx 单位 / 条件与列表渲染性能 | 模板与样式 | ⬜ 待写 |
@@ -115,7 +124,7 @@ sequenceDiagram
 - **App 生命周期**：`onLaunch`（小程序初始化，全局只触发一次，适合做登录状态检查、全局配置拉取）、`onShow`（小程序切前台，冷启动和热启动都会触发）、`onHide`（切后台）、`onError`（全局异常捕获）
 - **Page 生命周期**：`onLoad`（页面创建，仅一次，可获取路由参数）→ `onShow`（页面可见，每次都触发）→ `onReady`（首次渲染完成）→ `onHide`（页面切后台/被覆盖）→ `onUnload`（页面销毁，从页面栈移除）
 - **Component 生命周期**：`created` → `attached`（组件实例进入节点树）→ `ready`（首次布局完成）→ `moved`（节点树位置改变）→ `detached`（组件实例被移除）——组件生命周期比页面生命周期更细粒度，且和页面生命周期是独立的两套钩子（组件不会自动响应页面的 onShow/onHide，需要用 `pageLifetimes` 显式监听）
-- 三级生命周期的触发顺序（面试高频）：小程序冷启动时，`App.onLaunch` → `App.onShow` → `Page.onLoad` → `Page.onShow` → `Component.created` → `Component.attached` → `Page.onReady` → `Component.ready`
+- 三级生命周期的触发顺序（面试高频）：小程序冷启动时，`App.onLaunch` → `App.onShow` → `Page.onLoad` → `Component.created` → `Component.attached` → `Page.onShow` → `Component.ready` → `Page.onReady`
 - **页面栈（Page Stack）**：小程序维护一个类似浏览器 history 的页面栈，最大深度 10 层；四种跳转 API 对栈的影响不同——`wx.navigateTo`（push 新页面入栈）、`wx.redirectTo`（替换当前页面，出栈再入栈）、`wx.reLaunch`（清空整个栈，只留新页面）、`wx.switchTab`（切换 tabBar 页面，tabBar 页面不计入普通页面栈深度限制）
 
 #### 三、工程落地参考
