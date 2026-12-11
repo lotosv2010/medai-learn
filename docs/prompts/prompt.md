@@ -1,53 +1,80 @@
 # prompt
 
 ```text
-/publish 下面我们规划端运维系列的第18篇文章，具体如下：
+/publish 下面我们规划 泛客户端：微信小程序系列 的第4篇文章，具体如下：
 {{
 ## 知识点范围
 
-### 第 18 篇：Kubernetes 前端部署实战：容器化部署/滚动更新与健康检查/HPA 自动扩缩容/故障排查
+### 第 04 篇：组件化开发：Component 构造器 / behaviors 混入 / 组件通信全解
 
-**副标题**：把前端项目的完整部署流程串起来，以及线上问题排查的基本思路
+**副标题**：behaviors 长得像 mixin，但小程序组件树的通信方式和 Vue/React 完全是另一套逻辑
 
 #### 一、使用与实践
 
-- 为一个前端项目编写完整的 `Deployment` + `Service` + `Ingress` 三件套 YAML，串联本系列 Docker 篇构建的镜像
-- 配置 `readinessProbe`/`livenessProbe` 健康检查，观察探针失败时 Pod 的状态变化
-- `kubectl rollout status`/`kubectl rollout undo` 观察和回滚一次滚动更新
-- 配置 `HorizontalPodAutoscaler`（HPA）基于 CPU 使用率自动扩缩容
-- 医院 HIS 系统场景：前端应用更新版本时如何做到用户无感知的滚动更新，流量高峰期自动扩容应对负载
+- 药品卡片组件在"搜索结果页"、"收藏页"、"购物车页"里都要用，但每个场景的操作按钮不同——用自定义组件封装通用展示逻辑，用 `slot` 让不同场景注入不同的操作区域
+- 处方审核组件和用药提醒组件都需要"倒计时"能力，直接复制代码不可维护——用 `behaviors` 把倒计时逻辑抽成可复用的混入模块
+- 父子组件通信、跨层级组件通信（如深层嵌套的表单项要通知最外层表单容器）是小程序组件化开发里最容易写错的部分
 
 #### 二、设计与原理
 
-- **滚动更新（Rolling Update）机制**（重点）：Deployment 更新镜像版本时，默认策略是滚动更新——按配置的步长（`maxSurge`/`maxUnavailable`）逐步创建新版本 Pod、逐步终止旧版本 Pod，整个过程始终保持一定数量的可用 Pod 在线，不会出现"全部旧 Pod 同时下线导致服务中断"的情况——这是"部署新版本不影响线上用户访问"这一诉求在 Kubernetes 层面的标准解法；如果新版本上线后发现问题，`kubectl rollout undo` 能快速回滚到上一个版本，Kubernetes 内部记录了 Deployment 的历史版本信息支撑这个回滚能力
-- **健康检查探针的两种类型与区别**（重点）：`readinessProbe`（就绪探针）判断 Pod 是否"准备好接收流量"，探测失败时 Pod 会被从 Service 的负载均衡后端列表中临时移除（但不会被重启），常用于应用启动后有一段初始化时间（如预热缓存、建立数据库连接池）的场景，避免流量打到还没准备好的实例上；`livenessProbe`（存活探针）判断 Pod 是否"仍然存活正常"，探测失败会触发 Pod 被杀掉重启，用于应对"进程存活但业务逻辑已经死锁/卡死无响应"这类僵死状态——混淆这两种探针的用途是常见的配置误区，比如误把 `livenessProbe` 配置成检测一个依赖数据库的接口，数据库短暂波动时会导致大量 Pod 被无谓重启，反而加剧故障
-- **滚动更新与就绪探针的配合**：滚动更新过程中，Kubernetes 判断"新 Pod 是否可以开始接收流量、旧 Pod 是否可以被终止"依赖的正是就绪探针的状态——如果没有正确配置就绪探针，Kubernetes 可能会把流量过早导向一个容器进程已经启动但应用逻辑还没完全初始化好的新 Pod，导致滚动更新期间出现短暂的请求失败，这是"配置了滚动更新但发布时仍有零星报错"的常见原因
-- **HPA 自动扩缩容原理**：HPA 持续从 Metrics Server 获取 Pod 的资源使用指标（默认是 CPU/内存使用率，也可以扩展为自定义指标如 QPS），当实际使用率超过配置的目标阈值时自动增加副本数，负载降低后自动缩减副本数——这套自动化能力建立在前面篇章的基础之上：HPA 调整的是 Deployment 管理的副本数量（依赖声明式控制器模式），扩容出的新 Pod 要靠就绪探针判断何时能接收流量，多个副本之间的流量分发靠 Service 的负载均衡机制
-- **前端项目部署实战的完整链路**：本地开发的前端项目代码 → Jenkins Pipeline（14-15 篇）检出代码并执行 lint/测试/构建 → 用 Dockerfile 多阶段构建（10-11 篇）打包成一个精简的生产镜像并推送到镜像仓库 → Kubernetes Deployment 引用该镜像版本创建 Pod → Service 提供稳定访问入口 → Ingress（17 篇）把外部域名请求路由到该 Service——这条链路把本系列前面所有篇章串成了一个完整的"代码提交到用户访问"的工程闭环
-- **故障排查基本思路**：Pod 处于 `Pending` 状态通常是调度失败（资源不足或没有匹配的节点），需要 `kubectl describe pod` 查看 Events 里的调度失败原因；Pod 处于 `CrashLoopBackOff` 意味着容器反复启动后立即退出，需要 `kubectl logs --previous` 查看上一次崩溃前的日志定位应用层面的错误；Pod 状态正常但访问不通，则回到 Service 的 selector 标签是否与 Pod 标签匹配、Ingress 规则是否正确这条链路逐层排查——这套排查顺序本质是"先看资源对象状态是否符合期望，再看网络链路是否通"的分层思路，与 09 篇 Linux 网络排查的分层思想是同一套方法论在不同层级的应用
+- **Component 构造器**核心字段：`properties`（外部传入的属性，类似 React props）、`data`（内部状态）、`methods`（方法）、`observers`（监听 data/properties 变化，类似 Vue watch）、`lifetimes`（组件生命周期）、`pageLifetimes`（监听所在页面的生命周期）
+- **behaviors**：类似 mixin 的代码复用机制，可以定义一组 `properties`/`data`/`methods`/生命周期，多个组件通过 `behaviors: [myBehavior]` 混入——多个 behavior 混入同一组件时，同名字段有明确的合并规则（方法按 behavior 数组顺序执行，data 深度合并）
+- **behaviors vs Vue mixin vs React HOC**（面试辨析重点）：三者都是"横向复用逻辑"的方案，但 behaviors 是小程序框架内置的组合机制（合并规则由框架保证），Vue mixin 也是选项合并但社会淘汰趋势明显（Vue3 推荐 Composition API 替代），React HOC 是包装组件返回新组件（结构上多一层嵌套）——三者的合并/包装方式不同，导致命名冲突排查的难度也不同
+- **组件通信方式全览**：`properties` 向下传数据（父→子）、`triggerEvent` 向上派发自定义事件（子→父）、`relations` 声明组件间父子/祖先-后代关系并互相调用方法（用于强关联的组件族，如 `van-tabs` 和 `van-tab`）、`selectComponent`（父组件通过 ref 式选择器直接调用子组件方法，类似 Vue 的 `ref`）、跨层级用全局事件总线或状态管理（如 Store 模式）
+- **slot**：默认插槽与具名多插槽（`slot="name"`），是小程序组件内容分发能力，语义上对应 Vue slot / React children
 
-#### 三、配置解析
+#### 三、工程落地参考
 
-1. Kubernetes 官方文档 *Performing a Rolling Update* — 滚动更新策略配置与回滚操作
-2. Kubernetes 官方文档 *Configure Liveness, Readiness and Startup Probes* — 三种探针的配置字段与行为差异
-3. Kubernetes 官方文档 *Horizontal Pod Autoscaling* — HPA 的工作原理与配置方式
+```typescript
+// behaviors：抽取可复用的倒计时逻辑
+export const countdownBehavior = Behavior({
+  data: { remainSeconds: 0 },
+  methods: {
+    startCountdown(seconds: number) {
+      this.setData({ remainSeconds: seconds });
+      this._timer = setInterval(() => {
+        const next = this.data.remainSeconds - 1;
+        if (next <= 0) clearInterval(this._timer);
+        this.setData({ remainSeconds: Math.max(next, 0) });
+      }, 1000);
+    },
+  },
+});
+
+Component({
+  behaviors: [countdownBehavior], // 混入倒计时能力
+  properties: { prescriptionId: String },
+  methods: {
+    onConfirm() {
+      // 子组件通过 triggerEvent 向父组件派发自定义事件
+      this.triggerEvent('confirm', { id: this.properties.prescriptionId });
+    },
+  },
+});
+```
+
+```xml
+<!-- 父组件监听子组件事件，selectComponent 主动调用子组件方法 -->
+<drug-card bind:confirm="handleConfirm" id="card1" />
+```
 
 #### 四、实践演示与验证
 
-给一个前端应用的 Deployment 配置滚动更新策略和就绪/存活探针，先部署 v1 版本验证正常访问；修改镜像版本为 v2 并 `kubectl apply`，用 `kubectl get pods -w` 观察滚动更新过程中新旧 Pod 交替的完整过程，确认更新期间持续请求没有失败；故意让 v2 版本的健康检查接口返回失败，观察 Kubernetes 是否正确识别并阻止有问题的新版本完全替换旧版本（配合 `maxUnavailable` 配置观察效果）；用 `kubectl rollout undo` 回滚到 v1，验证回滚过程同样是滚动进行。
+给两个不同场景的卡片组件混入同一个 `countdownBehavior`，验证复用逻辑生效且互不干扰；用 `triggerEvent` 实现子组件向父组件通信，用 `selectComponent` 实现父组件主动调用子组件方法，对比两种通信方向的适用场景；实现一个具名多插槽的通用卡片组件，验证不同页面注入不同内容。
 
 #### 五、参考
-- https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/
-- https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
-- https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
+
+- 微信官方文档《自定义组件》
+- 微信官方文档《behaviors》
 
 **面试核心问**：
-- 滚动更新是怎么做到发布过程中不中断服务的？
-- `readinessProbe` 和 `livenessProbe` 的区别是什么？配置错误分别会导致什么问题？
-- HPA 自动扩缩容依赖哪些前置机制才能正常工作？
-- Pod 处于 `CrashLoopBackOff` 状态，你会怎么一步步排查？
+- behaviors 和 Vue mixin、React HOC 分别有什么相似和不同？
+- 小程序组件通信有哪几种方式？分别适合什么场景？
+- 多个 behaviors 混入同一组件，同名字段/方法的合并规则是什么？
 
 ---
+
+}}
 
 ## 已有笔记
 
@@ -55,20 +82,26 @@
 
 ## plans 地址
 
-- @docs\plans\10 frontend-ops-series-outline.md
+- @docs\plans\09 miniprogram-series-outline.md
 
 ## 规则
 
-- 笔记只关注 @docs\notes\12 ops 目录下的，其他目录禁止自行读取
 - 补全内容（保留原有内容，只增不删），保留图片，一些知识点的说明图片可以从网络上获取，尽量使用图片加以说明，这样跟容易学习和理解
-- 将整理后的内容生成公众号文章，输出到 @docs\articles\12 ops
+- 将整理后的内容生成公众号文章，输出到 @docs\articles\13 miniprogram
 - 文章结构：先出大纲等我确认，再逐节写作
-}}
-，注意⚠️：
-- 本系列 适用于 5-10年的开发者，想要系统性的学习，并且想要完全掌握 前端运维 相关 的开发者。
+
+## 注意⚠️
+- 本系列 适用于 5-10年的开发者，想要系统性的学习，并且想要完全掌握 泛客户端：微信小程序系列 相关 的开发者。
 - 保留笔记完整代码和图片，一些笔记中没有的配图从网络上搜索。
-- 样式格式保持一致和这篇@docs\articles\12 ops\2026-11-18-linux-basics-fhs-inode-and-permissions.md，不读我没要求到的文件；
 - 可以根据你的经验和最佳实践查漏补缺；主线要明确清晰；每个知识点都要由浅入深的彻底讲透，讲明白。
+
+## 补充
+
+全系列以**同一个虚拟的「处方助手」小程序**为案例串联：所有文章里的代码示例、页面路径、数据模型、业务场景都来自这同一个项目，读者读完 12 篇，等于完整走了一遍这个项目的设计。
+
+- **案例设定**：一个「在线问诊 → 电子处方 → 购药支付」的医疗小程序。核心页面路径统一为 `/pages/xxx/index`（如 `/pages/prescription/index` 处方详情、`/pages/payment/index` 支付页、`/pages/result/index` 结果页）；核心数据模型统一为 `Prescription`（处方）、`DrugItem`（药品）、`Order`（订单）等 TypeScript 类型，各篇复用同一套命名。
+- **不新建项目**：仓库里**不落真实的小程序工程**（不建 `project.config.json`、不建 wxml/wxss 等可运行目录）。案例项目只存在于文章的示例代码中，靠「同一套页面路径 + 同一套数据模型 + 同一套命名」形成跨篇一致性。
+- **每篇只补完整代码块**：每篇文章的代码示例都是**完整、可复制、类型正确**的代码块——类型定义有出处、方法体有实现、变量有来源，读者照抄到自己的项目里即可运行；但不要求跨文件真实编译通过，也不以「仓库里能跑起来」为目标。
 
 ```
 
