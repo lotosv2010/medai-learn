@@ -1,76 +1,64 @@
 # prompt
 
 ```text
-/publish 下面我们规划 泛客户端：微信小程序系列 的第4篇文章，具体如下：
+/publish 下面我们规划 泛客户端：微信小程序系列 的第5篇文章，具体如下：
 {{
 ## 知识点范围
 
-### 第 04 篇：组件化开发：Component 构造器 / behaviors 混入 / 组件通信全解
+### 第 05 篇：WXML/WXSS 底层机制：模板编译 / rpx 单位 / 条件与列表渲染性能
 
-**副标题**：behaviors 长得像 mixin，但小程序组件树的通信方式和 Vue/React 完全是另一套逻辑
+**副标题**：WXML 长得像 HTML，但它在渲染层的处理方式和浏览器解析 HTML 完全不同
 
 #### 一、使用与实践
 
-- 药品卡片组件在"搜索结果页"、"收藏页"、"购物车页"里都要用，但每个场景的操作按钮不同——用自定义组件封装通用展示逻辑，用 `slot` 让不同场景注入不同的操作区域
-- 处方审核组件和用药提醒组件都需要"倒计时"能力，直接复制代码不可维护——用 `behaviors` 把倒计时逻辑抽成可复用的混入模块
-- 父子组件通信、跨层级组件通信（如深层嵌套的表单项要通知最外层表单容器）是小程序组件化开发里最容易写错的部分
+- 药品列表用 `wx:if` 还是 `hidden` 控制某个促销标签的显隐，看起来效果一样，但高频切换场景下性能差异明显
+- 长列表渲染忘记绑定 `wx:key`，导致数据更新后列表项渲染错乱或产生不必要的重新创建
+- 多语言医疗小程序需要给不同屏幕尺寸做适配，`rpx` 单位的换算规则决定了设计稿到代码的还原精度
 
 #### 二、设计与原理
 
-- **Component 构造器**核心字段：`properties`（外部传入的属性，类似 React props）、`data`（内部状态）、`methods`（方法）、`observers`（监听 data/properties 变化，类似 Vue watch）、`lifetimes`（组件生命周期）、`pageLifetimes`（监听所在页面的生命周期）
-- **behaviors**：类似 mixin 的代码复用机制，可以定义一组 `properties`/`data`/`methods`/生命周期，多个组件通过 `behaviors: [myBehavior]` 混入——多个 behavior 混入同一组件时，同名字段有明确的合并规则（方法按 behavior 数组顺序执行，data 深度合并）
-- **behaviors vs Vue mixin vs React HOC**（面试辨析重点）：三者都是"横向复用逻辑"的方案，但 behaviors 是小程序框架内置的组合机制（合并规则由框架保证），Vue mixin 也是选项合并但社会淘汰趋势明显（Vue3 推荐 Composition API 替代），React HOC 是包装组件返回新组件（结构上多一层嵌套）——三者的合并/包装方式不同，导致命名冲突排查的难度也不同
-- **组件通信方式全览**：`properties` 向下传数据（父→子）、`triggerEvent` 向上派发自定义事件（子→父）、`relations` 声明组件间父子/祖先-后代关系并互相调用方法（用于强关联的组件族，如 `van-tabs` 和 `van-tab`）、`selectComponent`（父组件通过 ref 式选择器直接调用子组件方法，类似 Vue 的 `ref`）、跨层级用全局事件总线或状态管理（如 Store 模式）
-- **slot**：默认插槽与具名多插槽（`slot="name"`），是小程序组件内容分发能力，语义上对应 Vue slot / React children
+- **WXML 编译机制**：WXML 不是运行时解析的 HTML，而是在**构建阶段被编译为 JS 可执行的渲染函数**（类似 Vue 模板编译为 render 函数），运行时直接执行编译产物生成虚拟节点树再交给渲染层展示——这是 WXML 比字符串拼接 HTML 更高效的原因
+- **wx:if vs hidden**（面试高频辨析）：`wx:if` 是条件渲染，为 false 时该节点及其内部数据绑定**完全不会被创建**（结构层面移除）；`hidden` 是显隐控制，节点始终被创建只是加了 `display: none` 样式。频繁切换场景用 `hidden`（避免反复创建销毁的开销），初始条件确定且很少切换的场景用 `wx:if`（避免不必要节点常驻内存）
+- **列表渲染与 wx:key**：`wx:for` 渲染列表时必须指定 `wx:key`，其作用与 Vue/React 的 `key` 一致——帮助渲染层在 diff 阶段准确复用/移动已有节点，而非整体重建，key 缺失或使用 index 在数据顺序变化场景下会导致状态错乱
+- **rpx（responsive pixel）单位**：以 375px 屏幕宽度为基准，规定 750rpx = 屏幕宽度，换算比例 `1rpx = 屏幕宽度/750 px`，让同一份代码在不同屏幕宽度设备上自动等比缩放，与 Web 里 `vw`/`rem` 方案解决的是同一类适配问题但换算基准不同
+- **WXSS 与 CSS 的差异**：WXSS 支持 `rpx` 单位和 `@import`，但不支持 CSS 表达式、部分复杂选择器和伪类；组件样式默认**隔离**（`styleIsolation`，类似 Shadow DOM 的样式封装），外部样式默认不会影响组件内部，需要显式配置才能穿透
 
 #### 三、工程落地参考
 
-```typescript
-// behaviors：抽取可复用的倒计时逻辑
-export const countdownBehavior = Behavior({
-  data: { remainSeconds: 0 },
-  methods: {
-    startCountdown(seconds: number) {
-      this.setData({ remainSeconds: seconds });
-      this._timer = setInterval(() => {
-        const next = this.data.remainSeconds - 1;
-        if (next <= 0) clearInterval(this._timer);
-        this.setData({ remainSeconds: Math.max(next, 0) });
-      }, 1000);
-    },
-  },
-});
+```xml
+<!-- wx:if：条件不满足时节点完全不创建，适合初始化后很少切换的场景 -->
+<view wx:if="{{ isPrescriptionDrug }}">处方药提示</view>
 
-Component({
-  behaviors: [countdownBehavior], // 混入倒计时能力
-  properties: { prescriptionId: String },
-  methods: {
-    onConfirm() {
-      // 子组件通过 triggerEvent 向父组件派发自定义事件
-      this.triggerEvent('confirm', { id: this.properties.prescriptionId });
-    },
-  },
-});
+<!-- hidden：节点始终创建，仅切换 display，适合高频切换场景（如倒计时结束态） -->
+<view hidden="{{ !showPromotionTag }}">限时促销</view>
+
+<!-- wx:key 指定唯一标识，避免用 index 导致的 diff 错乱 -->
+<view wx:for="{{ drugList }}" wx:key="drugId">{{ item.name }}</view>
 ```
 
-```xml
-<!-- 父组件监听子组件事件，selectComponent 主动调用子组件方法 -->
-<drug-card bind:confirm="handleConfirm" id="card1" />
+```css
+/* rpx 单位：设计稿 750px 宽度下，1px 设计稿标注 = 1rpx */
+.drug-card { width: 200rpx; padding: 24rpx; }
+```
+
+```typescript
+// 组件样式隔离配置：允许外部样式类穿透到组件内部（谨慎使用，会破坏封装性）
+Component({ options: { styleIsolation: 'apply-shared' } });
 ```
 
 #### 四、实践演示与验证
 
-给两个不同场景的卡片组件混入同一个 `countdownBehavior`，验证复用逻辑生效且互不干扰；用 `triggerEvent` 实现子组件向父组件通信，用 `selectComponent` 实现父组件主动调用子组件方法，对比两种通信方向的适用场景；实现一个具名多插槽的通用卡片组件，验证不同页面注入不同内容。
+对比高频切换场景下 `wx:if` 和 `hidden` 的渲染耗时差异（用开发者工具 Trace 面板测量）；构造一个列表顺序变化的场景，验证不设 `wx:key` 或用 index 作 key 导致的渲染异常，再改为业务唯一 id 验证问题消失；用不同屏幕尺寸的模拟器验证 rpx 换算的等比缩放效果。
 
 #### 五、参考
 
-- 微信官方文档《自定义组件》
-- 微信官方文档《behaviors》
+- 微信官方文档《WXML》《WXSS》
+- 微信官方文档《rpx 尺寸单位》
 
 **面试核心问**：
-- behaviors 和 Vue mixin、React HOC 分别有什么相似和不同？
-- 小程序组件通信有哪几种方式？分别适合什么场景？
-- 多个 behaviors 混入同一组件，同名字段/方法的合并规则是什么？
+- wx:if 和 hidden 的核心区别是什么？分别适合什么场景？
+- wx:key 的作用是什么？和 Vue/React 的 key 是同一个原理吗？
+- rpx 单位的换算规则是什么？和 Web 的 rem/vw 方案有什么本质不同？
 
 ---
 
