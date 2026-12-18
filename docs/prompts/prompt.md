@@ -1,64 +1,65 @@
 # prompt
 
 ```text
-/publish 下面我们规划 泛客户端：微信小程序系列 的第5篇文章，具体如下：
+/publish 下面我们规划 泛客户端：微信小程序系列 的第9篇文章，具体如下：
 {{
 ## 知识点范围
 
-### 第 05 篇：WXML/WXSS 底层机制：模板编译 / rpx 单位 / 条件与列表渲染性能
+### 第 09 篇：性能优化实战：分包加载 / 预下载 / 长列表虚拟化 / 首屏优化
 
-**副标题**：WXML 长得像 HTML，但它在渲染层的处理方式和浏览器解析 HTML 完全不同
+**副标题**：小程序的性能优化，一半靠代码技巧，另一半靠对包体积和加载策略的工程规划
 
 #### 一、使用与实践
 
-- 药品列表用 `wx:if` 还是 `hidden` 控制某个促销标签的显隐，看起来效果一样，但高频切换场景下性能差异明显
-- 长列表渲染忘记绑定 `wx:key`，导致数据更新后列表项渲染错乱或产生不必要的重新创建
-- 多语言医疗小程序需要给不同屏幕尺寸做适配，`rpx` 单位的换算规则决定了设计稿到代码的还原精度
+- 医疗小程序功能越做越多，主包体积逼近 2MB 限制（主包+所有分包总大小上限 20MB，单个分包/主包各自上限 2MB），首次启动加载慢——需要分包策略把非首屏功能拆出去
+- 药品列表几千条数据一次性渲染导致页面卡顿甚至白屏——需要虚拟列表只渲染可视区域内的节点
+- 从首页进入问诊模块前，用户会有一个"选择科室"的中间操作时间——可以利用这个间隙提前预下载问诊分包，让用户点击时几乎无感知加载
 
 #### 二、设计与原理
 
-- **WXML 编译机制**：WXML 不是运行时解析的 HTML，而是在**构建阶段被编译为 JS 可执行的渲染函数**（类似 Vue 模板编译为 render 函数），运行时直接执行编译产物生成虚拟节点树再交给渲染层展示——这是 WXML 比字符串拼接 HTML 更高效的原因
-- **wx:if vs hidden**（面试高频辨析）：`wx:if` 是条件渲染，为 false 时该节点及其内部数据绑定**完全不会被创建**（结构层面移除）；`hidden` 是显隐控制，节点始终被创建只是加了 `display: none` 样式。频繁切换场景用 `hidden`（避免反复创建销毁的开销），初始条件确定且很少切换的场景用 `wx:if`（避免不必要节点常驻内存）
-- **列表渲染与 wx:key**：`wx:for` 渲染列表时必须指定 `wx:key`，其作用与 Vue/React 的 `key` 一致——帮助渲染层在 diff 阶段准确复用/移动已有节点，而非整体重建，key 缺失或使用 index 在数据顺序变化场景下会导致状态错乱
-- **rpx（responsive pixel）单位**：以 375px 屏幕宽度为基准，规定 750rpx = 屏幕宽度，换算比例 `1rpx = 屏幕宽度/750 px`，让同一份代码在不同屏幕宽度设备上自动等比缩放，与 Web 里 `vw`/`rem` 方案解决的是同一类适配问题但换算基准不同
-- **WXSS 与 CSS 的差异**：WXSS 支持 `rpx` 单位和 `@import`，但不支持 CSS 表达式、部分复杂选择器和伪类；组件样式默认**隔离**（`styleIsolation`，类似 Shadow DOM 的样式封装），外部样式默认不会影响组件内部，需要显式配置才能穿透
+- **分包加载（Subpackages）**：小程序支持把代码拆分成主包（首屏必须的页面和公共资源）+ 多个分包（按业务模块拆分，如"问诊分包"、"商城分包"），用户只在首次访问某个分包对应页面时才会下载该分包，降低首次启动下载和解析的体积
+- **分包类型**：普通分包（独立按需加载）、**独立分包**（可以不依赖主包独立运行，用于插件化或特定入口场景，如广告投放落地页）、分包预下载（`preloadRule` 配置在进入某个页面时提前静默下载即将访问的分包）
+- **首屏优化手段**：主包只放首屏必需页面和组件，公共基础库/组件下沉到 `packages/ui` 之类的公共分包；图片资源用 CDN 而非打包进代码包；合理使用骨架屏和分批渲染，避免用户感知到白屏
+- **长列表虚拟化**：类似 Web 端虚拟列表的思路（呼应《04 性能与前端监控》系列感知性能优化篇），只渲染可视区域内的节点，滚动时动态计算并替换渲染区间——小程序生态里有社区方案（`recycle-view`）和官方 `virtual-list` 相关能力，核心原理与 Web 虚拟列表一致，区别在于底层用 setData 驱动更新而非直接操作 DOM
+- **代码层面优化**：避免在 `onPageScroll` 等高频事件里做重逻辑（结合第 03 篇 setData 节流）、图片懒加载（`lazy-load` 属性）、`wx.createSelectorQuery` 谨慎使用（跨线程通信有开销，避免在滚动中频繁查询节点信息）
 
 #### 三、工程落地参考
 
-```xml
-<!-- wx:if：条件不满足时节点完全不创建，适合初始化后很少切换的场景 -->
-<view wx:if="{{ isPrescriptionDrug }}">处方药提示</view>
-
-<!-- hidden：节点始终创建，仅切换 display，适合高频切换场景（如倒计时结束态） -->
-<view hidden="{{ !showPromotionTag }}">限时促销</view>
-
-<!-- wx:key 指定唯一标识，避免用 index 导致的 diff 错乱 -->
-<view wx:for="{{ drugList }}" wx:key="drugId">{{ item.name }}</view>
-```
-
-```css
-/* rpx 单位：设计稿 750px 宽度下，1px 设计稿标注 = 1rpx */
-.drug-card { width: 200rpx; padding: 24rpx; }
+```json
+// app.json：分包配置示例
+{
+  "subpackages": [
+    { "root": "packages/consult", "pages": ["pages/list/index", "pages/detail/index"] },
+    { "root": "packages/mall", "pages": ["pages/goods/index"] }
+  ],
+  "preloadRule": {
+    "pages/index/index": { "network": "all", "packages": ["packages/consult"] }
+  }
+}
 ```
 
 ```typescript
-// 组件样式隔离配置：允许外部样式类穿透到组件内部（谨慎使用，会破坏封装性）
-Component({ options: { styleIsolation: 'apply-shared' } });
+// 虚拟列表核心思路：只渲染可视区间内的数据项
+function getVisibleRange(scrollTop: number, itemHeight: number, viewportHeight: number, total: number) {
+  const start = Math.max(0, Math.floor(scrollTop / itemHeight) - BUFFER);
+  const end = Math.min(total, Math.ceil((scrollTop + viewportHeight) / itemHeight) + BUFFER);
+  return { start, end };
+}
 ```
 
 #### 四、实践演示与验证
 
-对比高频切换场景下 `wx:if` 和 `hidden` 的渲染耗时差异（用开发者工具 Trace 面板测量）；构造一个列表顺序变化的场景，验证不设 `wx:key` 或用 index 作 key 导致的渲染异常，再改为业务唯一 id 验证问题消失；用不同屏幕尺寸的模拟器验证 rpx 换算的等比缩放效果。
+把一个单主包的小程序按业务模块拆分成 2-3 个分包，用开发者工具的"分包大小分析"验证主包体积下降；配置 `preloadRule` 后，用调试面板观察分包在用户进入触发页面前已被静默下载；实现一个几千条数据的虚拟列表，对比全量渲染和虚拟化渲染的帧率与内存占用差异。
 
 #### 五、参考
 
-- 微信官方文档《WXML》《WXSS》
-- 微信官方文档《rpx 尺寸单位》
+- 微信官方文档《分包加载》《分包预下载》
+- 微信官方文档《性能优化：渐进式加载》
 
 **面试核心问**：
-- wx:if 和 hidden 的核心区别是什么？分别适合什么场景？
-- wx:key 的作用是什么？和 Vue/React 的 key 是同一个原理吗？
-- rpx 单位的换算规则是什么？和 Web 的 rem/vw 方案有什么本质不同？
+- 分包加载解决了什么问题？分包大小限制是多少？
+- 分包预下载的原理是什么？和分包本身有什么区别？
+- 小程序的虚拟列表和 Web 端虚拟列表原理有什么相同和不同？
 
 ---
 
