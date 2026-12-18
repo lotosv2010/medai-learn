@@ -34,7 +34,7 @@
 
 全系列共用一个虚拟项目：「在线问诊 → 电子处方 → 购药支付」的医疗小程序。核心页面路径统一为 `/pages/xxx/index`，核心数据模型复用同一套 TypeScript 类型。
 
-前几篇已经建好 `DrugItem`（药品）和 `Prescription`（处方）两个模型，本篇直接复用——药品列表虚拟化、问诊分包，用的就是下面这份定义（来自第 3 篇，字段有出处）：
+前几篇已经建好 `DrugItem`（药品）和 `Prescription`（处方）两个模型，本篇直接复用，并给药品补一个 `thumb` 缩略图字段（供后文图片懒加载示例使用）：
 
 ```typescript
 // types/domain.ts —— 处方助手核心领域模型，全篇示例复用同一套命名
@@ -48,6 +48,7 @@ export interface DrugItem {
   usage: string;          // 用法用量
   taboo: string;          // 禁忌
   status: 'inStock' | 'outOfStock'; // 库存状态
+  thumb: string;          // 缩略图 CDN 地址
 }
 
 export interface Prescription {
@@ -76,9 +77,9 @@ export interface Prescription {
 
 ### 一张图看懂主包和分包的关系
 
-![处方助手小程序的主包与分包结构树状图：主包包含首页、处方详情、支付页，体积上限2MB；问诊分包包含科室列表与问诊详情，商城分包包含药品商城，均为按需下载](https://jianda-cmsstatic.oss-cn-shenzhen.aliyuncs.com/assets/charts/202612/1797557037862_8mo772e3w2v.png)
+![小程序项目目录结构截图：主包 pages 目录之外，按业务新建了 pagesA、pagesB 两个分包目录，分包页面各自独立存放](https://i-blog.csdnimg.cn/blog_migrate/7eb8da807b8d9db95454c79125360e47.png)
 
-▲ 图：主包只放首屏必需页面，问诊、商城按业务拆成独立分包，首次访问才下载。
+▲ 图：项目目录结构——主包 `pages` 之外，按业务新建分包目录，分包页面独立存放。
 
 ### 体积限制，是面试必考的一组数字
 
@@ -88,9 +89,9 @@ export interface Prescription {
 |--------|------|
 | 主包 | 单个主包 ≤ 2MB |
 | 单个分包 | 每个分包 ≤ 2MB |
-| 全部代码包 | 主包 + 所有分包 ≤ 20MB（约 20M，具体以微信官方为准） |
+| 全部代码包 | 主包 + 所有分包 ≤ 30MB（服务商代开发的小程序 ≤ 20MB，以微信官方最新为准） |
 
-也就是说，**不是「每个包 2MB」就够了，还要看加起来有没有超 20MB 的总上限**。处方助手如果拆出 10 个分包，每个都做到 2MB，加起来 20MB 出头就会撞总上限——所以「拆分包」不是一劳永逸，还要有「体积治理」的长期意识（第 10 篇会专门讲）。
+也就是说，**不是「每个包 2MB」就够了，还要看加起来有没有超 30MB 的总上限**。处方助手如果拆出 15 个分包，每个都做到 2MB，加起来 30MB 就会撞总上限——所以「拆分包」不是一劳永逸，还要有「体积治理」的长期意识（第 10 篇会专门讲）。
 
 ### 分包类型：普通分包 vs 独立分包
 
@@ -101,13 +102,13 @@ export interface Prescription {
 | 配置 | 默认，无需额外标记 | `independent: true` |
 | 是否依赖主包 | **依赖**，运行时需要主包的公共资源 | **不依赖**，可脱离主包独立运行 |
 | 典型场景 | 问诊、商城等业务模块 | 广告投放落地页、活动页等特定入口 |
-| 约束 | 可复用主包的公共组件/资源 | 不能依赖主包，必须完全自包含 |
+| 约束 | 可复用主包的公共组件/资源 | 不能依赖主包，主包 `app.wxss` 不生效，须完全自包含 |
 
 **独立分包**的价值在「特定入口场景」：比如一个广告落地页，用户从广告直接进入，此时小程序可能**还没下载主包**。如果这个落地页是普通分包，它依赖主包，就得先下主包再下分包；如果它是独立分包，就能**跳过主包，只下这个分包**直接运行，冷启动速度极快。代价是它不能复用主包里的公共组件，要自己带一套。
 
 ### 完整的分包配置
 
-用户给出的骨架是对的，补全后长这样：
+把配置骨架补全后长这样：
 
 ```json
 // app.json —— 分包配置
@@ -148,7 +149,7 @@ export interface Prescription {
 
 > 💬 **面试官**：分包加载解决了什么问题？分包大小限制是多少？
 >
-> ✅ 标准答案：解决主包过大导致首次启动下载和解析慢的问题。把代码拆成主包 + 多个分包，主包只放首屏必需页面和公共资源，其余按业务模块拆成分包，用户首次访问某分包页面时才下载该分包。大小限制：主包和单个分包各自 ≤ 2MB，主包 + 全部分包总大小 ≤ 20MB。
+> ✅ 标准答案：解决主包过大导致首次启动下载和解析慢的问题。把代码拆成主包 + 多个分包，主包只放首屏必需页面和公共资源，其余按业务模块拆成分包，用户首次访问某分包页面时才下载该分包。大小限制：主包和单个分包各自 ≤ 2MB，主包 + 全部分包总大小 ≤ 30MB（服务商代开发的小程序 ≤ 20MB）。
 > 🎁 加分答案：补分包类型——普通分包依赖主包、独立分包（`independent: true`）可脱离主包独立运行，适合广告落地页等特定入口；再补一句「拆分包还要同步改跳转路径、注意总上限的长期治理」，说明你真做过而不是背数字。
 
 🔧 **真实场景**：处方助手把「问诊」「商城」从主包拆出。用户打开小程序，只下载主包（首页、处方、支付），首屏下载体积从 1.9MB 降到 800KB。用户真正点进问诊时，才下载 `packages/consult`。而「双十一购药节」的活动落地页做成**独立分包**，从广告进来直接运行，不需要先等主包。
@@ -207,22 +208,22 @@ export interface Prescription {
 | `all` | 任何网络（含移动流量）都预下载 | 预下载收益大、可接受流量消耗的模块 |
 | `wifi` | 仅 Wi-Fi 下预下载 | 体积大、对流量敏感的模块，避免用户用流量时被静默消耗 |
 
-处方助手把问诊分包设成 `all`，因为问诊是核心路径，体验收益大于流量消耗；如果有个体积大、使用频率低的「用药百科」分包，就该设 `wifi`，别在用户流量下偷偷下载。
+处方助手把问诊分包设成 `all`，因为问诊是核心路径，体验收益大于流量消耗；如果有个体积大、使用频率低的「用药百科」分包，就该设 `wifi`，别在用户流量下偷偷下载。不写 `network` 时默认就是 `wifi`；另外预下载只支持 `preloadRule` 配置，没有对应的 JS API，同一个分包下的页面共享 2MB 预下载限额。
 
 ### 预下载和分包加载，本质区别是什么
 
 这是本系列面试辨析表里明确列的一行，也是面试官最爱追问的点。用一张时序图看清差别：
 
-![分包加载与分包预下载的耗时对比条形图：分包加载在用户点击后还要等待4秒下载，而分包预下载在首页展示的3秒间隙里已完成1秒静默下载，点击后只需1秒即可打开](https://jianda-cmsstatic.oss-cn-shenzhen.aliyuncs.com/assets/charts/202612/1797557086839_tidi8vq4lpi.png)
+![小程序 pages.json 配置截图：subPackages 定义分包，红框标出 preloadRule，pages/index/index 配置 network 为 all、packages 为 pagesA](https://i-blog.csdnimg.cn/blog_migrate/2db259e914c19e9ea0a04eb29291eeaa.png)
 
-▲ 图：分包加载是「点击后才下载」，用户干等；预下载是「首页展示的间隙里提前下」，点击后几乎无感。
+▲ 图：`preloadRule` 配置示例——进入首页时允许任意网络下预下载 `pagesA` 分包。（截图是 uni-app 的 `pages.json`，字段名与原生 `app.json` 一致，`__APP__` 表示主包。）
 
 一句话区分：**分包加载是「访问才下载」的被动策略，分包预下载是「提前下载」的主动策略**。二者不冲突——预下载本质是「把未来的按需下载提前到今天」，下载的仍是那个分包，只是**时机提前了**。
 
 > 💬 **面试官**：分包预下载的原理是什么？和分包本身有什么区别？
 >
 > ✅ 标准答案：预下载通过 `app.json` 的 `preloadRule` 配置，指定「进入某页面时提前静默下载目标分包」。和分包本身的区别在于**时机**：分包加载是用户访问分包页面时才下载，预下载是在用户进入触发页面的那一刻就提前下载，让用户真正访问时无感知。
-> 🎁 加分答案：补两个细节——`network: "all" | "wifi"` 控制流量场景，流量敏感的模块设 wifi；预下载也有约束（同一时间只能预下载一个分包，且预下载分包总大小有上限），所以不能无脑把十几个分包全挂首页，要挑「用户接下来最可能访问」的那个预下载。
+> 🎁 加分答案：补两个细节——`network` 默认是 `wifi`，只有显式配成 `all` 才会在移动流量下也预下载，流量敏感的模块保持 `wifi` 即可；另外预下载只能通过配置声明、没有对应的 API，同一个分包下的多个页面共享 2MB 的预下载体积限额，基础库 2.3.0 起支持。所以不能无脑把十几个分包全挂在首页，要挑「用户接下来最可能访问」的那个预下载。
 
 🔧 **真实场景**：处方助手的首页到问诊之间有「选择科室」这一步。把首页设为触发页、预下载问诊分包后，用户在选科室的 3-5 秒里，分包静默下载完成。用户点「开始问诊」，页面直接打开，不再转圈。**预下载的选型原则就一条：挑「用户在触发页会停留、且接下来大概率访问」的分包，把等待藏进他本来就会停留的时间里。**
 
@@ -259,7 +260,7 @@ Web 端对这个问题的解法是**虚拟列表**：只渲染可视区域内的
 - **end** = (滚动距离 + 可视区高度) ÷ 单项高度，向上取整，就是「最后一个可见项」的索引
 - **buffer**：上下各多渲染几项，用户快速滚动时，这些缓冲项已经渲染好了，不会闪白屏
 
-用户给出的骨架正是这个核心，补全 `BUFFER` 和类型后长这样：
+把这段核心逻辑补全 `BUFFER` 和边界类型后长这样：
 
 ```typescript
 // utils/virtual-list.ts —— 虚拟列表可视区间计算
@@ -283,60 +284,72 @@ export function getVisibleRange(
 
 这张图画出「可视区间 + buffer」在整条列表里的位置：
 
-![虚拟列表渲染区间示意图：整个列表共5000条，但只渲染可视区间（蓝色）加上下缓冲（黄色）共约30项，其余灰色部分不创建节点](https://jianda-cmsstatic.oss-cn-shenzhen.aliyuncs.com/assets/charts/202612/1797557089795_i9qipub9enm.png)
+![虚拟列表渲染区间示意图：蓝色区域是当前视口内只渲染的数据，上下绿色区域是 buffer 渲染的数据，红色区域是未渲染的 DOM 数据但保留占位高度，随上下滚动动态切换渲染区间](https://i-blog.csdnimg.cn/direct/10cf48cf443c4bdfa9e545f3516cdc38.png)
 
-▲ 图：5000 条数据的列表，实际只渲染可视区间加 buffer 的几十项，滚动时动态替换渲染区间。
+▲ 图：视口内 + 上下 buffer 才真正渲染节点，其余数据不创建 DOM 但保留高度，随滚动动态切换渲染区间。
 
 ### 完整可运行的虚拟列表
 
 光有 `getVisibleRange` 还不够，得把「滚动 → 计算区间 → 只渲染区间内数据」串起来。定高虚拟列表的完整实现分三块：
 
-**第一块，逻辑层 Page**：
+**第一块，逻辑层 Page**。注意一个容易被忽略的点：**全量数据、视口高度、上次滚动位置只放在页面实例属性上，不进 `data`**——`data` 里的东西每次 `setData` 都要跨线程，5000 条全量数据塞进 `data` 就把虚拟列表省下的传输又还回去了：
 
 ```typescript
 // pages/drug-list/index.ts —— 药品列表虚拟化页（定高虚拟列表）
 import { DrugItem } from '@/types/domain';
 import { getVisibleRange } from '@/utils/virtual-list';
 
-const ITEM_HEIGHT = 88; // 单项高度（px），与 WXML 里 .drug-item 高度保持一致
+const ITEM_HEIGHT = 88; // 单项高度（px），与 WXSS 里 .drug-item 的 height 保持一致
+
+// 渲染行 = 领域模型 + 逻辑层预计算好的展示字段（价格格式化不留给 WXML 表达式）
+type DrugListRow = DrugItem & { priceText: string };
+const toRow = (d: DrugItem): DrugListRow => ({
+  ...d,
+  priceText: (d.price / 100).toFixed(2),
+});
 
 Page({
   data: {
-    allDrugs: [] as DrugItem[],      // 全量数据（可能几千条）
-    visibleDrugs: [] as DrugItem[],  // 只渲染可视区间内的项
-    itemHeight: ITEM_HEIGHT,         // 暴露给 WXML，保证两边高度一致
-    offsetY: 0,                      // 可视区间整体下移的像素（撑出上方滚动距离）
-    totalHeight: 0,                  // 外层容器高度，撑起真实滚动条
-    viewportHeight: 0,               // 可视区高度（px）
-    lastScrollTop: 0,                // 上一次已触发渲染的 scrollTop，用于阈值判断
+    visibleDrugs: [] as DrugListRow[], // 只渲染可视区间内的项
+    offsetY: 0,                        // 可视区间整体下移的像素（撑出上方滚动距离）
+    totalHeight: 0,                    // 外层容器高度，撑起真实滚动条
   },
 
+  // 以下字段只在逻辑层用，不放进 data，避免无谓的跨线程传输
+  allDrugs: [] as DrugItem[],
+  viewportHeight: 0,
+  lastScrollTop: 0,
+
   onLoad() {
-    const allDrugs = this.fetchAllDrugs();          // 模拟拉取几千条
-    const viewportHeight = wx.getWindowInfo().windowHeight;
+    const allDrugs = this.fetchAllDrugs();           // 模拟拉取几千条
+    this.allDrugs = allDrugs;
+    // 基础库 2.20.1+ 推荐 wx.getWindowInfo()，旧版可回退 wx.getSystemInfoSync()
+    this.viewportHeight = wx.getWindowInfo().windowHeight;
+
+    const { start, end } = getVisibleRange(0, ITEM_HEIGHT, this.viewportHeight, allDrugs.length);
+    // 首次渲染合并为一次 setData：总高、偏移、可视区数据一起下发
     this.setData({
-      allDrugs,
-      viewportHeight,
-      totalHeight: allDrugs.length * ITEM_HEIGHT,  // 总高撑起滚动条
+      totalHeight: allDrugs.length * ITEM_HEIGHT,    // 总高撑起滚动条
+      offsetY: 0,
+      visibleDrugs: allDrugs.slice(start, end).map(toRow),
     });
-    this.updateVisible(0);                           // 先渲染首屏区间
   },
 
   onScroll(e: { detail: { scrollTop: number } }) {
     const { scrollTop } = e.detail;
     // 👈 阈值判断：滚动不足一个 item 时跳过，避免高频 setData（呼应第 3 篇节流思想）
-    if (Math.abs(scrollTop - this.data.lastScrollTop) < ITEM_HEIGHT) return;
+    if (Math.abs(scrollTop - this.lastScrollTop) < ITEM_HEIGHT) return;
     this.updateVisible(scrollTop);
   },
 
   updateVisible(scrollTop: number) {
     const { start, end } = getVisibleRange(
-      scrollTop, ITEM_HEIGHT, this.data.viewportHeight, this.data.allDrugs.length,
+      scrollTop, ITEM_HEIGHT, this.viewportHeight, this.allDrugs.length,
     );
+    this.lastScrollTop = scrollTop;
     this.setData({
-      lastScrollTop: scrollTop,
-      offsetY: start * ITEM_HEIGHT,                  // 上方被跳过的项，用偏移量顶出去
-      visibleDrugs: this.data.allDrugs.slice(start, end), // 只切可视区间的数据
+      offsetY: start * ITEM_HEIGHT,                   // 上方被跳过的项，用偏移量顶出去
+      visibleDrugs: this.allDrugs.slice(start, end).map(toRow), // 只切并只传可视区间的数据
     });
   },
 
@@ -352,6 +365,7 @@ Page({
       usage: '每日三次，每次一片',
       taboo: '孕妇禁用',
       status: 'inStock',
+      thumb: `https://cdn.example.com/drug/${i}.jpg`,
     }));
   },
 });
@@ -365,7 +379,6 @@ Page({
   scroll-y
   class="drug-scroll"
   bindscroll="onScroll"
-  style="height: {{viewportHeight}}px"
 >
   <!-- 外层高度 = 总条数 × 单项高度，撑起真实滚动条 -->
   <view class="drug-list" style="height: {{totalHeight}}px">
@@ -375,25 +388,25 @@ Page({
         class="drug-item"
         wx:for="{{visibleDrugs}}"
         wx:key="id"
-        style="height: {{itemHeight}}px"
       >
         <text class="drug-name">{{ item.name }}</text>
         <text class="drug-spec">{{ item.spec }}</text>
-        <text class="drug-price">¥{{ item.price / 100 }}</text>
+        <text class="drug-price">¥{{ item.priceText }}</text>
       </view>
     </view>
   </view>
 </scroll-view>
 ```
 
-**第三块，WXSS**（样式写在外部 wxss，不写内联 style 属性块）：
+**第三块，WXSS**。静态样式（高度、布局）写在外部 wxss；只有随滚动变化的 `totalHeight`、`offsetY` 才用 `style` 动态绑定——这不是内联样式块，是数据驱动的数值绑定：
 
 ```css
 /* pages/drug-list/index.wxss */
-.drug-scroll { width: 100%; }
+.drug-scroll { width: 100%; height: 100vh; }
 .drug-list { position: relative; }
 .drug-list-window { will-change: transform; }
 .drug-item {
+  height: 88px; /* 与逻辑层 ITEM_HEIGHT 保持一致 */
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -424,20 +437,20 @@ Page({
 | 驱动方式 | 直接操作 DOM（滚动容器 + innerHTML/React 渲染） | 用 `setData` 驱动，经跨线程通信到渲染层 |
 | 滚动事件 | `scroll` 监听，可直接取 `scrollTop` | `onScroll`/`onPageScroll`，同样拿 `scrollTop` |
 | 性能要点 | 避免滚动里频繁重排（防抖/节流/`requestAnimationFrame`） | 避免滚动里高频 `setData`（阈值/节流） |
-| 生态方案 | `react-window`、`react-virtualized` 等 | 社区 `recycle-view`、官方 `virtual-list` 相关能力 |
+| 生态方案 | `react-window`、`react-virtualized` 等 | 社区 `recycle-view`；Skyline 官方 `list-builder`（按需创建/回收节点，3.3.0+） |
 
 一句话总结异同：**虚拟列表的「算哪一段该渲染」是通用的数学，和平台无关；「把那段画上去」在 Web 里是直接操作 DOM，在小程序里是 setData 跨线程通信**。所以小程序虚拟列表多了一道「别在滚动里高频 setData」的约束——这是 Web 里没有的、由双线程架构带来的额外成本。
 
 > 💬 **面试官**：小程序的虚拟列表和 Web 端虚拟列表原理有什么相同和不同？
 >
 > ✅ 标准答案：原理一致——都只渲染可视区域内的节点，滚动时根据 scrollTop、viewportHeight、itemHeight 动态计算渲染区间（start/end），加 buffer 防白屏。不同在驱动方式：Web 直接操作 DOM 替换可视节点，小程序用 `setData` 驱动更新，数据要经逻辑层到渲染层的跨线程通信，所以小程序多了一道「滚动里不能高频 setData」的约束，需要节流或阈值控制。
-> 🎁 加分答案：能说出「定高 vs 动态高度」的分野——定高列表用 `start × itemHeight` 算 offsetY 即可；动态高度列表（每项高度不固定）需要额外维护「每项的高度数组」或先预估后校正，复杂度陡增。再补一句生态对照：Web 用 react-window，小程序有社区 `recycle-view` 和官方 virtual-list 能力，原理都是这一套。
+> 🎁 加分答案：能说出「定高 vs 动态高度」的分野——定高列表用 `start × itemHeight` 算 offsetY 即可；动态高度列表（每项高度不固定）需要额外维护「每项的高度数组」或先预估后校正，复杂度陡增。再补一句生态对照：Web 用 react-window，小程序有社区 `recycle-view` 和 Skyline 的 `list-builder`/`list-view`，原理都是这一套。
 
-🔧 **真实场景**：处方助手的药品列表 5000 条，全量渲染时真机帧率掉到 25 FPS、内存飙到 180MB；改造成定高虚拟列表后，任意时刻只渲染可视区间加 buffer 的 30 项，帧率回到 58 FPS、内存降到 42MB。这张对比图就是面试时能直接讲出来的「实际影响」：
+🔧 **真实场景**：处方助手的药品列表 5000 条，全量渲染时真机帧率掉到 25 FPS、内存飙到 180MB；改造成定高虚拟列表后，任意时刻只渲染可视区间加 buffer 的 30 项，帧率回到 58 FPS、内存降到 42MB。原理在 Web 端好观察——下面这张动图左边是滚动中的列表，右边 Elements 面板里的列表项节点数量始终只有可视区附近的几个，控制台实时打印 `scrollTop`、`clientHeight` 和 `totalHeight`：
 
-![全量渲染与虚拟化渲染的性能对比柱状图：滚动帧率从25FPS提升到58FPS，内存占用从180MB降到42MB](https://jianda-cmsstatic.oss-cn-shenzhen.aliyuncs.com/assets/charts/202612/1797557119576_1bnstl710hu.png)
+![Web 端虚拟列表滚动演示动图：左侧滚动列表，右侧开发者工具 Elements 面板只创建了少量列表项节点，控制台实时输出 scrollTop、clientHeight、totalHeight](https://i-blog.csdnimg.cn/direct/cd77dfc149fb4dcfb6c7c281260c9903.gif)
 
-▲ 图：虚拟化后渲染节点从 5000 降到几十，帧率翻倍、内存降到四分之一。
+▲ 图：虚拟列表滚动时，Elements 面板里的节点数保持常量级，不会随总条数增长。（Web 端演示，小程序侧换成了 setData 驱动的同一套区间计算。）
 
 ---
 
@@ -481,11 +494,15 @@ Page({
 
 ### 实验一：分包拆分，验证主包体积下降
 
-把一个单主包的小程序按业务模块拆成 2-3 个分包，用开发者工具的**「代码依赖分析」/「分包大小分析」**面板（工具栏「工具 → 构建 npm → 详情」里的体积分析）对比拆分前后的主包体积。重点看：主包体积是否下降、各分包体积是否都在 2MB 内、总大小是否在 20MB 内。
+把一个单主包的小程序按业务模块拆成 2-3 个分包，用开发者工具的**「代码依赖分析」**与**「代码质量」面板**对比拆分前后的主包体积。重点看：主包体积是否下降、各分包体积是否都在 2MB 内、总大小是否在 30MB 内（服务商代开发 20MB）。
 
 ### 实验二：配置 preloadRule，观察预下载时机
 
-给首页配置 `preloadRule` 预下载问诊分包，在开发者工具的 **Network 面板**里观察：进入首页后，问诊分包的下载请求是否**在用户点击问诊前**就已经发起并完成。对比不配预下载时，问诊分包要等到点击那一刻才下载。
+给首页配置 `preloadRule` 预下载问诊分包，在开发者工具的 **Network 面板**里观察：进入首页后，问诊分包的下载请求是否**在用户点击问诊前**就已经发起并完成。还可以打开调试器的 **vConsole**，在日志里搜索 `preloadSubpackages`，能看到预下载触发记录（如 `preloadSubpackages: pagesA`）。对比不配预下载时，问诊分包要等到点击那一刻才下载。
+
+![控制台日志截图：输出 preloadSubpackages: pagesA，表示 pagesA 分包已触发预下载](https://i-blog.csdnimg.cn/blog_migrate/5c42b31a6c6fb6cdce956c797885c67c.png)
+
+▲ 图：vConsole 中出现 `preloadSubpackages` 日志，说明预下载已经触发，可据此核对触发页面与目标分包。
 
 ### 实验三：虚拟列表 vs 全量渲染
 
@@ -498,7 +515,7 @@ Page({
 | 知识点 | 一句话结论 | 高频问法 |
 |--------|-----------|---------|
 | 分包加载 | 主包放首屏必需，业务模块拆分包按需下载 | 解决了什么问题 |
-| 大小限制 | 主包/单分包 ≤ 2MB，总大小 ≤ 20MB | 限制数字是多少 |
+| 大小限制 | 主包/单分包 ≤ 2MB，总大小 ≤ 30MB（服务商 20MB） | 限制数字是多少 |
 | 普通分包 vs 独立分包 | 独立分包 `independent: true` 可不依赖主包独立运行 | 两种分包什么区别 |
 | 分包预下载 | `preloadRule` 进入触发页时提前静默下载目标分包 | 原理是什么、和分包啥区别 |
 | network 字段 | `all` 任何网络预下载，`wifi` 仅 Wi-Fi | 为什么有 all/wifi |
@@ -532,10 +549,11 @@ Page({
 
 ## 图片来源
 
-- 图一：主包与分包结构树状图，本文原创绘制（RenderEchart）
-- 图二：分包加载 vs 分包预下载耗时对比，本文原创绘制（RenderEchart）
-- 图三：虚拟列表可视区间与 buffer 示意，本文原创绘制（RenderEchart）
-- 图四：全量渲染 vs 虚拟化渲染帧率/内存对比，本文原创绘制（RenderEchart）
+- 图一：小程序分包目录结构截图，来源 CSDN《小程序分包》https://blog.csdn.net/2201_75829410/article/details/137275402
+- 图二：`preloadRule` 配置截图，来源同上 https://blog.csdn.net/2201_75829410/article/details/137275402
+- 图三：虚拟列表渲染区间示意图，来源 CSDN《虚拟列表原理》https://blog.csdn.net/weixin_38080573/article/details/145702161
+- 图四：虚拟列表滚动演示动图，来源同上 https://blog.csdn.net/weixin_38080573/article/details/145702161
+- 图五：`preloadSubpackages` 预下载日志截图，来源 https://blog.csdn.net/2201_75829410/article/details/137275402
 
 ---
 
