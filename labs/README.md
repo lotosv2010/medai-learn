@@ -34,6 +34,10 @@ labs/
 
 后续阶段按 `phase2-api/`、`phase3-context/`、`phase4-rag/` 依次新增，编号与 `docs/roadmap/ai-agent-learning-roadmap.md` 的十个阶段对齐。
 
+### Python 实验区（`labs/python/`）例外
+
+Python 学习路线（`docs/roadmap/python-learning-roadmap.md`）的实验放在 `labs/python/phaseN-*/`，但它是**独立的 uv 项目**：有自己的 `pyproject.toml` 与 `.venv`，不进 `@medai/labs` 的 npm 依赖、不走 `pnpm --filter @medai/labs` 脚本，统一用 `uv run` 启动。九条规则里「依赖统一装在 labs 包」「怎么跑（pnpm）」只适用于 TS 实验；一篇一目录、README 三件事、结论回填 `progress.json` 的 `python` 分组等其余约定沿用。
+
 ## 九条规则
 
 1. **一个实验一个目录**。目录内必须有 `README.md`，写清三件事：要验证什么 / 怎么跑 / 看到什么算成功。

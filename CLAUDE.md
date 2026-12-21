@@ -173,9 +173,11 @@ NEXTAUTH_URL=http://localhost:3000
 
 **双轨并行**：AI 工程系列（14）与其他系列同步推进。其他系列为已学知识的整理输出，AI 工程系列为新知识的边学边写。
 
+**独立学习路线（Python）**：`docs/roadmap/python-learning-roadmap.md` 是主线之外的零基础新学路线，流程与 AI 工程系列相同（读原理 → `labs/python/` 跑实验 → 写文章 → 回填 progress.json），不建笔记层；详见该文件与 `labs/README.md` 的「Python 实验区」一节。
+
 **非 AI 系列写作顺序**：Node.js 全栈（08）→ 网络原理（09）→ 数据结构与算法（11）→ 设计模式（12）→ 泛客户端小程序（10）→ 前端运维（13）
 
-**AI 工程系列（14）例外**：这是唯一「0 基础新学」的轨道，**不适用「已学知识整理发布」的流程**。它的流程是：
+**AI 工程系列（14）例外**：这是主线系列中唯一「0 基础新学」的轨道，**不适用「已学知识整理发布」的流程**。它的流程是：
 
 ```
 读原理 → 跑实验（labs/）→ 写文章（docs/articles/00 AI/{阶段}/）→ 回填 progress.json
@@ -203,5 +205,5 @@ NEXTAUTH_URL=http://localhost:3000
 重点知识：TypeScript 严格模式配置 + CI/CD（GitHub Actions）
 已完成：8 个知识点
 本周目标：完成 packages/shared 的类型定义层 + 认证系统
-上次学习：2026-12-18T04:15:40.509Z
+上次学习：2026-12-21T03:49:50.679Z
 <!-- LEARNING_FOCUS_END -->
