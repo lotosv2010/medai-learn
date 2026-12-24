@@ -4,11 +4,11 @@
 >
 > **目标读者**：有 10 年前端 / Node.js 全栈经验、Python 零基础的开发者（含本仓库作者本人），目标是把 Python 补齐到「能写可维护的后端与 AI 应用」。
 >
-> **本文件的定位**：Python 这条线的**学习路径 + 篇目覆盖清单**。学习方式沿用 AI 工程系列：读原理 → 跑实验 → 写文章 → 回填进度；实验代码统一放 `labs/python/`，文章归档到 `docs/articles/14 python/`。
+> **本文件的定位**：Python 这条线的**学习路径 + 篇目覆盖清单**。学习方式沿用 AI 工程系列：读原理 → 跑实验 → 写文章 → 回填进度；实验代码按阶段大纲约定的目录存放，文章归档到 `docs/articles/14 python/`。
 >
 > **目录编号说明**：`docs/articles/` 的目录编号按文件夹顺序递增，与系列编号自 10 起不一一对应（系列 14 是 AI 工程，文章在 `docs/articles/00 AI/`；`docs/articles/14 python/` 是独立学习路线的文章目录），详见 `docs/plans/00 frontend-engineering-outline.md` 系列总览下的说明。
 >
-> **`labs/python/` 约定**：独立 uv 项目（自己的 `pyproject.toml`），不进 `@medai/labs` npm 包、不走 pnpm scripts，实验统一用 `uv run` 启动；详见 `labs/README.md`。
+> **实验目录约定**：独立 uv 项目（自己的 `pyproject.toml`），不进 npm workspace、不走 pnpm scripts，实验统一用 `uv run` 启动。
 >
 > **参照系**：以菜鸟教程《Python3 教程》的目录做**覆盖性清单**（基础篇 35 项 + 高级篇 43 项全部有落点），但按现代 Python 工程实践重新编排：过时内容（CGI 等）标注跳过，`venv/pip` 以 `uv` 为主要参照、保留兼容了解，低频内容（SMTP / XML / AI 绘画 / 量化）标注「了解 / 可选」。
 
@@ -26,7 +26,7 @@
 
 ```
 读原理（本文件对应阶段）
-  → 跑实验（labs/python/phaseN-*/，uv run）
+  → 跑实验（阶段实验目录，uv run）
   → 写文章（docs/articles/14 python/{NN} {阶段名}/）
   → 回填 docs/learning/progress.json 的 python 分组（当前尚无该分组，开始学习时新建）
 ```

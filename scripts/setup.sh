@@ -81,9 +81,6 @@ dist/
 
 # 日志
 *.log
-docs/learning/sessions.log
-docs/learning/edit-log.jsonl
-docs/learning/questions.jsonl
 
 # IDE
 .DS_Store
@@ -93,9 +90,6 @@ docs/learning/questions.jsonl
 # 测试覆盖率
 coverage/
 EOF
-
-# 给 hooks 文件添加执行权限
-chmod +x .claude/hooks/*.sh 2>/dev/null || true
 
 # 初始化学习进度（如果不存在）
 if [ ! -f "docs/learning/progress.json" ]; then
@@ -138,7 +132,7 @@ echo "下一步："
 echo "  1. 编辑 .env.local，填入你的 API Keys"
 echo "  2. 启动数据库：docker-compose up -d"
 echo "  3. 启动 Claude Code：claude"
-echo "  4. 在 Claude Code 中：/learn 开始记录第一个知识点"
+echo "  4. 在 Claude Code 中：/publish 发布第一篇文章"
 echo ""
 echo "📚 推荐第一个任务："
 echo "  让 Claude Code 帮你初始化 packages/shared 的 TypeScript 类型系统"

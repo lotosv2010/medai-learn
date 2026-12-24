@@ -15,13 +15,12 @@ medai-learn/                    ← Monorepo 根（Turborepo + pnpm）
 ├── apps/
 │   ├── web/                    ← Next.js 15 前端（React 深度 + 性能优化）
 │   ├── api/                    ← Hono + Node.js 后端（全栈能力）
-│   ├── ai-engine/             ← AI 核心模块（LLM / RAG / Agent）
-│   └── career-roadmap/        ← 职业成长演示页（Vibing Code 分享 / Next.js 15）
+│   └── ai-engine/             ← AI 核心模块（LLM / RAG / Agent）
 ├── packages/
 │   ├── ui/                     ← 组件库（架构能力 + 工程化）
 │   ├── shared/                 ← 共享类型 / 工具（TypeScript 深度）
 │   └── ai-sdk/                 ← AI SDK 封装层（可替换模型）
-├── docs/learning/              ← 学习进度 & 笔记（自动维护）
+├── docs/learning/              ← 学习进度（progress.json）
 └── .claude/                    ← Claude Code Harness 配置层
 ```
 
@@ -64,10 +63,9 @@ pnpm build
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 系统架构、数据流、模块职责 | 理解模块关系、设计新模块时 |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | UI 设计规范、组件规范、色彩系统 | 开发 UI 组件时 |
 | [`docs/tasks/CURRENT.md`](docs/tasks/CURRENT.md) | 当前迭代任务、AC、学习进度 | **每天开发前必看** |
-| [`docs/decisions/`](docs/decisions/README.md) | 架构决策记录（ADR） | 遇到「为什么这样设计」的疑问时 |
-| [`docs/learning/progress.json`](docs/learning/progress.json) | 知识点掌握进度 | `/checklist` 命令自动读取 |
+| [`docs/learning/progress.json`](docs/learning/progress.json) | 知识点掌握进度 | 记录知识点掌握状态 |
 
-**文档优先级**：当文档之间有冲突时，以 `SPEC.md > PRD.md > ARCHITECTURE.md` 为准，并在 `decisions/` 中记录变更原因。
+**文档优先级**：当文档之间有冲突时，以 `SPEC.md > PRD.md > ARCHITECTURE.md` 为准，并在 `docs/roadmap/` 的维护说明中记录变更原因。
 
 ---
 
@@ -78,7 +76,6 @@ pnpm build
 | `apps/web` | Next.js 15 App Router + React 19 | Fiber 架构 / RSC / SSR / Hooks 原理 |
 | `apps/api` | Hono + tRPC + Drizzle | Node.js 事件循环 / 数据库事务 |
 | `apps/ai-engine` | Vercel AI SDK + LangChain | RAG / Agent / Streaming / Prompt |
-| `apps/career-roadmap` | Next.js 15 App Router + CSS Variables | 演示页架构 / 组件拆分 / 响应式设计 |
 | `packages/ui` | Shadcn + Tailwind + Radix | 组件库架构 / Design System |
 | `packages/shared` | TypeScript 5.x | 类型体操 / 泛型约束 / 工具类型 |
 | `packages/ai-sdk` | OpenAI / Claude / 通义 | 多模型抽象 / 接口设计 |
@@ -90,7 +87,7 @@ pnpm build
 ## 学习约定（Claude Code 请遵守）
 
 ### 1. 写代码时同步记录学习笔记
-- 每次实现新特性前，先在 `docs/learning/notes/` 创建或更新对应笔记
+- 每次实现新特性前，先在 `docs/notes/` 创建或更新对应笔记
 - 笔记格式：`{模块}-{知识点}.md`，例如 `react-fiber-reconciler.md`
 
 ### 2. 遇到新概念主动解释
@@ -173,14 +170,14 @@ NEXTAUTH_URL=http://localhost:3000
 
 **双轨并行**：AI 工程系列（14）与其他系列同步推进。其他系列为已学知识的整理输出，AI 工程系列为新知识的边学边写。
 
-**独立学习路线（Python）**：`docs/roadmap/python-learning-roadmap.md` 是主线之外的零基础新学路线，流程与 AI 工程系列相同（读原理 → `labs/python/` 跑实验 → 写文章 → 回填 progress.json），不建笔记层；详见该文件与 `labs/README.md` 的「Python 实验区」一节。
+**独立学习路线（Python）**：`docs/roadmap/python-learning-roadmap.md` 是主线之外的零基础新学路线（已冻结，仅作篇目池），流程与 AI 工程系列相同（读原理 → 跑实验 → 写文章 → 回填 progress.json），不建笔记层。
 
 **非 AI 系列写作顺序**：Node.js 全栈（08）→ 网络原理（09）→ 数据结构与算法（11）→ 设计模式（12）→ 泛客户端小程序（10）→ 前端运维（13）
 
 **AI 工程系列（14）例外**：这是主线系列中唯一「0 基础新学」的轨道，**不适用「已学知识整理发布」的流程**。它的流程是：
 
 ```
-读原理 → 跑实验（labs/，阶段零 TS / 阶段一起 Python）→ 写文章（docs/articles/00 AI/{阶段}/ 或 14 python/{子阶段}/）→ 回填 progress.json
+读原理 → 跑实验（Python）→ 写文章（docs/articles/00 AI/{阶段}/ 或 14 python/{子阶段}/）→ 回填 progress.json
 ```
 
 理由是 AI 这条线没有现成笔记可参照；不先动手调用真实 API，抽象概念（token、幻觉、温度）写了也是抄来的说法。因此：
@@ -190,21 +187,7 @@ NEXTAUTH_URL=http://localhost:3000
 - 阶段大纲放 `docs/roadmap/`，按阶段顺序命名 `ai-phase-{NN}-{英文 slug}-outline.md`（如阶段一 Python → `docs/roadmap/ai-phase-01-python-outline.md`）——**不放 `docs/plans/`**，那里是已学知识整理的系列大纲
 - **学完一个阶段才定下一阶段大纲**，不提前把全部篇目定稿（AI 知识更新快，提前定稿等于提前作废）
 - 文章按阶段建文件夹：`docs/articles/00 AI/{阶段序号} {阶段名}/`（十个已建好，说明见 `docs/articles/00 AI/README.md`）
-- 实验代码统一放仓库顶层 `labs/`（阶段零在 `labs/phaseN-*/` TS；阶段一起在 `labs/python/phaseNN-*/` uv 项目），约定见 `labs/README.md`
+- 实验代码按阶段大纲约定的目录存放，不进 `apps/` 与 `packages/`
 - **服务侧语言自阶段一起为 Python**，前端侧保留 TS；三服务架构（web / api / ai-engine）与框架选型见 `docs/roadmap/ai-agent-fullstack-roadmap.md` 第二章
 
 完整大纲索引见 `docs/plans/00 frontend-engineering-outline.md`
-
----
-
-## 当前学习重点
-
-> 这里由 session-start hook 动态写入，反映最新学习状态
-
-<!-- LEARNING_FOCUS_START -->
-当前阶段：Phase 1 - 基础搭建
-重点知识：TypeScript 严格模式配置 + CI/CD（GitHub Actions）
-已完成：8 个知识点
-本周目标：完成 packages/shared 的类型定义层 + 认证系统
-上次学习：2026-12-24T01:03:24.389Z
-<!-- LEARNING_FOCUS_END -->

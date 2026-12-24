@@ -77,7 +77,7 @@
 | AI 服务（RAG / Agent / MCP Server / 评估） | **Python** | **阶段一起** | 多智能体生态（LangGraph / CrewAI / AutoGen）、RAG 评估（Ragas）、微调与推理（PyTorch / vLLM）在 Python 侧明显更成熟 |
 | 后端 API（处方 / 用户 / 会话） | **待定**（Python 或 TS） | 阶段六大纲定稿时决定 | 三服务架构下 `apps/api` 若与 `ai-engine` 合并为 Python 单体则全 Python；若保留独立 BFF 则 TS（Hono） |
 | 前端 / 流式 UI / 生成式 UI | **TypeScript** | 不变 | `apps/web` Next.js 15 + React 19；阶段八「前端 AI 工程化」是前端唯一保留的深入方向 |
-| 阶段零资产 | TypeScript | 已完成 | 17 篇文章 + `labs/phase1-cognition/`、`phase2-api/`、`phase3-context/` 实验保留原样，不翻译 |
+| 阶段零资产 | TypeScript | 已完成 | 17 篇文章；实验代码已从仓库删除（归档在 git 历史），不翻译 |
 
 **与 Python 语言学习的关系**：Python 语言本身（语法、asyncio、FastAPI、Pydantic、pytest、uv）全部在**阶段一**完成；阶段二起不再教 Python，只教 AI。
 
@@ -88,7 +88,7 @@
 | 运行时 | Python 3.12 + **uv**（虚拟环境 / 依赖 / 运行）、**ruff**（lint + format）、**mypy** 严格模式、**pytest** | 阶段一 01-01 起落地 | 本机已装 Python 3.12.10 / uv 0.10.10 |
 | Web 框架 | **FastAPI**（ASGI、`StreamingResponse` 做 SSE、`Depends` 依赖注入、自动 OpenAPI） | 阶段一 1.3 | — |
 | 数据校验 | **Pydantic v2**（替代 Zod 的角色） | 阶段一 1.3 | — |
-| 数据库 | PostgreSQL 16 + pgvector；**SQLAlchemy 2.0 async** + Alembic | 阶段一 1.3 学用法，阶段三用起来 | 本地 PG 无 vector 扩展 → SQLite / 内存 + Python 余弦（沿用 `labs/phase3-context/_sdk/memory.ts` 的降级先例） |
+| 数据库 | PostgreSQL 16 + pgvector；**SQLAlchemy 2.0 async** + Alembic | 阶段一 1.3 学用法，阶段三用起来 | 本地 PG 无 vector 扩展 → SQLite / 内存 + Python 余弦（沿用阶段零记忆系统实验的降级先例） |
 | 缓存 / 会话 | Redis 7（redis-py async） | 阶段一 1.3 学，阶段五用 | 无 Docker → 进程内 dict（沿用 `InMemoryStore` 先例） |
 | HTTP 客户端 | **httpx**（同步 + 异步） | 阶段一 1.2 | — |
 | LLM SDK | **openai Python SDK**（DeepSeek / 通义兼容）；结构化输出用 **PydanticAI / Instructor** | 阶段二 | — |
@@ -96,7 +96,7 @@
 | Chat 模型 | DeepSeek 主线；通义作 `json_schema` 对照；Anthropic / OpenAI 作机制对比 | 沿用阶段零起约定 | — |
 | Agent 编排 | 手写 ReAct 循环 → **LangGraph**（Python） | 阶段四手写，阶段五上框架 | — |
 | MCP | **FastMCP**（`mcp` Python SDK 官方推荐的服务端写法） | 阶段五 | — |
-| 可观测 | JSONL trace（labs 级）→ **OpenTelemetry** + Langfuse | 阶段六 | — |
+| 可观测 | JSONL trace（实验级）→ **OpenTelemetry** + Langfuse | 阶段六 | — |
 | 评估 | 自建 harness → **Ragas**（RAG）/ LLM as Judge | 阶段三建测试集，阶段六成体系 | — |
 | 部署 | **uvicorn**（ASGI 服务器）+ Nginx；Ollama 本地推理；vLLM 需 GPU 时走远程 | 阶段一 1.3 学部署，阶段七深入 | 无 Docker → 宿主机直装，Dockerfile 只写不强制构建 |
 | PDF 解析 | MinerU（本地 Python）/ LlamaParse API / Unstructured | 阶段三 | 扫描件 OCR 走 API |
@@ -115,8 +115,8 @@
 
 **五条原则**：
 
-1. **学习线与产品线分离**。`labs/python/phaseNN-*/` 是一次性实验：允许降级、允许硬编码、不进 mypy / ruff 强制门槛。`apps/ai-engine` 是产品线：过 ruff + mypy 严格 + pytest，带 README。
-2. **阶段末搬迁**。每个阶段收尾时，把该阶段**被 ≥2 个实验复用**或**需要被前端调用**的模块整理进 `apps/ai-engine`（带类型注解、测试），labs 保留作复现证据。阶段三搬 `src/rag/`，阶段四搬 `src/agent/`，阶段五搬 `src/mcp/`，阶段六搬 `src/evals/`。
+1. **学习线与产品线分离**。`labs/python/phaseNN-*/` 实验目录（阶段一开工时建）是一次性实验：允许降级、允许硬编码、不进 mypy / ruff 强制门槛。`apps/ai-engine` 是产品线：过 ruff + mypy 严格 + pytest，带 README。
+2. **阶段末搬迁**。每个阶段收尾时，把该阶段**被 ≥2 个实验复用**或**需要被前端调用**的模块整理进 `apps/ai-engine`（带类型注解、测试），实验目录保留作复现证据。阶段三搬 `src/rag/`，阶段四搬 `src/agent/`，阶段五搬 `src/mcp/`，阶段六搬 `src/evals/`。
 3. **服务内先单体**。`ai-engine` 内部先单进程 FastAPI，不急着拆 Worker；出现「长任务阻塞请求」时再引入后台任务（ARQ / Celery，阶段一 1.3 已学）。
 4. **状态归属先定**。会话状态 → 进程内 → Redis；长期记忆 → pgvector（降级 SQLite）；工作流 / 运行状态 → DB 表（阶段四）；长任务可恢复 → Durable Execution（阶段五了解）。
 5. **工具边界先定**。只读 / 写操作分离；内嵌函数 → MCP Server 外置的触发条件是「被第二个 Host 复用」（阶段五）。
@@ -153,9 +153,7 @@
 - 旧 AI 路线阶段三「上下文工程」5 篇（`03 上下文工程/`）：Prompt 资产化、上下文组装、上下文压缩、记忆系统、Prompt Caching
 - 脑图阶段一「AI 辅助开发工作流」：编码工具、项目配置层、MCP & Skills、TDD with AI——《00 AI 工具与职业发展》5 篇 + 仓库日常实践（CLAUDE.md、hooks、skills）已覆盖，不单独写文章
 
-**待补**：阶段三第 06 篇「长上下文策略」（`labs/phase3-context/06-long-context/` + `_sdk/long-doc.ts`），不阻塞阶段一。
-
-**实验目录**：`labs/phase1-cognition/`、`labs/phase2-api/`、`labs/phase3-context/`（保留旧目录名）
+**待补**：阶段三第 06 篇「长上下文策略」，不阻塞阶段一。
 
 **产出物**：模型选型 + 成本估算备忘录；多模型网关骨架；带记忆与缓存的对话系统
 
@@ -181,13 +179,13 @@
 | 1.4 数据处理 | 爬虫（Playwright）、**NumPy / Pandas**、可视化 | python 05-01~03（3） | 药品数据清洗统计 |
 | 1.5 工程化与测试 | uv / pyproject / src layout / CI、**pytest**、日志 / 配置 / 性能剖析 | python 06（4，PyQt 桌面篇改为了解不计篇） | 可安装的 Python 包 + 测试 + CI |
 
-**实验目录**：`labs/python/phase01-*/`（独立 uv 项目，不进 typecheck）
+**实验目录**：`labs/python/phase01-*/`（独立 uv 项目，不进 typecheck；阶段一开工时建）
 
 **文章归档**：`docs/articles/14 python/{子阶段名}/`
 
 **建议周期**：9~11 周
 
-**状态**：⬜ 0/28（`labs/python/` 与 `progress.json` 的 `python` 分组待建）
+**状态**：⬜ 0/28（实验 uv 项目与 `progress.json` 的 `python` 分组待建）
 
 ---
 
@@ -382,7 +380,7 @@
 - **8.5 实时语音与多模态交互**：ASR → LLM → TTS、Realtime API、Barge-in、WebRTC
 - **8.6 AI 搜索与深度研究**：Search API、多步研究 Agent、引用溯源
 
-**实验目录**：`labs/python/phase08-*/`（Python 部分）+ `labs/phase10-frontier/`（前端 TS 部分）
+**实验目录**：`labs/python/phase08-*/`（Python 部分）；前端 TS 实验按阶段八大纲约定
 
 **文章归档**：`docs/articles/00 AI/10 前沿扩展/`
 
@@ -398,7 +396,7 @@
 
 | 新主线阶段 | 阶段大纲 | 实验目录 | 文章目录 | 旧 AI 路线 | 旧 Python 路线 |
 |---|---|---|---|---|---|
-| 阶段零 认知与上下文 | `ai-phase-01-cognitive-foundation-outline.md`、`ai-phase-02-api-foundation-outline.md`、`ai-phase-03-context-engineering-outline.md`（冻结） | `labs/phase1-cognition/`、`phase2-api/`、`phase3-context/` | `00 AI/01 认知地基/`、`02 应用底座/`、`03 上下文工程/` | 旧 AI 路线阶段一、二、三（已合并） | — |
+| 阶段零 认知与上下文 | `ai-phase-01-cognitive-foundation-outline.md`、`ai-phase-02-api-foundation-outline.md`、`ai-phase-03-context-engineering-outline.md`（冻结） | 已删除（git 历史可查） | `00 AI/01 认知地基/`、`02 应用底座/`、`03 上下文工程/` | 旧 AI 路线阶段一、二、三（已合并） | — |
 | 阶段一 Python 学习 | `ai-phase-01-python-outline.md`（待建，28 篇） | `labs/python/phase01-*/` | `14 python/{子阶段}/` | — | 01、02、03、04、05-01~03、06 |
 | 阶段二 LLM API 与协议化交互 | `ai-phase-02-llm-api-python-outline.md`（待建） | `labs/python/phase02-*/` | `00 AI/02 应用底座/`（`py-` 前缀补篇） | 阶段二（概念） | 05-04 |
 | 阶段三 RAG 与知识库应用 | `ai-phase-03-rag-outline.md`（待建） | `labs/python/phase03-*/` | `00 AI/04 RAG/` | 阶段四 | 05-05（RAG / Ragas 部分） |
@@ -406,7 +404,7 @@
 | 阶段五 Agent 应用工程 | `ai-phase-05-agent-engineering-outline.md`（待建） | `labs/python/phase05-*/` | `00 AI/06 框架整合/` | 阶段五 5.4~5.8 + 阶段六 | 05-05（FastMCP / LangGraph 部分） |
 | 阶段六 AI 产品化 | `ai-phase-06-production-outline.md`（待建） | `labs/python/phase06-*/` | `00 AI/09 生产化/` | 阶段九 | 07-01、07-02 |
 | 阶段七 模型定制与部署 | `ai-phase-07-model-deploy-outline.md`（待建） | `labs/python/phase07-*/` | `00 AI/07 模型定制/` + `08 部署与推理优化/` | 阶段七、八 | 05-06、05-07 |
-| 阶段八 前沿扩展 | `ai-phase-08-frontier-outline.md`（待建） | `labs/python/phase08-*/` + `labs/phase10-frontier/` | `00 AI/10 前沿扩展/` | 阶段十 | — |
+| 阶段八 前沿扩展 | `ai-phase-08-frontier-outline.md`（待建） | `labs/python/phase08-*/` | `00 AI/10 前沿扩展/` | 阶段十 | — |
 
 ---
 
@@ -436,7 +434,7 @@
 | Python 路线 07-03（量化 / Markdown） | 可选，不进主线 |
 | Python 路线 06-04（PyQt 桌面） | 了解，不计入 28 篇 |
 | `apps/api` 语言未定 | 阶段六大纲定稿时决定 |
-| 三套编号（大纲 / labs / 文章文件夹）冲突 | 第四章映射表，旧路径冻结 |
+| 三套编号（大纲 / 实验目录 / 文章文件夹）冲突 | 第四章映射表，旧路径冻结 |
 
 ### C. 旧路线里保留的内容
 
@@ -464,14 +462,13 @@
 | 阶段 | 状态 | 备注 |
 |---|---|---|
 | 阶段零 | ✅ 17/18 | 06 长上下文待补 |
-| 阶段一 Python | ⬜ 0/28 | `labs/python/` uv 项目与 `progress.json` 的 `python` 分组待建 |
+| 阶段一 Python | ⬜ 0/28 | 实验 uv 项目与 `progress.json` 的 `python` 分组待建 |
 | 阶段二~六 | ⬜ 未开始 | 大纲按「学完一阶段定下一阶段」逐份定稿 |
 | 阶段七、八 | ⬜ 可选 | — |
 
-**下一步三件事**：
-1. 补阶段零 06「长上下文策略」（`labs/phase3-context/06-long-context/` + `_sdk/long-doc.ts`），阶段零收口
-2. 建 `labs/python/` uv 项目（`uv init` + ruff + mypy 最小配置），写 `ai-phase-01-python-outline.md`（吸收旧 Python 路线 28 篇篇目）
-3. 开始阶段一 1.1 学习
+**下一步两件事**：
+1. 建实验 uv 项目（`uv init` + ruff + mypy 最小配置），写 `ai-phase-01-python-outline.md`（吸收旧 Python 路线 28 篇篇目）
+2. 开始阶段一 1.1 学习
 
 ---
 

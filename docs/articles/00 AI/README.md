@@ -14,18 +14,18 @@ AI 工程系列是全部系列里唯一「0 基础新学」的轨道，按**阶�
 
 ## 文件夹与新主线阶段对照
 
-| 文件夹 | 路线图主题 | 新主线阶段 | 实验代码 | 状态 |
-|--------|-----------|-----------|---------|------|
-| `01 认知地基/` | 认识大模型 | 阶段零 认知与上下文 | `labs/phase1-cognition/` | ✅ 已完成（5 篇 + 备忘录） |
-| `02 应用底座/` | 调用能力 | 阶段零（TS 版 7 篇）/ 阶段二（Python 补篇，`py-` 前缀） | `labs/phase2-api/`、`labs/python/phase02-*/` | ✅ TS 版已完成（7 篇）；Python 补篇待写 |
-| `03 上下文工程/` | Context Engineering | 阶段零 认知与上下文 | `labs/phase3-context/` | 🚧 进行中（已发 5 篇，共 6 篇；06 长上下文待补） |
-| `04 RAG/` | 检索增强生成 | 阶段三 RAG 与知识库应用 | `labs/python/phase03-*/` | ⬜ 待建 |
-| `05 Agent/` | 智能体 | 阶段四 Tool Calling 与 Mini Agent Loop | `labs/python/phase04-*/` | ⬜ 待建 |
-| `06 框架整合/` | 框架与工程化整合 | 阶段五 Agent 应用工程 | `labs/python/phase05-*/` | ⬜ 待建 |
-| `07 模型定制/` | 私有化微调 | 阶段七 模型定制与部署（可选） | `labs/python/phase07-*/` | ⬜ 待建 |
-| `08 部署与推理优化/` | 自部署与推理性能 | 阶段七 模型定制与部署（可选） | `labs/python/phase07-*/` | ⬜ 待建 |
-| `09 生产化/` | 评估 / 可观测 / 安全 / 成本 | 阶段六 AI 产品化 | `labs/python/phase06-*/` | ⬜ 待建 |
-| `10 前沿扩展/` | 前沿方向（可选） | 阶段八 前沿扩展（可选） | `labs/python/phase08-*/`、`labs/phase10-frontier/` | ⬜ 待建 |
+| 文件夹 | 路线图主题 | 新主线阶段 | 状态 |
+|--------|-----------|-----------|------|
+| `01 认知地基/` | 认识大模型 | 阶段零 认知与上下文 | ✅ 已完成（5 篇 + 备忘录） |
+| `02 应用底座/` | 调用能力 | 阶段零（TS 版 7 篇）/ 阶段二（Python 补篇，`py-` 前缀） | ✅ TS 版已完成（7 篇）；Python 补篇待写 |
+| `03 上下文工程/` | Context Engineering | 阶段零 认知与上下文 | 🚧 进行中（已发 5 篇，共 6 篇；06 长上下文待补） |
+| `04 RAG/` | 检索增强生成 | 阶段三 RAG 与知识库应用 | ⬜ 待建 |
+| `05 Agent/` | 智能体 | 阶段四 Tool Calling 与 Mini Agent Loop | ⬜ 待建 |
+| `06 框架整合/` | 框架与工程化整合 | 阶段五 Agent 应用工程 | ⬜ 待建 |
+| `07 模型定制/` | 私有化微调 | 阶段七 模型定制与部署（可选） | ⬜ 待建 |
+| `08 部署与推理优化/` | 自部署与推理性能 | 阶段七 模型定制与部署（可选） | ⬜ 待建 |
+| `09 生产化/` | 评估 / 可观测 / 安全 / 成本 | 阶段六 AI 产品化 | ⬜ 待建 |
+| `10 前沿扩展/` | 前沿方向（可选） | 阶段八 前沿扩展（可选） | ⬜ 待建 |
 
 ## 每个阶段文件夹里放什么
 
@@ -38,7 +38,7 @@ AI 工程系列是全部系列里唯一「0 基础新学」的轨道，按**阶�
 
 ```
 读原理（docs/roadmap/ai-agent-fullstack-roadmap.md）
-  → 跑实验（labs/，阶段零 TS / 阶段一起 Python）
+  → 跑实验（Python）
   → 写文章（本目录对应阶段文件夹）
   → 回填 progress.json
 ```
@@ -48,4 +48,3 @@ AI 工程系列是全部系列里唯一「0 基础新学」的轨道，按**阶�
 - 学习路径（现行主线）：`docs/roadmap/ai-agent-fullstack-roadmap.md`
 - 阶段大纲（阶段零，已冻结）：`docs/roadmap/ai-phase-01-cognitive-foundation-outline.md`、`ai-phase-02-api-foundation-outline.md`、`ai-phase-03-context-engineering-outline.md`
 - 系列总索引：`docs/plans/00 frontend-engineering-outline.md`
-- 实验区约定：`labs/README.md`

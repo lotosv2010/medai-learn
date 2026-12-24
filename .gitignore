@@ -14,9 +14,6 @@ dist/
 
 # 日志
 *.log
-docs/learning/sessions.log
-docs/learning/edit-log.jsonl
-docs/learning/questions.jsonl
 
 # IDE
 .DS_Store

@@ -41,14 +41,12 @@ claude
 ```
 medai-learn/
 ├── .claude/                    # Claude Code Harness
-│   ├── settings.json           # Hooks 生命周期配置
-│   ├── hooks/                  # 自动化脚本（质检 / 日志 / 进度）
-│   └── skills/                 # 学习命令（/learn /quiz /explain 等）
+│   ├── settings.local.json     # 权限白名单（本机）
+│   └── skills/publish/         # 公众号写作（/publish）
 ├── apps/
 │   ├── web/                    # Next.js 15（React 深度 + 性能优化）
 │   ├── api/                    # Hono + tRPC（Node.js 全栈）
-│   ├── ai-engine/             # AI 核心（RAG / Agent / Streaming）
-│   └── career-roadmap/        # 职业成长演示页（Vibing Code 分享）
+│   └── ai-engine/             # AI 核心（RAG / Agent / Streaming）
 ├── packages/
 │   ├── ui/                     # 基础组件库
 │   ├── shared/                 # 共享类型（TypeScript 深度）
@@ -59,8 +57,7 @@ medai-learn/
 │   ├── ARCHITECTURE.md         # 架构设计文档
 │   ├── DESIGN.md               # UI/UX 设计规范
 │   ├── tasks/CURRENT.md        # 当前迭代任务
-│   ├── decisions/              # 架构决策记录（ADR）
-│   └── learning/               # 学习进度与笔记（自动维护）
+│   └── learning/               # 学习进度（progress.json）
 ├── CLAUDE.md                   # Claude Code 主上下文
 ├── turbo.json
 └── pnpm-workspace.yaml
@@ -68,16 +65,13 @@ medai-learn/
 
 ---
 
-## Claude Code 学习命令
+## Claude Code 写作命令
 
 | 命令 | 用途 | 示例 |
 |------|------|------|
-| `/learn [主题]` | 记录知识点到笔记 | `/learn React Fiber 双缓冲机制` |
-| `/quiz [模块]` | 生成面试题自测 | `/quiz react` |
-| `/explain [概念]` | 深挖原理 WHAT-WHY-HOW | `/explain Promise 微任务队列` |
-| `/review [文件]` | 代码审查 + 学习标注 | `/review apps/web/hooks/useChat.ts` |
-| `/refactor` | 重构并讲解设计原则 | `/refactor` |
-| `/checklist [模块]` | 知识点掌握程度清单 | `/checklist typescript` |
+| `/publish` | 知识点笔记 → 深度讲解 + 面试指导的公众号文章 | `/publish docs/notes/react/suspense.md` |
+
+写作提示词模板 → [`docs/prompts/prompt.md`](docs/prompts/prompt.md)（学 + 写两段，篇目内容从阶段大纲复制进占位符）
 
 ---
 
@@ -112,4 +106,4 @@ medai-learn/
 - **PR 要求**：TS 类型检查通过 + ESLint 无报错 + 相关测试通过
 - **代码注释**：关键逻辑加 `// 📚 知识点：` 标记，方便后续复习
 
-*架构决策 → [`docs/decisions/`](docs/decisions/) · 产品需求 → [`docs/PRD.md`](docs/PRD.md) · 技术规格 → [`docs/SPEC.md`](docs/SPEC.md)*
+*产品需求 → [`docs/PRD.md`](docs/PRD.md) · 技术规格 → [`docs/SPEC.md`](docs/SPEC.md) · 架构设计 → [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)*
