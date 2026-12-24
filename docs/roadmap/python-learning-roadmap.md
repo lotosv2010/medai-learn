@@ -28,7 +28,6 @@
 读原理（本文件对应阶段）
   → 跑实验（阶段实验目录，uv run）
   → 写文章（docs/articles/14 python/{NN} {阶段名}/）
-  → 回填 docs/learning/progress.json 的 python 分组（当前尚无该分组，开始学习时新建）
 ```
 
 - 不建 `docs/notes/` 笔记层（与 AI 系列一致，实验输出直接成为文章输入）。

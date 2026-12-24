@@ -16,20 +16,19 @@
 | `docs/notes/` | 笔记层（非 AI 系列的 `/publish` 输入源） |
 | `docs/articles/` | 公众号文章，按系列编号归档 |
 | `docs/prompts/prompt.md` | 通用写作提示词（学 + 写两段，篇目内容从阶段大纲复制进占位符） |
-| `docs/learning/progress.json` | 知识点掌握进度 |
 
 ## 写作与学习策略
 
 **双轨并行**：AI 工程系列（14）与其他系列同步推进。其他系列为已学知识的整理输出，AI 工程系列为新知识的边学边写。
 
-**独立学习路线（Python）**：`docs/roadmap/python-learning-roadmap.md` 是主线之外的零基础新学路线（已冻结，仅作篇目池），流程与 AI 工程系列相同（读原理 → 跑实验 → 写文章 → 回填 progress.json），不建笔记层。
+**独立学习路线（Python）**：`docs/roadmap/python-learning-roadmap.md` 是主线之外的零基础新学路线（已冻结，仅作篇目池），流程与 AI 工程系列相同（读原理 → 跑实验 → 写文章），不建笔记层。
 
 **非 AI 系列写作顺序**：Node.js 全栈（08）→ 网络原理（09）→ 数据结构与算法（11）→ 设计模式（12）→ 泛客户端小程序（10）→ 前端运维（13）
 
 **AI 工程系列（14）例外**：这是主线系列中唯一「0 基础新学」的轨道，**不适用「已学知识整理发布」的流程**。它的流程是：
 
 ```
-读原理 → 跑实验（Python）→ 写文章（docs/articles/00 AI/{阶段}/ 或 14 python/{子阶段}/）→ 回填 progress.json
+读原理 → 跑实验（Python）→ 写文章（docs/articles/00 AI/{阶段}/ 或 14 python/{子阶段}/）
 ```
 
 理由是 AI 这条线没有现成笔记可参照；不先动手调用真实 API，抽象概念（token、幻觉、温度）写了也是抄来的说法。因此：

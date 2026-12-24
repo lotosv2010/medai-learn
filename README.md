@@ -19,7 +19,6 @@
 | `docs/notes/` | 笔记层（非 AI 系列的 `/publish` 输入源） |
 | `docs/articles/` | 公众号文章，按系列编号归档 |
 | `docs/prompts/prompt.md` | 通用写作提示词（学 + 写两段，篇目内容从阶段大纲复制进占位符） |
-| `docs/learning/progress.json` | 知识点掌握进度 |
 | `apps/`、`packages/` | 预留代码骨架，当前不开发 |
 
 ---
@@ -41,8 +40,6 @@
 完整系列大纲 → [`docs/plans/00 frontend-engineering-outline.md`](docs/plans/00%20frontend-engineering-outline.md)
 
 AI / Python 学习路线 → [`docs/roadmap/ai-agent-fullstack-roadmap.md`](docs/roadmap/ai-agent-fullstack-roadmap.md)
-
-学习进度 → [`docs/learning/progress.json`](docs/learning/progress.json)
 
 ---
 

@@ -361,7 +361,7 @@
 | 预算 | 单篇 ≤ ¥5，阶段一合计 ≤ ¥10；脚本启动必须打印预估消耗 |
 | 密钥 | 只从 `.env.local` 读，仓库仅保留 `.env.local.example`；缺 key 时给提示不抛栈 |
 | 质量 | 一次性学习脚手架，不追求生产质量，不进 `pnpm typecheck` 强制门槛 |
-| 归档 | 结论回填 `docs/learning/progress.json` 的 `ai_development`；文章进 `docs/articles/00 AI/01 认知地基/`；**不建 `docs/notes/` 笔记层** |
+| 归档 | 文章进 `docs/articles/00 AI/01 认知地基/`；**不建 `docs/notes/` 笔记层** |
 
 ---
 

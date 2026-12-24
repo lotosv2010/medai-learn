@@ -452,7 +452,7 @@
 | 预算 | 单篇 ≤ ¥3，阶段三合计 ≤ ¥12；脚本启动必须打印预估消耗 |
 | 密钥 | 只从 `.env.local` 读，缺 key 时给提示不抛栈（复用 `labs/shared/env.ts` 的 `requireKey`） |
 | 质量 | 一次性学习脚手架，不追求生产质量，不进 `pnpm typecheck` 强制门槛（**本阶段无例外**——产物留在 `labs/`，不进 `packages/`） |
-| 归档 | 结论回填 `docs/learning/progress.json` 的 `ai_development`；文章进 `docs/articles/00 AI/03 上下文工程/`；**不建 `docs/notes/` 笔记层** |
+| 归档 | 文章进 `docs/articles/00 AI/03 上下文工程/`；**不建 `docs/notes/` 笔记层** |
 | **增量实验（本阶段延续）** | 实验不是彼此独立的脚本，而是在 `phase3-context/_sdk/` 里逐篇加一块：01 建 Prompt 模板 → 02 建 `assemble.ts` → 03 加 `compress.ts` → 04 加 `memory.ts` → 05 加 `cost.ts` → 06 加 `long-doc.ts` |
 | **外部服务（本阶段新增）** | 04 篇需要本地 Postgres（`docker compose up -d postgres`，`docker-compose.yml` 已含 `pgvector/pgvector:pg16`）；embedding 走本地 Ollama（沿用阶段二 06 篇）；缺服务时给中文提示，不抛栈 |
 | 脚本名 | `p3-prompt` / `p3-assemble` / `p3-compress` / `p3-memory` / `p3-cache` / `p3-long`（加 `p3-` 前缀，延续 `p1-`/`p2-` 惯例避免冲突） |

@@ -609,7 +609,7 @@
 | 预算 | 单篇 ≤ ¥2，阶段二合计 ≤ ¥10；脚本启动必须打印预估消耗 |
 | 密钥 | 只从 `.env.local` 读，仓库仅保留 `.env.local.example`；缺 key 时给提示不抛栈（复用 `labs/shared/env.ts` 的 `requireKey`） |
 | 质量 | 一次性学习脚手架，不追求生产质量，不进 `pnpm typecheck` 强制门槛——**唯一例外是 07 篇**，它的产物进 `packages/ai-sdk` 且必须过 typecheck |
-| 归档 | 结论回填 `docs/learning/progress.json` 的 `ai_development`；文章进 `docs/articles/00 AI/02 应用底座/`；**不建 `docs/notes/` 笔记层** |
+| 归档 | 文章进 `docs/articles/00 AI/02 应用底座/`；**不建 `docs/notes/` 笔记层** |
 | **增量实验（本阶段新增）** | 实验不是彼此独立的脚本，而是在 `_sdk/` 里逐篇加一块：01 建 Adapter → 01 加分类与降级 → 02 加流式 → 04 加结构化 → 07 加执行器并搬进 `packages/ai-sdk` |
 | **录制复用（本阶段新增，按需）** | 仅「重跑贵」或「必须精确复现」的实验才建 `_fixtures/*.json`（含 `capturedAt` 与文档链接）：04 篇的 20 条样本矩阵、07 篇的并发场景。**默认路径仍是真实调用**——02 篇单次 ¥0.01、全部观察 ¥0.05，加一层回放间接不值得 |
 | **假模型（本阶段新增）** | `_sdk/mock-provider.ts` 支持按脚本注入 401/402/429/500/超时/慢响应，01/07 的错误场景全部零成本 |
