@@ -386,7 +386,7 @@
 - 官方文档：OpenAI（Models / Tokenizer / Pricing）、Anthropic（Models / Pricing / Context Windows）、DeepSeek（API 文档与定价）、通义千问（DashScope 文档）
 - 论文与科普：Attention Is All You Need（只需理解结构直觉）、Lost in the Middle（现象与实验设计）、InstructGPT（SFT + RLHF 三阶段）
 - 工具：tiktoken / 各家 tokenizer、OpenRouter（多模型价格对照）
-- 本项目对照：`docs/roadmap/ai-agent-fullstack-roadmap.md`（现行主线，本阶段为其中「阶段零」）、`docs/decisions/0002-ai-model-strategy.md`、已发布《从 Prompt Engineering 到 Loop Engineering》（Context 层，延伸阅读）
+- 本项目对照：`docs/roadmap/ai-agent-fullstack-roadmap.md`（现行主线，本阶段为其中「阶段零」）、已发布《从 Prompt Engineering 到 Loop Engineering》（Context 层，延伸阅读）
 
 ---
 

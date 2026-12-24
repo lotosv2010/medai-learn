@@ -1,67 +1,26 @@
 # MedAI Learn
 
-> 一个「边做边学」的全栈 AI 应用项目——以医疗 AI 助手为载体，系统覆盖前端工程师晋升 AI 应用工程师的完整知识体系。
+> 一个「边学边写」的技术写作仓库——以医疗场景为业务背景，系统输出前端 / 全栈 / AI 工程系列文章并发布到公众号。
 
-## 为什么是这个项目
+## 为什么是这个仓库
 
-- **有业务背景**：医疗电商 10 年经验 → 直接复用到医疗 AI 场景，不是从零开始
-- **技术选型前沿**：Next.js 15 + React 19 + Hono + LangChain + pgvector，2025 年主流 AI 应用栈
-- **有 Claude Code 助手**：完整的 Harness 架构，让 AI 辅助你学习而非替你完成
-
----
-
-## 快速开始
-
-```bash
-# 1. 克隆项目
-git clone <repo-url> medai-learn && cd medai-learn
-
-# 2. 初始化环境（安装依赖、创建 .env.local、启动数据库配置）
-bash scripts/setup.sh
-
-# 3. 配置 API Keys（至少配一个 AI 模型）
-vi .env.local
-
-# 4. 启动数据库
-docker-compose up -d
-
-# 5. 启动开发服务
-pnpm dev
-
-# 6. 启动 Claude Code（学习伴侣）
-claude
-```
-
-服务地址：前端 http://localhost:3000 · API http://localhost:3001 · AI 引擎 http://localhost:3002
+- **有业务背景**：医疗电商 10 年经验 → 文章案例统一用「药品说明书助手」虚拟项目，业务理解成为写作杠杆
+- **两条线并行**：已学知识整理发布（前端各系列）与零基础新学边学边写（AI 工程 / Python）互不干扰
+- **有 Claude Code 辅助**：`/publish` 把知识点笔记加工成深度讲解 + 面试指导的文章
 
 ---
 
-## 项目结构
+## 目录约定
 
-```
-medai-learn/
-├── .claude/                    # Claude Code Harness
-│   ├── settings.local.json     # 权限白名单（本机）
-│   └── skills/publish/         # 公众号写作（/publish）
-├── apps/
-│   ├── web/                    # Next.js 15（React 深度 + 性能优化）
-│   ├── api/                    # Hono + tRPC（Node.js 全栈）
-│   └── ai-engine/             # AI 核心（RAG / Agent / Streaming）
-├── packages/
-│   ├── ui/                     # 基础组件库
-│   ├── shared/                 # 共享类型（TypeScript 深度）
-│   └── ai-sdk/                 # 多模型抽象层
-├── docs/
-│   ├── PRD.md                  # 产品需求文档
-│   ├── SPEC.md                 # 技术规格说明
-│   ├── ARCHITECTURE.md         # 架构设计文档
-│   ├── DESIGN.md               # UI/UX 设计规范
-│   ├── tasks/CURRENT.md        # 当前迭代任务
-│   └── learning/               # 学习进度（progress.json）
-├── CLAUDE.md                   # Claude Code 主上下文
-├── turbo.json
-└── pnpm-workspace.yaml
-```
+| 目录 | 用途 |
+|------|------|
+| `docs/roadmap/` | 学习路线与阶段大纲（`ai-agent-fullstack-roadmap.md` 为现行主线） |
+| `docs/plans/` | 已学知识整理系列的系列大纲（`00 frontend-engineering-outline.md` 为总索引） |
+| `docs/notes/` | 笔记层（非 AI 系列的 `/publish` 输入源） |
+| `docs/articles/` | 公众号文章，按系列编号归档 |
+| `docs/prompts/prompt.md` | 通用写作提示词（学 + 写两段，篇目内容从阶段大纲复制进占位符） |
+| `docs/learning/progress.json` | 知识点掌握进度 |
+| `apps/`、`packages/` | 预留代码骨架，当前不开发 |
 
 ---
 
@@ -70,8 +29,6 @@ medai-learn/
 | 命令 | 用途 | 示例 |
 |------|------|------|
 | `/publish` | 知识点笔记 → 深度讲解 + 面试指导的公众号文章 | `/publish docs/notes/react/suspense.md` |
-
-写作提示词模板 → [`docs/prompts/prompt.md`](docs/prompts/prompt.md)（学 + 写两段，篇目内容从阶段大纲复制进占位符）
 
 ---
 
@@ -83,27 +40,15 @@ medai-learn/
 
 完整系列大纲 → [`docs/plans/00 frontend-engineering-outline.md`](docs/plans/00%20frontend-engineering-outline.md)
 
----
+AI / Python 学习路线 → [`docs/roadmap/ai-agent-fullstack-roadmap.md`](docs/roadmap/ai-agent-fullstack-roadmap.md)
 
-## 学习路线（6 个月）
-
-| 阶段 | 时间 | 重点 | 里程碑 |
-|------|------|------|--------|
-| Phase 1 | 第 1 月 | 工程化 + TS 类型系统 | Monorepo 运行 + 认证系统 |
-| Phase 2 | 第 2-3 月 | React 深度 + AI 核心 | RAG 药品搜索 + 对话界面 |
-| Phase 3 | 第 4 月 | Node.js 全栈 + 数据库 | 完整后端 + 性能优化 |
-| Phase 4 | 第 5-6 月 | 项目打磨 + 面试冲刺 | 项目上线 + Offer |
-
-详细任务 → [`docs/tasks/CURRENT.md`](docs/tasks/CURRENT.md)  
 学习进度 → [`docs/learning/progress.json`](docs/learning/progress.json)
 
 ---
 
-## 开发规范
+## 发布硬约束
 
-- **分支命名**：`feature/phase1-auth-system`，`fix/rag-chunk-strategy`
-- **Commit 格式**：`feat: 实现药品 RAG 检索`，`docs: 更新 ARCHITECTURE.md`
-- **PR 要求**：TS 类型检查通过 + ESLint 无报错 + 相关测试通过
-- **代码注释**：关键逻辑加 `// 📚 知识点：` 标记，方便后续复习
-
-*产品需求 → [`docs/PRD.md`](docs/PRD.md) · 技术规格 → [`docs/SPEC.md`](docs/SPEC.md) · 架构设计 → [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)*
+- 正文不出现公司名、业务线名称，包括背景介绍
+- 公众号不支持 mermaid / ASCII 图：配图用外链真实图片 + 中文完整句子图注
+- 正文不用 `[文字](url)` Markdown 链接，改为「搜索关键词：XXX」
+- 排版铁律：标题只用 `#` / `##` / `###` 三层且不带数字编号；emoji 只在 `##` 标题前；代码块必须带语言标记

@@ -101,11 +101,9 @@
 | 部署 | **uvicorn**（ASGI 服务器）+ Nginx；Ollama 本地推理；vLLM 需 GPU 时走远程 | 阶段一 1.3 学部署，阶段七深入 | 无 Docker → 宿主机直装，Dockerfile 只写不强制构建 |
 | PDF 解析 | MinerU（本地 Python）/ LlamaParse API / Unstructured | 阶段三 | 扫描件 OCR 走 API |
 
-> **两个语境**：`docs/ARCHITECTURE.md` 与 `docs/decisions/0002-ai-model-strategy.md` 描述的是目标产品线的旧设想（Claude 主 + Vercel AI SDK + LangChain.js），本次不改 ADR；学习线以本文为选型来源，产品线待阶段六启动时按届时生态重订。
-
 ### 2.3 架构：三服务拆分 + 学习线 / 产品线分离
 
-**服务边界**（对齐 `docs/ARCHITECTURE.md`）：
+**服务边界**：
 
 | 服务 | 职责 | 语言 | 首次启动时机 |
 |---|---|---|---|

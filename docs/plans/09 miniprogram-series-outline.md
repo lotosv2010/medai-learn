@@ -799,7 +799,7 @@ await wx.cloud.callFunction({ name: 'reviewPrescription', data: { id: prescripti
 
 ## 各篇标准笔记模板
 
-每篇文章发布前，先在 `docs/learning/notes/miniprogram/{knowledge-point}.md` 建立对应笔记，笔记结构与文章五段式一致：
+每篇文章发布前，先在 `docs/notes/13 miniprogram/{knowledge-point}.md` 建立对应笔记，笔记结构与文章五段式一致：
 
 ```markdown
 # {知识点名称}
@@ -822,7 +822,7 @@ await wx.cloud.callFunction({ name: 'reviewPrescription', data: { id: prescripti
   A:
 ```
 
-命名示例：`docs/learning/notes/miniprogram/setdata-vs-vdom-diff.md`、`docs/learning/notes/miniprogram/behaviors.md`
+命名示例：`docs/notes/13 miniprogram/setdata-vs-vdom-diff.md`、`docs/notes/13 miniprogram/behaviors.md`
 
 ---
 

@@ -676,9 +676,6 @@
   - `docs/roadmap/ai-agent-fullstack-roadmap.md`（现行主线，本阶段为其中「阶段零」）
   - `docs/roadmap/ai-phase-01-cognitive-foundation-outline.md`（阶段一，六段式骨架的基准）
   - `docs/articles/00 AI/01 认知地基/模型选型与成本估算备忘录.md`（01 篇降级链顺序、07 篇成本口径的来源）
-  - `docs/decisions/0002-ai-model-strategy.md`（`AIProvider` 初版接口；**注意它与阶段一备忘录结论不一致，本阶段以备忘录为准，ADR 待单独修订**）
-  - `labs/README.md`（实验区九条规则：前六条沿用，7~9 为阶段二新增）
-  - `labs/shared/env.ts`（`loadEnv` / `requireKey` / `printBudget` / `printTable`，直接复用）
 
 ---
 
