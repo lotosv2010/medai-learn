@@ -15,7 +15,7 @@
 | `docs/plans/` | 已学知识整理系列的系列大纲（`00 frontend-engineering-outline.md` 为总索引） |
 | `docs/notes/` | 笔记层（非 AI 系列的 `/publish` 输入源） |
 | `docs/articles/` | 公众号文章，按系列编号归档 |
-| `docs/prompts/prompt.md` | 通用写作提示词（学 + 写两段，篇目内容从阶段大纲复制进占位符） |
+| `docs/prompts/` | 写作提示词：`prompt.md`（通用 /publish 模板）、`python-prompt.md`（Python 系列专用） |
 
 ## 写作与学习策略
 
