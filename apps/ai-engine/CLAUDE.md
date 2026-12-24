@@ -1,104 +1,132 @@
-# apps/ai-engine — AI 核心模块
+# apps/ai-engine — AI 核心模块（Python）
 
 ## 模块定位
 
-所有 AI 能力的核心实现层，与上层 `apps/api` 通过内部接口通信。
-**学习重点：LLM 集成 / RAG 系统 / AI Agent / Prompt Engineering**
+所有 AI 能力的核心实现层（RAG / Agent / MCP Server / 评估），与上层 `apps/api` 通过内部接口通信。
+**学习重点：RAG 系统 / AI Agent / MCP 协议 / 评估与可观测**
+
+> **启动时机**：新主线阶段三（RAG）末首次启动。在此之前，所有 AI 实验在 `labs/python/` 完成；阶段末把被 ≥2 个实验复用或需要被前端调用的模块整理进本目录。选型依据见 `docs/roadmap/ai-agent-fullstack-roadmap.md` 第二章。
 
 ## 技术栈
 
-- **运行时**：Node.js 20 + TypeScript
-- **AI SDK**：Vercel AI SDK + LangChain.js
-- **向量数据库**：pgvector（PostgreSQL 扩展）
-- **Embedding**：OpenAI text-embedding-3-small / 通义 text-embedding-v2
-- **LLM**：Claude 3.5 Sonnet（主）/ GPT-4o（备）/ 通义千问（国内备用）
+- **运行时**：Python 3.12 + uv（虚拟环境 / 依赖 / 运行）
+- **质量门槛**：ruff（lint + format）+ mypy 严格模式 + pytest
+- **Web 框架**：FastAPI（ASGI、`StreamingResponse` 做 SSE、`Depends` 依赖注入）
+- **数据校验**：Pydantic v2
+- **数据库**：PostgreSQL 16 + pgvector；SQLAlchemy 2.0 async + Alembic
+- **缓存 / 会话**：Redis 7（redis-py async）
+- **LLM**：openai Python SDK（DeepSeek 主线 / 通义对照）；结构化输出用 PydanticAI / Instructor
+- **Embedding**：Ollama `qwen3-embedding:0.6b`（本地，1024 维）
+- **Agent 编排**：手写 ReAct 循环 → LangGraph（Python）
+- **MCP**：FastMCP（`mcp` Python SDK）
+- **可观测**：OpenTelemetry + Langfuse（JSONL trace 为 labs 级降级）
 
 ## 目录结构
 
 ```
 apps/ai-engine/
+├── pyproject.toml             # uv 项目，依赖与工具配置
+├── README.md
 ├── src/
-│   ├── llm/                    # 📚 学：多模型抽象层设计
-│   │   ├── providers/
-│   │   │   ├── anthropic.ts    # Claude API 接入
-│   │   │   ├── openai.ts       # OpenAI 接入
-│   │   │   └── dashscope.ts    # 通义千问接入（国内必备）
-│   │   ├── router.ts           # 📚 学：策略模式 - 根据成本/速度路由模型
-│   │   └── types.ts            # 统一的 LLM 接口类型
-│   │
-│   ├── rag/                    # 📚 学：RAG 完整流程
-│   │   ├── pipeline/
-│   │   │   ├── ingestion.ts    # 文档摄入（PDF解析 + 分块）
-│   │   │   ├── embedding.ts    # 向量化（批量处理 + 重试）
-│   │   │   ├── retrieval.ts    # 检索（语义 + 关键词混合）
-│   │   │   └── reranking.ts   # 重排序（提升精度）
-│   │   ├── chunking/
-│   │   │   ├── fixed.ts        # 固定大小分块
-│   │   │   ├── semantic.ts    # 语义分块（按句子/段落）
-│   │   │   └── drug-specific.ts # 📚 药品说明书专用分块策略
-│   │   └── index.ts
-│   │
-│   ├── agent/                  # 📚 学：AI Agent 设计
-│   │   ├── tools/
-│   │   │   ├── drug-search.ts  # 工具：药品信息检索
-│   │   │   ├── interaction-check.ts # 工具：药物相互作用检查
-│   │   │   └── prescription.ts # 工具：处方解读
-│   │   ├── memory/
-│   │   │   ├── short-term.ts  # 对话历史（滑动窗口）
-│   │   │   └── long-term.ts   # 用户偏好持久化
-│   │   ├── planner.ts         # 📚 学：ReAct 推理框架
-│   │   └── executor.ts        # 工具执行 + 错误处理
-│   │
-│   ├── prompt/                 # 📚 学：Prompt Engineering
-│   │   ├── templates/
-│   │   │   ├── drug-advisor.ts # 用药顾问 Prompt
-│   │   │   ├── prescription-reader.ts # 处方解读 Prompt
-│   │   │   └── health-qa.ts   # 健康问答 Prompt
-│   │   └── optimizer.ts       # Prompt 版本管理 + A/B 测试
-│   │
-│   └── streaming/              # 📚 学：流式输出核心
-│       ├── handler.ts          # SSE 处理器
-│       └── transformer.ts     # 流数据转换
+│   └── ai_engine/
+│       ├── llm/                    # 📚 学：多模型抽象层设计
+│       │   ├── providers/
+│       │   │   ├── deepseek.py     # DeepSeek 接入（主线）
+│       │   │   ├── dashscope.py    # 通义千问接入（json_schema 对照）
+│       │   │   └── anthropic.py    # Claude 接入（机制对比）
+│       │   ├── router.py           # 📚 学：策略模式 - 根据成本/速度路由模型
+│       │   ├── fallback.py         # 📚 学：降级链（retryable vs terminal 错误二分）
+│       │   └── types.py            # 统一的 LLM 接口类型（Protocol）
+│       │
+│       ├── rag/                    # 📚 学：RAG 完整流程（阶段三搬入）
+│       │   ├── pipeline/
+│       │   │   ├── ingestion.py    # 文档摄入（PDF 解析 + 分块）
+│       │   │   ├── embedding.py    # 向量化（批量处理 + 重试）
+│       │   │   ├── retrieval.py    # 检索（语义 + 关键词混合 + RRF）
+│       │   │   └── reranking.py    # 重排序（提升精度）
+│       │   ├── chunking/
+│       │   │   ├── fixed.py        # 固定大小分块
+│       │   │   ├── semantic.py     # 语义分块（按句子/段落）
+│       │   │   └── drug_specific.py # 📚 药品说明书专用分块策略
+│       │   └── store.py            # 向量存储（pgvector / SQLite 降级双实现）
+│       │
+│       ├── agent/                  # 📚 学：AI Agent 设计（阶段四搬入）
+│       │   ├── loop.py             # 📚 学：ReAct 循环 + 停止条件 + 工具结果回填
+│       │   ├── tools/
+│       │   │   ├── drug_search.py      # 工具：药品信息检索（只读）
+│       │   │   ├── interaction_check.py # 工具：药物相互作用检查（只读）
+│       │   │   └── prescription.py     # 工具：处方解读（只读）
+│       │   ├── memory/
+│       │   │   ├── short_term.py   # 对话历史（滑动窗口）
+│       │   │   └── long_term.py    # 用户偏好持久化
+│       │   ├── hitl.py             # 📚 学：Human-in-the-Loop 暂停 / 恢复
+│       │   └── executor.py         # 工具执行 + 错误处理 + 参数校验
+│       │
+│       ├── mcp/                    # 📚 学：MCP Server（阶段五搬入）
+│       │   ├── server.py           # FastMCP 服务端
+│       │   └── skills.py           # 📚 学：Agents Skills 渐进式披露
+│       │
+│       ├── prompt/                 # 📚 学：Prompt Engineering
+│       │   ├── templates/
+│       │   │   ├── drug_advisor.py      # 用药顾问 Prompt
+│       │   │   ├── prescription_reader.py # 处方解读 Prompt
+│       │   │   └── health_qa.py         # 健康问答 Prompt
+│       │   └── optimizer.py        # Prompt 版本管理 + A/B 测试
+│       │
+│       ├── evals/                  # 📚 学：评估体系（阶段六搬入）
+│       │   ├── datasets.py         # 测试集管理
+│       │   ├── judges.py           # LLM as Judge
+│       │   └── ci_gate.py          # 📚 学：评测进 CI（Eval Gate）
+│       │
+│       └── streaming/              # 📚 学：流式输出核心
+│           ├── handler.py          # SSE 处理器（StreamingResponse）
+│           └── transformer.py      # 流数据转换
+└── tests/
+    ├── test_loop.py
+    ├── test_retrieval.py
+    └── test_tools.py
 ```
 
-## 核心学习路径
+## 核心学习路径（对应新主线阶段）
 
-### Week 1：LLM API 基础
-```typescript
-// 从最简单的开始：packages/ai-sdk/src/base-client.ts
-// 理解：API 调用 → 流式输出 → 错误处理 → 重试机制
-```
-
-### Week 2：RAG 系统
+### 阶段三：RAG 系统（首次启动本模块）
 ```
 药品说明书 PDF
-  ↓ ingestion.ts（解析）
-  ↓ chunking/drug-specific.ts（分块）
-  ↓ embedding.ts（向量化）
-  ↓ pgvector 存储
-  ↓ retrieval.ts（检索）
-  ↓ reranking.ts（重排）
+  ↓ ingestion.py（解析）
+  ↓ chunking/drug_specific.py（分块）
+  ↓ embedding.py（向量化，Ollama qwen3-embedding）
+  ↓ store.py（pgvector / SQLite 降级）
+  ↓ retrieval.py（混合检索 + RRF）
+  ↓ reranking.py（重排）
   ↓ LLM 生成答案
 ```
 
-### Week 3：Agent 系统
+### 阶段四：Agent 循环
 ```
 用户问题
-  ↓ planner.ts（分析意图，制定计划）
-  ↓ executor.ts（选择工具）
-  ↓ tools/*.ts（执行工具）
+  ↓ loop.py（ReAct：思考 → 调用工具 → 观察 → 继续/停止）
+  ↓ executor.py（校验参数 + 选择工具）
+  ↓ tools/*.py（执行工具，只读 / 写操作分离）
   ↓ 观察结果，继续推理或输出
+```
+
+### 阶段五：MCP 与多 Agent
+```
+内部工具 → mcp/server.py（FastMCP 暴露）
+  ↓ Claude Code 作为 Host 发现并调用
+LangGraph 多智能体会诊（Supervisor 模式）
 ```
 
 ## 关键概念标注
 
 每个文件中遇到以下模式时，使用 `/explain` 深入理解：
 
-- `ReadableStream` + `TransformStream` → 流式处理
+- `StreamingResponse` + `async generator` → 流式处理
+- `asyncio.TaskGroup` / `Semaphore` → 并发控制
+- `Protocol` + `Pydantic` → 接口抽象与运行时校验
+- `finish_reason == 'tool_calls'` → 判断「模型停了还是没停」
 - `cosine_similarity` → 向量相似度计算
-- `Promise.all` + 批量处理 → 并发控制
-- `AbortController` → 请求取消
-- Tool definition schema → LLM 的函数调用规范
+- `@mcp.tool()` → FastMCP 工具声明
 
 ## 评估指标（需要能解释清楚）
 

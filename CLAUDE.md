@@ -180,17 +180,18 @@ NEXTAUTH_URL=http://localhost:3000
 **AI 工程系列（14）例外**：这是主线系列中唯一「0 基础新学」的轨道，**不适用「已学知识整理发布」的流程**。它的流程是：
 
 ```
-读原理 → 跑实验（labs/）→ 写文章（docs/articles/00 AI/{阶段}/）→ 回填 progress.json
+读原理 → 跑实验（labs/，阶段零 TS / 阶段一起 Python）→ 写文章（docs/articles/00 AI/{阶段}/ 或 14 python/{子阶段}/）→ 回填 progress.json
 ```
 
 理由是 AI 这条线没有现成笔记可参照；不先动手调用真实 API，抽象概念（token、幻觉、温度）写了也是抄来的说法。因此：
 
 - **本系列不建 `docs/notes/` 笔记目录**——AI 文章的输入就是实验输出，不经过「笔记 → 文章」这一层
-- 学习路径以 `docs/roadmap/ai-agent-learning-roadmap.md` 为准（它答「按什么顺序学」）
-- 阶段大纲放 `docs/roadmap/`，按阶段顺序命名 `ai-phase-{NN}-{英文 slug}-outline.md`（如阶段一 → `docs/roadmap/ai-phase-01-cognitive-foundation-outline.md`）——**不放 `docs/plans/`**，那里是已学知识整理的系列大纲
+- 学习路径以 `docs/roadmap/ai-agent-fullstack-roadmap.md` 为准（它答「按什么顺序学、用什么语言/技术栈/架构/框架」；旧十阶段路线与 Python 七阶段路线已冻结为历史依据）
+- 阶段大纲放 `docs/roadmap/`，按阶段顺序命名 `ai-phase-{NN}-{英文 slug}-outline.md`（如阶段一 Python → `docs/roadmap/ai-phase-01-python-outline.md`）——**不放 `docs/plans/`**，那里是已学知识整理的系列大纲
 - **学完一个阶段才定下一阶段大纲**，不提前把全部篇目定稿（AI 知识更新快，提前定稿等于提前作废）
 - 文章按阶段建文件夹：`docs/articles/00 AI/{阶段序号} {阶段名}/`（十个已建好，说明见 `docs/articles/00 AI/README.md`）
-- 实验代码统一放仓库顶层 `labs/`，约定见 `labs/README.md`
+- 实验代码统一放仓库顶层 `labs/`（阶段零在 `labs/phaseN-*/` TS；阶段一起在 `labs/python/phaseNN-*/` uv 项目），约定见 `labs/README.md`
+- **服务侧语言自阶段一起为 Python**，前端侧保留 TS；三服务架构（web / api / ai-engine）与框架选型见 `docs/roadmap/ai-agent-fullstack-roadmap.md` 第二章
 
 完整大纲索引见 `docs/plans/00 frontend-engineering-outline.md`
 
@@ -205,5 +206,5 @@ NEXTAUTH_URL=http://localhost:3000
 重点知识：TypeScript 严格模式配置 + CI/CD（GitHub Actions）
 已完成：8 个知识点
 本周目标：完成 packages/shared 的类型定义层 + 认证系统
-上次学习：2026-12-21T08:12:14.655Z
+上次学习：2026-12-24T01:03:24.389Z
 <!-- LEARNING_FOCUS_END -->

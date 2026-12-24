@@ -1,14 +1,16 @@
 # Python 学习路线与篇目大纲
 
+> **⚠️ 已并入新主线（2026-12-24）**：本文件已由 [`ai-agent-fullstack-roadmap.md`](ai-agent-fullstack-roadmap.md) 取代，内容冻结、不再维护。拆分去向：阶段 01~04、05-01~03、06 共 28 篇 → 新主线**阶段一「Python 学习」**；05-04 → 阶段二；05-05 → 阶段三 / 五；05-06、05-07 → 阶段七；07-01、07-02 → 阶段六；06-04（PyQt）、07-03 为可选不计篇。本文件保留为**篇目池**（新主线阶段一大纲定稿时从此处吸收篇目）、**菜鸟教程覆盖映射**（第三章）与 **JS/TS 对照表**的来源。
+>
 > **目标读者**：有 10 年前端 / Node.js 全栈经验、Python 零基础的开发者（含本仓库作者本人），目标是把 Python 补齐到「能写可维护的后端与 AI 应用」。
 >
-> **本文件的定位**：Python 这条线的**学习路径 + 篇目覆盖清单**。学习方式沿用 AI 工程系列：读原理 → 跑实验 → 写文章 → 回填进度；后续落地时实验代码统一放 `labs/python/`，文章归档到 `docs/articles/14 python/`（本文件先定大纲，实验区与文章目录待开始学习时再建）。
+> **本文件的定位**：Python 这条线的**学习路径 + 篇目覆盖清单**。学习方式沿用 AI 工程系列：读原理 → 跑实验 → 写文章 → 回填进度；实验代码统一放 `labs/python/`，文章归档到 `docs/articles/14 python/`。
 >
 > **目录编号说明**：`docs/articles/` 的目录编号按文件夹顺序递增，与系列编号自 10 起不一一对应（系列 14 是 AI 工程，文章在 `docs/articles/00 AI/`；`docs/articles/14 python/` 是独立学习路线的文章目录），详见 `docs/plans/00 frontend-engineering-outline.md` 系列总览下的说明。
 >
 > **`labs/python/` 约定**：独立 uv 项目（自己的 `pyproject.toml`），不进 `@medai/labs` npm 包、不走 pnpm scripts，实验统一用 `uv run` 启动；详见 `labs/README.md`。
 >
-> **参照系**：以菜鸟教程《Python3 教程》的目录做**覆盖性清单**（基础篇 35 项 + 高级篇 43 项全部有落点），但按现代 Python 工程实践重新编排：过时内容（CGI 等）标注跳过，`venv/pip` 以 `uv` 为主线、保留兼容了解，低频内容（SMTP / XML / AI 绘画 / 量化）标注「了解 / 可选」。
+> **参照系**：以菜鸟教程《Python3 教程》的目录做**覆盖性清单**（基础篇 35 项 + 高级篇 43 项全部有落点），但按现代 Python 工程实践重新编排：过时内容（CGI 等）标注跳过，`venv/pip` 以 `uv` 为主要参照、保留兼容了解，低频内容（SMTP / XML / AI 绘画 / 量化）标注「了解 / 可选」。
 
 ---
 
@@ -18,7 +20,7 @@
 
 - **语法求快**：你已有 JS/TS 的编程基础，变量、循环、函数、类这些概念迁移成本极低。每篇都要显式给出「JS/TS 对应写法 → Python 写法 → 心智差异」三列表，重点放在 Python 独有的机制：缩进块、可变/不可变、鸭子类型、dunder 协议、GIL。
 - **重点放三块**：① Python 运行时独有机制（内存模型、GC、GIL、协程）；② 工程化与类型（uv、mypy、pytest、ruff）；③ AI 生态（FastAPI / PyTorch / LangChain / vLLM），后者直接补强 AI 工程系列阶段四~十的 Python 侧能力。
-- **与 AI 工程系列的分工**：AI 工程系列以 TS/Node 为主线，回答「系统怎么调用模型」；Python 路线回答「Python 语言本身 + Python 生态里的后端、数据、训练、推理、LLM 应用怎么落地」。两条线并行，不互相替代。
+- **与 AI 工程系列的分工**（2026-12 调整）：AI 工程系列已改为 **Python 主线**（服务侧），本文件的阶段 01~04、05-01~03、06 作为新主线**阶段一「Python 学习」**的篇目池；05-04~07 与 07-01/02 的 AI 部分拆入新主线阶段二~七。两条线在新主线中合为一条，不再并行。
 
 ### 1.2 学习流程
 
@@ -134,7 +136,7 @@
 | 02 | NumPy 与 Pandas 数据处理 | `ndarray`、广播、索引切片、`DataFrame`、读写 CSV/Excel、groupby/merge/pivot、缺失值处理；**Jupyter / ipykernel** 交互式分析环境（uv 管理 kernel）；了解 `polars` / `duckdb` 作为 Pandas 替代 | 用药品销售/库存数据集做清洗统计 |
 | 03 | 数据可视化：matplotlib、pyecharts | 图表类型选择、`matplotlib` 基础、`pyecharts` 交互图、大屏图表 | 与前端专题「可视化」分工：本篇是 Python 侧生成 |
 | 04 | OpenAI SDK 与 LLM 应用、AI 绘画（了解） | `openai` Python SDK（兼容 DeepSeek/通义）、Chat Completions、流式、Function Calling、结构化输出（**`PydanticAI` / `Instructor`**）、图像生成模型简介 | 与 AI 工程阶段二概念一一对应，本篇是 Python 实现版；文生图概念与多模态应用见 AI 路线图阶段十 10.1，本篇只演示 Python SDK 调用 |
-| 05 | LangChain / LlamaIndex 与 RAG | Chain/Agent/Retriever、`langchain` 与 `langgraph`、`llamaindex`、向量库集成、RAG 流程；**评估：`Ragas`**（与 AI 阶段九对齐）；**`MCP Python SDK` / `FastMCP`**（与 AI 阶段五 MCP 对齐）；**本机降级路径**：本地 PG 无 pgvector 时，向量检索先用 SQLite / 内存 + 余弦相似度跑通 | 补强 AI 工程阶段六的 Python 侧；优先理解 LangGraph Python 生态 |
+| 05 | LangChain / LlamaIndex 与 RAG | Chain/Agent/Retriever、`langchain` 与 `langgraph`、`llamaindex`、向量库集成、RAG 流程；**评估：`Ragas`**（与 AI 阶段九对齐）；**`MCP Python SDK` / `FastMCP`**（与 AI 阶段五 MCP 对齐）；**本机降级路径**：本地 PG 无 pgvector 时，向量检索先用 SQLite / 内存 + 余弦相似度跑通 | 已并入新主线阶段三（RAG / Ragas）与阶段五（LangGraph / FastMCP） |
 | 06 | PyTorch 与 HuggingFace Transformers | Tensor、自动求导、`Dataset`/`DataLoader`、模型训练闭环、`transformers` 的 pipeline/tokenizer/model、LoRA 微调入门（peft） | 补强 AI 工程阶段七；消费级 GPU 可跑通，无 GPU 时用 CPU 小模型 / 远程环境 |
 | 07 | 本地推理与部署：Ollama / vLLM / llama.cpp | Ollama 本地模型、vLLM 服务化、GGUF 量化（llama.cpp）、OpenAI 兼容接口调用；**本机降级路径**：vLLM 需 GPU 时改为 Ollama 或远程 API | 补强 AI 工程阶段八；AI 绘画管线作为可选延伸 |
 
@@ -247,7 +249,7 @@
 - **官方文档**：Python 官方文档（docs.python.org/zh-cn/3/）、PEP 8、PEP 484（类型提示）、PEP 492（async/await）
 - **教程与路线**：菜鸟教程《Python3 教程》（本篇覆盖映射对象）、roadmap.sh Python 路线图
 - **工具链**：uv 官方文档、ruff、mypy、pytest、FastAPI、SQLAlchemy、LangChain、PyTorch、vLLM
-- **本项目对照**：`docs/roadmap/ai-agent-learning-roadmap.md`（AI 工程分工与阶段依赖）、`docs/plans/00 frontend-engineering-outline.md`（总索引）
+- **本项目对照**：`docs/roadmap/ai-agent-fullstack-roadmap.md`（现行主线，AI 工程分工与阶段依赖）、`docs/plans/00 frontend-engineering-outline.md`（总索引）
 
 ---
 

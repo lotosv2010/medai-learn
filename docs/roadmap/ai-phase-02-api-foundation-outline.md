@@ -2,7 +2,7 @@
 
 > 目标读者：已经知道「大模型是什么」，但还只会写一次性 `fetch` 脚本、没做过流式与结构化输出的前端 / Node.js 开发者（含本仓库作者本人）
 > 写作原则：**先手写、后框架**——每一块地基都先用原生 API 与 Node 内置能力写一遍，阶段六才用 Vercel AI SDK 重构；不亲手写一遍，就永远不知道框架替你省掉了哪 200 行
-> 与其他大纲的根本区别：本系列文是 **0 基础新学**（边学边写、每篇配可运行实验），不是「整理已学知识」；学习顺序与依赖关系以 [`ai-agent-learning-roadmap.md`](ai-agent-learning-roadmap.md) 为准
+> 与其他大纲的根本区别：本系列文是 **0 基础新学**（边学边写、每篇配可运行实验），不是「整理已学知识」；学习顺序与依赖关系以 [`ai-agent-fullstack-roadmap.md`](ai-agent-fullstack-roadmap.md) 为准（本阶段已合并为新主线「阶段零」，本大纲冻结）
 > 背景：有医疗电商前端经验，示例统一用药品说明书、用药咨询、处方解读场景，便于把业务理解变成学习杠杆
 > 与阶段一的分工：阶段一回答「**模型是什么、能信多少、该用哪个**」（认知）；本阶段回答「**怎么把它接进系统、接得稳、接得快、接得住**」（工程）。阶段一留下的「选型落地成可切换的代码」「让输出稳定成可解析的数据结构」两个钩子，在本阶段第 01 篇与第 04 篇兑现
 > 与已发布内容的分工：《00 AI 工具与职业发展》系列讲「人怎么用 AI 工具」（Prompt / Context / Harness / Loop 四层方法论），本系列讲「系统怎么调用 AI 模型」；上下文组装、压缩、Prompt 缓存一律留给阶段三
@@ -58,7 +58,7 @@
 
 | 文件 | 负责什么 |
 |------|---------|
-| `docs/roadmap/ai-agent-learning-roadmap.md` | 怎么学：十个阶段的依赖关系、里程碑、产出物 |
+| `docs/roadmap/ai-agent-fullstack-roadmap.md` | 怎么学：八个阶段的依赖关系、里程碑、产出物、语言 / 技术栈 / 架构 / 框架选型 |
 | `docs/roadmap/ai-phase-01-cognitive-foundation-outline.md` | 阶段一怎么讲：5 篇已全部发布，本阶段是多处引用它的结论 |
 | 本文件 | 阶段二怎么讲 + 怎么练：7 篇细纲与增量实验设计 |
 | `docs/articles/00 AI/02 应用底座/` | 文章归档：本阶段 7 篇正文 + 阶段交付物 |
@@ -82,13 +82,13 @@
 
 | 编号 | 标题 | 核心主题 | 覆盖路线图知识点 | 实验 | 状态 |
 |------|------|----------|----------------|------|------|
-| 01 | 多模型接入与降级链：先把请求发出去、发得稳 | 四类差异 + Adapter 归一化 + 错误分类 + 降级与双维路由 | 2.1 全部 | `01-provider-router`：能力矩阵 + 归一化 + 注入 5 类错误走降级链 | ☐ 待写 |
-| 02 | SSE 服务端：流式不是「更快返回」，是「更早开始」 | AsyncIterable → ReadableStream → event-stream | 2.2 流式本质 / SSE vs WebSocket / 服务端写出 / 心跳与重连 | `02-sse-server`：裸 `node:http` 起一个流式端点 | ☐ 待写 |
-| 03 | 前端接流式：接得上，更要接得住 | fetch + getReader + 字节边界 + 打字机 + 不卡 + abort | 2.2 前端消费 / 避免逐 token 全量重渲染 | `03-stream-client`：两种渲染策略对比 | ☐ 待写 |
+| 01 | 多模型接入与降级链：先把请求发出去、发得稳 | 四类差异 + Adapter 归一化 + 错误分类 + 降级与双维路由 | 2.1 全部 | `01-provider-router`：能力矩阵 + 归一化 + 注入 5 类错误走降级链 | ✅ 已发布 |
+| 02 | SSE 服务端：流式不是「更快返回」，是「更早开始」 | AsyncIterable → ReadableStream → event-stream | 2.2 流式本质 / SSE vs WebSocket / 服务端写出 / 心跳与重连 | `02-sse-server`：裸 `node:http` 起一个流式端点 | ✅ 已发布 |
+| 03 | 前端接流式：接得上，更要接得住 | fetch + getReader + 字节边界 + 打字机 + 不卡 + abort | 2.2 前端消费 / 避免逐 token 全量重渲染 | `03-stream-client`：两种渲染策略对比 | ✅ 已发布 |
 | 04 | 结构化输出：把正确性押在 Schema 上 | Prompt 约定 vs json_object vs json_schema；Zod | 2.3 结构化输出三条路径 / Schema 设计 / System-Few-shot-CoT 定位 / TS 配合 | `04-json-schema`：6 条处方抽取 × 2 档（精简版，DeepSeek）+ Zod 语义盲区 + 思考模式对照 | ✅ 已发布 |
-| 05 | Function Calling：模型只写调用单，不执行 | tools schema → tool_calls → 你的执行器 | 2.3 Function Calling 本质 | `05-tool-call`：一次完整工具往返 | ☐ 待写 |
-| 06 | Embedding：把「意思相近」变成一道可以算的减法 | 向量化 + 三种度量 + 模型/维度/成本 | 2.4 全部 | `06-embedding`：12 段说明书 × 相似度矩阵 | ☐ 待写 |
-| 07 | 并发、超时与 SDK 收口：从脚本到可切换的包 | 事件循环 → 并发控制 → 超时/退避/熔断/背压 → 收进 `packages/ai-sdk` | 2.5 全部 / Batch API（了解） / 隐含主题：从 demo 到可切换 SDK | `07-concurrency-sdk`：20 题 × 3 模型三种策略 + 搬迁 + 契约测试 | ☐ 待写 |
+| 05 | Function Calling：模型只写调用单，不执行 | tools schema → tool_calls → 你的执行器 | 2.3 Function Calling 本质 | `05-tool-call`：一次完整工具往返 | ✅ 已发布 |
+| 06 | Embedding：把「意思相近」变成一道可以算的减法 | 向量化 + 三种度量 + 模型/维度/成本 | 2.4 全部 | `06-embedding`：12 段说明书 × 相似度矩阵 | ✅ 已发布 |
+| 07 | 并发、超时与 SDK 收口：从脚本到可切换的包 | 事件循环 → 并发控制 → 超时/退避/熔断/背压 → 收进 `packages/ai-sdk` | 2.5 全部 / Batch API（了解） / 隐含主题：从 demo 到可切换 SDK | `07-concurrency-sdk`：20 题 × 3 模型三种策略 + 搬迁 + 契约测试 | ✅ 已发布 |
 
 > **压缩预案**：时间紧张时压成 6 篇——把 04+05 合并为《结构化输出与 Function Calling：数据契约与意图契约》。**不建议再压**：02/03 的拆分是路线图里程碑直接要求的，删掉任一条，「流式」这件事就只讲了一半；06 是阶段四 RAG 的唯一入口，不能动。
 >
@@ -672,7 +672,7 @@
   - `bge-small-zh`（06 本地 embedding，零成本）
   - 第 02 篇的排查工具：`curl -N -w`、浏览器 Network 面板的 `(canceled)` 状态
 - **本项目对照**
-  - `docs/roadmap/ai-agent-learning-roadmap.md`（阶段二原文，第 214~267 行）
+  - `docs/roadmap/ai-agent-fullstack-roadmap.md`（现行主线，本阶段为其中「阶段零」）
   - `docs/roadmap/ai-phase-01-cognitive-foundation-outline.md`（阶段一，六段式骨架的基准）
   - `docs/articles/00 AI/01 认知地基/模型选型与成本估算备忘录.md`（01 篇降级链顺序、07 篇成本口径的来源）
   - `docs/decisions/0002-ai-model-strategy.md`（`AIProvider` 初版接口；**注意它与阶段一备忘录结论不一致，本阶段以备忘录为准，ADR 待单独修订**）

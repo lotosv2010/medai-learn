@@ -21,22 +21,25 @@ labs/
 │   ├── 02-boundary/      ← 幻觉 / 知识截止 / 过度自信
 │   ├── 03-params/        ← temperature / Top-p / 推理模型
 │   └── 04-cost/          ← 模型选型与成本估算
-├── phase2-api/           ← 对应路线图阶段二：应用底座（大纲已定稿，7 个实验待建）
+├── phase2-api/           ← 对应旧路线阶段二：应用底座（7 个实验已建）
 │   ├── _sdk/             ← 逐篇长大的网关：Adapter / 错误分类 / 流式 / 执行器
 │   │   └── mock-provider.ts  ← 假模型：注入 401/429/500/超时，零成本
 │   └── 01-provider-router … 07-concurrency-sdk/  ← 一篇一目录，编号见阶段二大纲
-└── phase3-context/       ← 对应路线图阶段三：上下文工程（05 篇已跑通）
-    ├── _sdk/             ← prompts / assemble / memory / cost，逐篇加一块
-    └── 01-prompt-asset … 05-prompt-caching/  ← 一篇一目录
+├── phase3-context/       ← 对应旧路线阶段三：上下文工程（5 篇已跑通，06 待建）
+│   ├── _sdk/             ← prompts / assemble / memory / cost，逐篇加一块
+│   └── 01-prompt-asset … 05-prompt-caching/  ← 一篇一目录
+└── python/               ← 新主线阶段一起的 Python 实验区（独立 uv 项目）
+    ├── pyproject.toml    ← 自己的依赖，不进 @medai/labs
+    └── phase01-*/ …      ← 对应新主线阶段一~八，一篇一目录
 ```
 
 实验目录内按需再建 `_fixtures/`（原始响应快照），不是每个实验都要有——见规则 8。
 
-后续阶段按 `phase2-api/`、`phase3-context/`、`phase4-rag/` 依次新增，编号与 `docs/roadmap/ai-agent-learning-roadmap.md` 的十个阶段对齐。
+`phase1-cognition/`~`phase3-context/` 三个 TS 目录对应旧路线阶段一~三，2026-12 起合并为新主线**阶段零（已完成，路径冻结不重命名）**；新主线阶段一起全部实验在 `python/` 下，编号与 `docs/roadmap/ai-agent-fullstack-roadmap.md` 的八个阶段对齐。
 
-### Python 实验区（`labs/python/`）例外
+### Python 实验区（`labs/python/`）
 
-Python 学习路线（`docs/roadmap/python-learning-roadmap.md`）的实验放在 `labs/python/phaseN-*/`，但它是**独立的 uv 项目**：有自己的 `pyproject.toml` 与 `.venv`，不进 `@medai/labs` 的 npm 依赖、不走 `pnpm --filter @medai/labs` 脚本，统一用 `uv run` 启动。九条规则里「依赖统一装在 labs 包」「怎么跑（pnpm）」只适用于 TS 实验；一篇一目录、README 三件事、结论回填 `progress.json` 的 `python` 分组等其余约定沿用。
+新主线阶段一起服务侧语言为 Python，实验统一放 `labs/python/phaseNN-*/`，是**独立的 uv 项目**：有自己的 `pyproject.toml` 与 `.venv`，不进 `@medai/labs` 的 npm 依赖、不走 `pnpm --filter @medai/labs` 脚本，统一用 `uv run` 启动。九条规则里「依赖统一装在 labs 包」「怎么跑（pnpm）」只适用于阶段零的 TS 实验；一篇一目录、README 三件事、结论回填 `progress.json`（`python` 分组，开始学习时新建）等其余约定沿用。质量门槛：阶段一 01-01 起落地 ruff + mypy 基础配置。
 
 ## 九条规则
 

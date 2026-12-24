@@ -1,6 +1,6 @@
 # phase3-context — 阶段三「上下文工程」实验区
 
-对应路线图阶段三（`docs/roadmap/ai-agent-learning-roadmap.md` 第 274~338 行）与阶段三大纲（`docs/roadmap/ai-phase-03-context-engineering-outline.md`）。
+对应旧路线阶段三（已合并为新主线阶段零，见 `docs/roadmap/ai-agent-fullstack-roadmap.md`）与阶段三大纲（`docs/roadmap/ai-phase-03-context-engineering-outline.md`）。
 
 本阶段实验不是彼此独立的脚本，而是**同一个对话系统逐篇长大**：`_sdk/` 每篇加一块，实验目录编号就是系统演进顺序。
 

@@ -2,7 +2,7 @@
 
 > 目标读者：已经跑通「多模型接入 + SSE 流式 + 结构化输出 + Embedding」四块地基、但每次调用还在「把能塞的都塞进去」的前端 / Node.js 开发者（含本仓库作者本人）
 > 写作原则：**上下文是新的内存，Token 是新的成本单位**——把「有限的窗口里放什么、按什么顺序放」当作一个资源调度问题来学，而不是 Prompt 技巧堆叠
-> 与其他大纲的根本区别：本系列文是 **0 基础新学**（边学边写、每篇配可运行实验），不是「整理已学知识」；学习顺序与依赖关系以 [`ai-agent-learning-roadmap.md`](ai-agent-learning-roadmap.md) 为准
+> 与其他大纲的根本区别：本系列文是 **0 基础新学**（边学边写、每篇配可运行实验），不是「整理已学知识」；学习顺序与依赖关系以 [`ai-agent-fullstack-roadmap.md`](ai-agent-fullstack-roadmap.md) 为准（本阶段已合并为新主线「阶段零」，本大纲冻结）
 > 背景：有医疗电商前端经验，示例统一用药品说明书、用药咨询、处方解读场景，便于把业务理解变成学习杠杆
 > 与阶段二的分工：阶段二回答「**怎么把它接进系统、接得稳、接得快、接得住**」（工程）；本阶段回答「**这一次调用里放什么、放多少、按什么顺序放**」（编排）。阶段二 01/02/03/07 四篇留下的「上下文组装、历史压缩、长期记忆、Prompt 缓存」钩子，在本阶段 02/03/04/05 篇兑现
 > 与已发布内容的分工：《00 AI 工具与职业发展》系列讲「人怎么用 AI 工具」（Prompt / Context / Harness / Loop 四层方法论），本系列讲「系统怎么调用 AI 模型」；本阶段讲的是四层方法论里「Context」层的**系统侧落地**
@@ -50,7 +50,7 @@
 
 | 文件 | 负责什么 |
 |------|---------|
-| `docs/roadmap/ai-agent-learning-roadmap.md` | 怎么学：十个阶段的依赖关系、里程碑、产出物 |
+| `docs/roadmap/ai-agent-fullstack-roadmap.md` | 怎么学：八个阶段的依赖关系、里程碑、产出物、语言 / 技术栈 / 架构 / 框架选型 |
 | `docs/roadmap/ai-phase-01-cognitive-foundation-outline.md` | 阶段一怎么讲：5 篇已全部发布，本阶段多处引用其结论（Lost in the Middle、token 成本） |
 | `docs/roadmap/ai-phase-02-api-foundation-outline.md` | 阶段二怎么讲：7 篇已全部发布，本阶段的实验在其 `_sdk/` 与 06 篇 embedding 实现上生长 |
 | 本文件 | 阶段三怎么讲 + 怎么练：6 篇细纲与增量实验设计 |
@@ -76,8 +76,8 @@
 
 | 编号 | 标题 | 核心主题 | 覆盖路线图知识点 | 实验 | 状态 |
 |------|------|----------|----------------|------|------|
-| 01 | Prompt 工程进阶：提示词从文案到资产 | 角色/指令/分隔符/Few-shot/CoT/ReAct/Reflection 定位 + System Prompt 规范 + Prompt 版本化 | 3.1 全部 | `01-prompt-asset`：3 版 Prompt × 5 测试题对照 + 最小版本管理器 | ☐ 待写 |
-| 02 | 上下文组装：一次调用里放了什么、各占多少 | 多来源上下文 + Token 预算配额 + 顺序影响 | 3.2 全部 | `02-context-assembly`：token 占比表 + 顺序×采样隐藏变量对照 | ☐ 待写 |
+| 01 | Prompt 工程进阶：提示词从文案到资产 | 角色/指令/分隔符/Few-shot/CoT/ReAct/Reflection 定位 + System Prompt 规范 + Prompt 版本化 | 3.1 全部 | `01-prompt-asset`：3 版 Prompt × 5 测试题对照 + 最小版本管理器 | ✅ 已发布 |
+| 02 | 上下文组装：一次调用里放了什么、各占多少 | 多来源上下文 + Token 预算配额 + 顺序影响 | 3.2 全部 | `02-context-assembly`：token 占比表 + 顺序×采样隐藏变量对照 | ✅ 已发布 |
 | 03 | 上下文压缩：多轮对话不越聊越超预算 | 摘要化 / 滑动窗口 / 关键信息提取 | 3.3 全部 | `03-context-compression`：20 轮对话 × 3 策略重建对比 | ✅ 已写（实验 B/C 待用户本地跑完回填） |
 | 04 | 记忆系统：跨会话长期记忆 | 短期 vs 长期记忆 + 写入策略 + 遗忘与更新 | 3.4 全部 | `04-memory`：pgvector 写入 → 跨会话检索 → 遗忘更新 | ✅ 已写（内存版已验证；实验 B/C 待用户本地起 pgvector 后回填） |
 | 05 | Prompt Caching：前缀缓存与成本 | 缓存原理 + 缓存友好排列 + 压缩/缓存取舍 | 3.5 全部 | `05-prompt-caching`：10 轮对话 × 稳定前缀 vs 破坏前缀 | ✅ 已写（逐轮 hit/miss 与成本对比表待用户本地跑完回填） |
@@ -517,7 +517,7 @@
   - Ollama `qwen3-embedding:0.6b`（04 篇本地 embedding，零成本）
   - `docker compose`（04 篇起 postgres）
 - **本项目对照**
-  - `docs/roadmap/ai-agent-learning-roadmap.md`（阶段三原文，第 274~338 行）
+  - `docs/roadmap/ai-agent-fullstack-roadmap.md`（现行主线，本阶段为其中「阶段零」）
   - `docs/roadmap/ai-phase-01-cognitive-foundation-outline.md`（阶段一，Lost in the Middle 与 token 成本的基准结论）
   - `docs/roadmap/ai-phase-02-api-foundation-outline.md`（阶段二，六段式骨架的基准；`_sdk/`、06 篇 embedding 实现、07 篇 SDK 边界均直接复用）
   - `docker-compose.yml`（仓库根，pgvector + redis 服务）

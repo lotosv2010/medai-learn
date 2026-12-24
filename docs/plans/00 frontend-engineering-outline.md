@@ -12,10 +12,10 @@
 
 **AI 系列（14）走特殊轨道**：这是全部 15 个主线系列里唯一「0 基础新学」的一条，不走「整理已学笔记」流程——它没有现成笔记可参照，且每篇必须先跑通可运行实验才能落笔。文章按阶段归档，不设 `docs/notes/` 笔记层。
 
-- 怎么学（阶段依赖、里程碑、产出物）→ [`docs/roadmap/ai-agent-learning-roadmap.md`](../roadmap/ai-agent-learning-roadmap.md)
-- 阶段一怎么讲 + 怎么练 → [`docs/roadmap/ai-phase-01-cognitive-foundation-outline.md`](../roadmap/ai-phase-01-cognitive-foundation-outline.md)（阶段大纲统一放 `docs/roadmap/`，`ai-phase-{NN}-{slug}-outline.md` 顺序命名；后续阶段学完一个再定一份，不提前定稿）
-- 实验代码 → 仓库顶层 `labs/`
-- 文章归档 → `docs/articles/00 AI/` 的十个阶段文件夹（`01 认知地基/` … `10 前沿扩展/`，已建好，见该目录 `README.md`）
+- 怎么学（阶段依赖、里程碑、产出物、语言 / 技术栈 / 架构 / 框架选型）→ [`docs/roadmap/ai-agent-fullstack-roadmap.md`](../roadmap/ai-agent-fullstack-roadmap.md)
+- 阶段怎么讲 + 怎么练 → 各阶段大纲统一放 `docs/roadmap/`，`ai-phase-{NN}-{slug}-outline.md` 顺序命名（阶段一~三的大纲已冻结：`ai-phase-01-cognitive-foundation-outline.md` 等；后续阶段学完一个再定一份，不提前定稿）
+- 实验代码 → 仓库顶层 `labs/`（阶段零 TS 在 `labs/phaseN-*/`，阶段一起 Python 在 `labs/python/phaseNN-*/`）
+- 文章归档 → 阶段零到 `docs/articles/00 AI/` 的阶段文件夹（`01 认知地基/` … `10 前沿扩展/`，已建好，见该目录 `README.md`）；阶段一 Python 到 `docs/articles/14 python/{子阶段}/`
 
 **前端专题（跨系列）**：市面高频、面试常问、单靠主线系列讲不全的专题（CSS-in-JS / 换肤 / 大屏适配 / 大文件上传 / SSO / JSBridge / 微前端 / 低代码 / 权限 / 安全 / 富文本 / 协同编辑 / 可视化 / 动画 / WebRTC / WASM / Worker / i18n / 动态表单 / 测试 / 线上排查 / Electron 等）统一收在 `docs/plans/11 frontend-topics-series-outline.md`，不占用 00~14 编号；首批 28 篇 + 第二批候选 4 篇（无障碍 / 数据请求层 / 前端架构 / SEO），文章归档 `docs/articles/15 frontend-topics/`。
 
@@ -41,9 +41,9 @@
 | 11 | 数据结构与算法 | 📋 规划中（大纲已定稿 16 篇，详见 `docs/plans/07 data-structures-algorithms-outline.md`） | — | ③ |
 | 12 | 设计模式 | 📋 规划中（大纲已定稿 17 篇，详见 `docs/plans/08 design-patterns-series-outline.md`） | — | ④ |
 | 13 | 前端运维 | 📋 规划中（大纲已定稿 18 篇，详见 `docs/plans/10 frontend-ops-series-outline.md`） | — | ⑥ |
-| 14 | AI 工程（应用开发） | 🚧 进行中（阶段一已完成 5 篇 + 备忘录，详见 `docs/roadmap/ai-phase-01-cognitive-foundation-outline.md`） | 5/5（阶段一） | ★ 同步进行 |
+| 14 | AI 工程（应用开发）+ Python | 🚧 进行中（**2026-12 合并为新主线八阶段**，详见 `docs/roadmap/ai-agent-fullstack-roadmap.md`；阶段零「认知与上下文」已完成 17/18 篇，阶段一「Python 学习」0/28） | 17（阶段零） | ★ 同步进行 |
 | 专题 | 前端专题（跨系列） | 📋 规划中（大纲已定稿：首批 28 篇 + 第二批候选 4 篇，详见 `docs/plans/11 frontend-topics-series-outline.md`） | — | 按专题优先级 |
-| — | 独立学习路线：Python | 📋 大纲已定稿（七阶段 41 篇，详见 `docs/roadmap/python-learning-roadmap.md`） | — | 与 AI 工程并行 |
+| — | ~~独立学习路线：Python~~ | 已并入系列 14 新主线阶段一（详见 `docs/roadmap/ai-agent-fullstack-roadmap.md`） | — | — |
 
 > **目录编号说明**：`docs/articles/` 下的目录编号按文件夹顺序递增，与系列编号自 10 起不一一对应：`10 data`=算法（系列 11）、`11 design`=设计模式（系列 12）、`12 ops`=前端运维（系列 13）、`13 miniprogram`=小程序（系列 10）、`14 python`=独立学习路线（无系列编号）、`15 frontend-topics`=前端专题（无系列编号）；AI 工程（系列 14）的文章在 `docs/articles/00 AI/`。
 
@@ -293,20 +293,13 @@
 
 ---
 
-## 14 AI 工程（🚧 进行中，0 基础新学轨道，阶段一已完成 5 篇，详见 `docs/roadmap/ai-phase-01-cognitive-foundation-outline.md`）
+## 14 AI 工程（🚧 进行中，0 基础新学轨道，2026-12 合并 Python 路线为八阶段新主线，详见 `docs/roadmap/ai-agent-fullstack-roadmap.md`）
 
-> ★ 与其他系列同步进行，但流程不同：本系列是主线中唯一的「0 基础新学」轨道，不走整理已学笔记的流程。学习路径以 [`docs/roadmap/ai-agent-learning-roadmap.md`](../roadmap/ai-agent-learning-roadmap.md) 的十个阶段为准，**学完一个阶段才定一份阶段大纲**，不提前把全部篇目定死（AI 领域知识更新快，提前定稿等于提前作废）。每篇须先跑通 `labs/` 下的真实实验，再落文章。
+> ★ 与其他系列同步进行，但流程不同：本系列是主线中唯一的「0 基础新学」轨道，不走整理已学笔记的流程。学习路径以 [`docs/roadmap/ai-agent-fullstack-roadmap.md`](../roadmap/ai-agent-fullstack-roadmap.md) 的八个阶段为准（旧十阶段路线已合并删除，Python 七阶段路线 `python-learning-roadmap.md` 冻结为篇目池），**学完一个阶段才定一份阶段大纲**，不提前把全部篇目定死（AI 领域知识更新快，提前定稿等于提前作废）。每篇须先跑通 `labs/` 下的真实实验，再落文章。
 >
-> 阶段一已完成（5 篇 + 阶段交付物，文章归档到 `docs/articles/00 AI/01 认知地基/`，实验代码在 `labs/phase1-cognition/`）：
-
-- 大模型到底是什么：一次 API 调用背后发生了什么
-- 从 Token 到上下文窗口：模型眼里的文字长什么样
-- 能力边界：幻觉、知识截止与「它不知道自己不知道」
-- 采样参数与推理模型：temperature 到底在调什么
-- 模型图谱与选型：把成本算清楚（阶段一收官）
-
-> 阶段二至十的篇目在对应阶段学完后逐份新增（阶段二 → 多模型接入 / Streaming / 结构化输出 / Embedding / 并发控制）。
-> 与《00 AI 工具与职业发展》系列分工不重复（那个系列讲「人怎么用 AI 工具」，本系列讲「系统怎么调用模型」）。
+> **语言**：阶段零为 TypeScript 资产（已完成，不重做）；阶段一起服务侧改为 Python 主线，实验在 `labs/python/`，前端侧（阶段八）保留 TS。
+>
+> 阶段零「认知与上下文」已完成 17/18 篇（文章归档到 `docs/articles/00 AI/01 认知地基/`、`02 应用底座/`、`03 上下文工程/`，实验代码在 `labs/phase1-cognition/`、`phase2-api/`、`phase3-context/`；06 长上下文待补）：
 
 ## 文章命名规范
 
@@ -326,4 +319,4 @@ docs/articles/00 AI/{阶段序号} {阶段名}/YYYY-MM-DD-{slug}.md
 
 ---
 
-*更新时间：2026-12-21（审阅两份新大纲并与现有系列对齐：前端专题「与已有系列的分工」改为精确篇号、新增第二批候选第 32 篇 SEO，合计 28 + 4；Python 路线补 8 个现代必备知识点，篇数不变；修正总索引 Vue 3 第 12 篇标题与 vue3 大纲一致；新增「目录编号说明」：`docs/articles/` 目录编号与系列编号自 10 起不一一对应）｜ 历史更新：2026-10-28（AI 系列（14）改为「0 基础新学」独立轨道：学习路径移交 `docs/roadmap/ai-agent-learning-roadmap.md`，阶段一大纲新建为 `docs/roadmap/ai-phase-01-cognitive-foundation-outline.md`（5 篇 + 配套 `labs/` 实验区），文章按阶段归档到 `docs/articles/00 AI/{阶段}/` 且不设 `docs/notes/` 笔记层，停止使用已删除的 `11 ai-application-engineering-outline.md` 与 `12 ai-engineering-series-outline.md`；其余系列不变）｜ 2026-09-11（修正总览表与章节标题的编号/篇数矛盾；写作顺序：08 Node.js 全栈优先，14 AI 工程同步进行；删除 15 测试体系；系列总数 15 个）｜ 当前已发布文章数：60 篇*
+*更新时间：2026-12-24（AI 工程系列（14）与 Python 路线合并为八阶段新主线 `docs/roadmap/ai-agent-fullstack-roadmap.md`：阶段零收旧 AI 阶段一~三 17 篇 TS 资产、阶段一 Python 学习 28 篇、阶段二~六按脑图六阶段、阶段七/八可选；服务侧语言改为 Python 主线；旧十阶段路线删除、Python 路线冻结为篇目池、脑图移至 `docs/roadmap/assets/`）｜ 历史更新：2026-12-21（审阅两份新大纲并与现有系列对齐：前端专题「与已有系列的分工」改为精确篇号、新增第二批候选第 32 篇 SEO，合计 28 + 4；Python 路线补 8 个现代必备知识点，篇数不变；修正总索引 Vue 3 第 12 篇标题与 vue3 大纲一致；新增「目录编号说明」：`docs/articles/` 目录编号与系列编号自 10 起不一一对应）｜ 2026-10-28（AI 系列（14）改为「0 基础新学」独立轨道：学习路径移交 `docs/roadmap/ai-agent-learning-roadmap.md`，阶段一大纲新建为 `docs/roadmap/ai-phase-01-cognitive-foundation-outline.md`（5 篇 + 配套 `labs/` 实验区），文章按阶段归档到 `docs/articles/00 AI/{阶段}/` 且不设 `docs/notes/` 笔记层，停止使用已删除的 `11 ai-application-engineering-outline.md` 与 `12 ai-engineering-series-outline.md`；其余系列不变）｜ 2026-09-11（修正总览表与章节标题的编号/篇数矛盾；写作顺序：08 Node.js 全栈优先，14 AI 工程同步进行；删除 15 测试体系；系列总数 15 个）｜ 当前已发布文章数：60 篇*

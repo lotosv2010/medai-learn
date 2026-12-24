@@ -2,7 +2,7 @@
 
 > 目标读者：0 基础起步、正在往 AI 应用工程师转型的前端 / Node.js 开发者（含本仓库作者本人）
 > 写作原则：**认知先于参数**——先把「模型是什么、能信多少、该用哪个」讲清，再谈调参与工程
-> 与其他大纲的根本区别：本系列文是 **0 基础新学**（边学边写、每篇配可运行实验），不是「整理已学知识」；学习顺序与依赖关系以 [`ai-agent-learning-roadmap.md`](ai-agent-learning-roadmap.md) 为准
+> 与其他大纲的根本区别：本系列文是 **0 基础新学**（边学边写、每篇配可运行实验），不是「整理已学知识」；学习顺序与依赖关系以 [`ai-agent-fullstack-roadmap.md`](ai-agent-fullstack-roadmap.md) 为准（本阶段已合并为新主线「阶段零」，本大纲冻结）
 > 背景：有医疗电商前端经验，示例统一用药品说明书、用药咨询、处方解读场景，便于把业务理解变成学习杠杆
 > 与已发布内容的分工：《00 AI 工具与职业发展》系列讲「人怎么用 AI 工具」（Prompt/Context/Harness/Loop 四层方法论），本系列讲「系统怎么调用 AI 模型、模型本身是什么」；上下文组装、Prompt 缓存、压缩策略一律留给阶段三
 
@@ -24,7 +24,7 @@
 
 | 文件 | 负责什么 |
 |------|---------|
-| `docs/roadmap/ai-agent-learning-roadmap.md` | 怎么学：十个阶段的依赖关系、里程碑、产出物 |
+| `docs/roadmap/ai-agent-fullstack-roadmap.md` | 怎么学：八个阶段的依赖关系、里程碑、产出物、语言 / 技术栈 / 架构 / 框架选型 |
 | 本文件 | 阶段一怎么讲 + 怎么练：5 篇细纲与实验设计 |
 | `docs/articles/00 AI/01 认知地基/` | 文章归档：本阶段 5 篇正文 + 阶段交付物 |
 | `docs/roadmap/ai-phase-02-api-foundation-outline.md` … | 学完一个阶段再定下一阶段的篇目，不提前定稿（命名见上方规则） |
@@ -385,7 +385,7 @@
 - 官方文档：OpenAI（Models / Tokenizer / Pricing）、Anthropic（Models / Pricing / Context Windows）、DeepSeek（API 文档与定价）、通义千问（DashScope 文档）
 - 论文与科普：Attention Is All You Need（只需理解结构直觉）、Lost in the Middle（现象与实验设计）、InstructGPT（SFT + RLHF 三阶段）
 - 工具：tiktoken / 各家 tokenizer、OpenRouter（多模型价格对照）
-- 本项目对照：`docs/roadmap/ai-agent-learning-roadmap.md`（阶段一原文）、`docs/decisions/0002-ai-model-strategy.md`、已发布《从 Prompt Engineering 到 Loop Engineering》（Context 层，延伸阅读）
+- 本项目对照：`docs/roadmap/ai-agent-fullstack-roadmap.md`（现行主线，本阶段为其中「阶段零」）、`docs/decisions/0002-ai-model-strategy.md`、已发布《从 Prompt Engineering 到 Loop Engineering》（Context 层，延伸阅读）
 
 ---
 
