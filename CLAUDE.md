@@ -57,4 +57,6 @@
 
 ## Git 提交
 
-`feat/fix/docs/refactor/test/chore: <描述>`
+**禁止自动提交。** 任何修改完成后都不要主动执行 `git commit` / `git push`，只在用户明确说「提交」「提交代码」「提交文档」等指令时才提交；用户说「确认」不等于同意提交。
+
+提交格式：`feat/fix/docs/refactor/test/chore: <描述>`
