@@ -60,8 +60,8 @@
 
 ### 1.3 与旧路线、脑图的关系
 
-- **旧 AI 路线**（十阶段，已合并进本文并删除；阶段一~三的三份大纲 `ai-phase-01-cognitive-foundation-outline.md`、`ai-phase-02-api-foundation-outline.md`、`ai-phase-03-context-engineering-outline.md` 保留）：阶段一「认知地基」+ 阶段三「上下文工程」→ 本文**阶段零**；阶段二「应用底座」→ 阶段零已发 7 篇 TS 版，**阶段二**用 Python 重做核心实验；阶段四「RAG」→ **阶段三**；阶段五「Agent」+ 阶段六「框架整合」→ **阶段四、五**；阶段七「微调」+ 阶段八「部署」→ **阶段七**；阶段九「生产化」→ **阶段六**；阶段十「前沿扩展」→ **阶段八**。完整映射见第四章。
-- **旧 Python 路线**（`python-learning-roadmap.md`，七阶段 41 篇，已冻结为篇目池）：阶段 01~04、05-01~03、06 共 28 篇 → 本文**阶段一**；05-04~07 与 07-01/02 拆入**阶段二~七**。
+- **旧 AI 路线**（十阶段，已合并进本文并删除；阶段一~三的三份大纲 `ai-phase-01-cognitive-foundation-outline.md`、`ai-phase-02-api-foundation-outline.md`、`ai-phase-03-context-engineering-outline.md` 已于 2026-12-24 删除，git 历史可查）：阶段一「认知地基」+ 阶段三「上下文工程」→ 本文**阶段零**；阶段二「应用底座」→ 阶段零已发 7 篇 TS 版，**阶段二**用 Python 重做核心实验；阶段四「RAG」→ **阶段三**；阶段五「Agent」+ 阶段六「框架整合」→ **阶段四、五**；阶段七「微调」+ 阶段八「部署」→ **阶段七**；阶段九「生产化」→ **阶段六**；阶段十「前沿扩展」→ **阶段八**。完整映射见第四章。
+- **旧 Python 路线**（`python-learning-roadmap.md`，七阶段 41 篇，已冻结为篇目池）：阶段 01~04、05-01~03、06-01~03 共 33 篇 → 本文**阶段一**；05-04~07 与 07-01/02 拆入**阶段二~七**。
 - **外部脑图**（`docs/roadmap/assets/mindmap-ai-agent-fullstack.jpg`，「AI Agent 全栈开发 Roadmap」）：阶段一~六与本文阶段一~六同名同序；脑图的「工程贯穿线」「生产与运营」为本文两条贯穿线的来源；脑图增量知识点见第五章。
 
 ---
@@ -163,7 +163,7 @@
 
 > **目标**：把 Python 补齐到「能写带类型注解、可测试、可部署的后端与 AI 应用」。有 JS/TS 基础，语法求快，重点放 Python 独有机制与工程化。
 
-**来源**：旧 Python 路线阶段 01~04、05-01~03、06（共 28 篇）
+**来源**：旧 Python 路线阶段 01~04、05-01~03、06-01~03（共 33 篇，06-04 PyQt 改为了解不计篇）
 
 **前置依赖**：无（阶段零是认知前置，不是代码前置）
 
@@ -171,19 +171,19 @@
 
 | 子阶段 | 模块 | 来源篇目 | 阶段产出物 |
 |---|---|---|---|
-| 1.1 基础语法与运行时 | 环境 / uv / 工具链、基础语法、数据结构、函数、模块、异常、OOP、类型注解；迭代器 / 生成器、装饰器、dunder / MRO、类型系统进阶、GC / GIL、正则与标准库 | python 01（9）+ 02（6） | 药品说明书文本清洗 CLI；手写描述符 ORM |
-| 1.2 并发与系统编程 | threading / GIL、multiprocessing、**asyncio**（`TaskGroup` / `Semaphore` / `timeout`）、httpx、subprocess / CLI | python 03（6） | 带限流 / 取消的异步说明书处理管道 |
+| 1.1 基础语法与运行时 | 环境 / uv / 工具链、基础语法、数据结构、函数、模块、异常、OOP、类型注解入门；迭代器 / 生成器、闭包 / 装饰器、类型系统进阶、dunder / MRO / 描述符、正则与标准库、对象模型 / GC / GIL | python 01（9）+ 02（6） | 药品说明书文本清洗 CLI；手写描述符 ORM |
+| 1.2 并发与系统编程 | threading / GIL、multiprocessing、**asyncio**（`TaskGroup` / `Semaphore` / `timeout`）、httpx、subprocess / CLI、通知与定时任务 | python 03（6） | 带限流 / 取消的异步说明书处理管道 |
 | 1.3 Web 后端与数据库 | Flask / FastAPI / Django 选型、**FastAPI + Pydantic + 依赖注入**、SQLAlchemy 2 async + Alembic、Redis、JWT 认证 + SSE、uvicorn / Nginx 部署、后台任务 | python 04（6） | 处方 / 药品 API 服务 |
 | 1.4 数据处理 | 爬虫（Playwright）、**NumPy / Pandas**、可视化 | python 05-01~03（3） | 药品数据清洗统计 |
-| 1.5 工程化与测试 | uv / pyproject / src layout / CI、**pytest**、日志 / 配置 / 性能剖析 | python 06（4，PyQt 桌面篇改为了解不计篇） | 可安装的 Python 包 + 测试 + CI |
+| 1.5 工程化与测试 | uv / pyproject / src layout / CI、**pytest**、日志 / 配置 / 性能剖析 | python 06-01~03（3，06-04 PyQt 改为了解不计篇） | 可安装的 Python 包 + 测试 + CI |
 
-**实验目录**：`labs/python/phase01-*/`（独立 uv 项目，不进 typecheck；阶段一开工时建）
+**实验目录**：`labs/python/phase01-*/`（按子阶段 5 个独立 uv 项目，一篇一本 Jupyter notebook；不进 typecheck；阶段一开工时建）
 
 **文章归档**：`docs/articles/14 python/{子阶段名}/`
 
 **建议周期**：9~11 周
 
-**状态**：⬜ 0/28（实验 uv 项目待建）
+**状态**：⬜ 0/33（大纲已定稿 `docs/plans/12 python-learning-series-outline.md`；实验 uv 项目待建）
 
 ---
 
@@ -390,12 +390,12 @@
 
 ## 四、新旧编号映射
 
-> 旧 `docs/articles/00 AI/` 文件夹编号（01~10）是**已发布文章的归档路径**，不随新阶段编号重命名。新阶段大纲文件名用 `-python-` / `-agent-loop-` 等 slug 区分，避免与旧大纲撞名。
+> 旧 `docs/articles/00 AI/` 文件夹编号（01~10）是**已发布文章的归档路径**，不随新阶段编号重命名。阶段一 Python 大纲放在 `docs/plans/`（`12 python-learning-series-outline.md`，与其他系列大纲同级）；阶段二起的大纲仍用 `ai-phase-{NN}-{英文 slug}-outline.md` 命名，避免与旧大纲撞名。
 
 | 新主线阶段 | 阶段大纲 | 实验目录 | 文章目录 | 旧 AI 路线 | 旧 Python 路线 |
 |---|---|---|---|---|---|
-| 阶段零 认知与上下文 | `ai-phase-01-cognitive-foundation-outline.md`、`ai-phase-02-api-foundation-outline.md`、`ai-phase-03-context-engineering-outline.md`（冻结） | 已删除（git 历史可查） | `00 AI/01 认知地基/`、`02 应用底座/`、`03 上下文工程/` | 旧 AI 路线阶段一、二、三（已合并） | — |
-| 阶段一 Python 学习 | `ai-phase-01-python-outline.md`（待建，28 篇） | `labs/python/phase01-*/` | `14 python/{子阶段}/` | — | 01、02、03、04、05-01~03、06 |
+| 阶段零 认知与上下文 | 三份阶段大纲已于 2026-12-24 删除（git 历史可查） | 已删除（git 历史可查） | `00 AI/01 认知地基/`、`02 应用底座/`、`03 上下文工程/` | 旧 AI 路线阶段一、二、三（已合并） | — |
+| 阶段一 Python 学习 | `docs/plans/12 python-learning-series-outline.md`（已定稿，33 篇） | `labs/python/phase01-*/` | `14 python/{子阶段}/` | — | 01、02、03、04、05-01~03、06-01~03 |
 | 阶段二 LLM API 与协议化交互 | `ai-phase-02-llm-api-python-outline.md`（待建） | `labs/python/phase02-*/` | `00 AI/02 应用底座/`（`py-` 前缀补篇） | 阶段二（概念） | 05-04 |
 | 阶段三 RAG 与知识库应用 | `ai-phase-03-rag-outline.md`（待建） | `labs/python/phase03-*/` | `00 AI/04 RAG/` | 阶段四 | 05-05（RAG / Ragas 部分） |
 | 阶段四 Tool Calling 与 Mini Agent Loop | `ai-phase-04-agent-loop-outline.md`（待建） | `labs/python/phase04-*/` | `00 AI/05 Agent/` | 阶段二 2.3 + 阶段五 5.1~5.3 | — |
@@ -430,7 +430,7 @@
 | 阶段三第 06 篇「长上下文策略」未写 | 归阶段零待补，不阻塞阶段一 |
 | Python 路线 05 非 AI 部分（爬虫 / NumPy / Pandas / 可视化） | 收进阶段一 1.4「数据处理」 |
 | Python 路线 07-03（量化 / Markdown） | 可选，不进主线 |
-| Python 路线 06-04（PyQt 桌面） | 了解，不计入 28 篇 |
+| Python 路线 06-04（PyQt 桌面） | 了解，不计入 33 篇 |
 | `apps/api` 语言未定 | 阶段六大纲定稿时决定 |
 | 三套编号（大纲 / 实验目录 / 文章文件夹）冲突 | 第四章映射表，旧路径冻结 |
 
@@ -460,12 +460,12 @@
 | 阶段 | 状态 | 备注 |
 |---|---|---|
 | 阶段零 | ✅ 17/18 | 06 长上下文待补 |
-| 阶段一 Python | ⬜ 0/28 | 实验 uv 项目待建 |
+| 阶段一 Python | ⬜ 0/33 | 大纲已定稿（`docs/plans/12 python-learning-series-outline.md`）；实验 uv 项目待建 |
 | 阶段二~六 | ⬜ 未开始 | 大纲按「学完一阶段定下一阶段」逐份定稿 |
 | 阶段七、八 | ⬜ 可选 | — |
 
 **下一步两件事**：
-1. 建实验 uv 项目（`uv init` + ruff + mypy 最小配置），写 `ai-phase-01-python-outline.md`（吸收旧 Python 路线 28 篇篇目）
+1. 按大纲第 01 篇建实验 uv 项目 `labs/python/phase01-01-basics/`（`uv init --package` + ruff + mypy 最小配置 + ipykernel + 第一本 notebook）
 2. 开始阶段一 1.1 学习
 
 ---
@@ -474,7 +474,7 @@
 
 - 本文是唯一主线，只在「选型变化」或「某阶段大纲定稿」时更新。
 - 阶段内容的唯一来源是本文第三章（模块级）；篇目级内容的唯一来源是各阶段大纲。两者不互相复述。
-- 旧十阶段路线 `ai-agent-learning-roadmap.md` 已合并进本文并删除，阶段一~三的三份大纲保留为冻结资产；`python-learning-roadmap.md` 已冻结，只作篇目池与菜鸟教程覆盖映射；它们与新主线冲突之处以本文为准。
+- 旧十阶段路线 `ai-agent-learning-roadmap.md` 已合并进本文并删除，阶段一~三的三份大纲已于 2026-12-24 删除（git 历史可查）；`python-learning-roadmap.md` 已冻结，只作篇目池与菜鸟教程覆盖映射；它们与新主线冲突之处以本文为准。
 - 脑图原图 `docs/roadmap/assets/mindmap-ai-agent-fullstack.jpg` 为本文阶段命名的来源。
 
 *维护说明：随业界演进持续更新（如新的协议、推理框架、最佳实践）。与阶段大纲（`ai-phase-{NN}-*.md`）分工：本文答「按什么顺序学什么、用什么」，阶段大纲答「这一阶段每一篇怎么讲」。*

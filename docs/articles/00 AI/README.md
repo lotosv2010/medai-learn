@@ -46,5 +46,5 @@ AI 工程系列是全部系列里唯一「0 基础新学」的轨道，按**阶�
 ## 相关文档
 
 - 学习路径（现行主线）：`docs/roadmap/ai-agent-fullstack-roadmap.md`
-- 阶段大纲（阶段零，已冻结）：`docs/roadmap/ai-phase-01-cognitive-foundation-outline.md`、`ai-phase-02-api-foundation-outline.md`、`ai-phase-03-context-engineering-outline.md`
+- 阶段大纲：阶段零的三份 TS 大纲已于 2026-12-24 删除（git 历史可查）；阶段一 Python 大纲：`docs/plans/12 python-learning-series-outline.md`（33 篇，文章归档到 `docs/articles/14 python/`）；后续阶段学完一个再定一份
 - 系列总索引：`docs/plans/00 frontend-engineering-outline.md`

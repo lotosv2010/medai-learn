@@ -3,43 +3,52 @@
 ```text
 /publish 下面我们规划 Python 学习路线 阶段{{NN}}「{{阶段名}}」的第{{N}}篇文章，具体如下：
 {{
-{{从阶段大纲复制本篇的完整内容，保留五段式结构与面试核心问，格式如下：
+{{从阶段大纲复制本篇的完整内容，保留七步闭环结构与面试核心问，格式如下：
 
 ## 知识点范围
 
 ### 第 {{N}} 篇：{{篇名}}
 
 **副标题**：{{一句话副标题}}
+**学习目标**：{{能…；能…；能…}}
+**前置准备**：{{工具 / 依赖 / 预计耗时}}
+**开篇模式**：{{A 可迁移概念 / B Python 独有机制 / C 框架工具篇}}
 
 > {{本篇与前后篇的分工：只讲什么、不讲什么、留给哪一篇}}
 
-#### 一、使用与实践
+#### 一、从一个你已经会的问题开始
 
-- {{医疗电商场景下的真实用法 1}}
-- {{真实用法 2}}
-- {{真实用法 3}}
+{{药品说明书助手里遇到的具体问题 + 你已经熟悉的代码（JS/TS 解法，或「用 JS 思路硬写 Python 的笨办法」）}}
 
-#### 二、设计与原理
+#### 二、Python 的写法：对照着跑一遍
 
-- **{{概念 A}}**：{{是什么 + 为什么这样设计 + 与 JS/TS 的心智差异}}
-- **{{概念 B}}**：{{……}}
-- **{{概念 C}}**：{{……}}
+{{JS/TS ↔ Python 最小对照代码并排，或笨办法 ↔ Pythonic 并排；附 notebook 真实输出}}
 
-#### 三、工程落地参考
+#### 三、像但不一样：心智差异对照
 
-```python
-# {{文件路径}}：{{一句话说明}}
-{{完整可复制的 Python 代码块，带类型注解}}
-```
+| 可直接迁移 | 像但不同 | Python 独有 |
+|---|---|---|
+| {{…}} | {{…}} | {{…}} |
 
-#### 四、实践演示与验证
+#### 四、踩一次坑
 
-{{本篇实验目录与运行命令；实验要看见的三件事；文章数字必须来自该目录 README 的「实际输出」}}
+{{错误示例 → 真实 Traceback 或非预期输出 → 修正 → 一句原因；1~2 个坑}}
 
-#### 五、参考
+#### 五、为什么这样设计 + 落到 druglabel
 
-- Python 官方文档 3.12（中文）：docs.python.org/zh-cn/3.12/
-- {{其他参考资料}}
+{{设计动机 + 边界（留给哪一篇）+ 1 个带类型注解的完整 Python 代码块，首行注释写文件路径}}
+
+#### 六、动手验证与练习
+
+{{notebook 路径与运行命令；要看见的三件事；1 个「试着改一改」练习（给提示，答案在 notebook 末 cell）；文章数字必须来自 notebook 的「实际输出」}}
+
+#### 七、小结、面试核心问与参考
+
+- 小结：{{3 条，动词开头、一行一条}}
+- 参考：
+  - Python 官方文档 3.12（中文）：docs.python.org/zh-cn/3.12/
+  - {{其他参考资料}}
+- 产出物：{{实验目录 + 模块 / 脚本 / 表}}
 
 **面试核心问**：
 - {{问题 1}}
@@ -52,11 +61,11 @@
 
 ## 已有笔记
 
-- @{{实验目录}}/README.md
+- @{{实验目录}}/notebooks/{{NN}}-{{slug}}.ipynb
 
 ## plans 地址
 
-- @docs/roadmap/{{对应阶段大纲}}.md
+- @docs/plans/12 python-learning-series-outline.md
 
 ## 规则
 
@@ -81,7 +90,7 @@
 全系列以**同一个虚拟项目「药品说明书助手」（包名 `druglabel`）**为案例串联：从一份脏乱的药品说明书文本开始，逐阶段把它做成「清洗 → 解析 → 并发处理 → Web API → RAG 问答 → 可安装包 → 生产服务」的完整工具链。
 
 - **案例设定**：面向药房与患者的「药品说明书问答」工具。核心数据模型全系列复用同一套命名与字段：`Drug`（药品：`drug_id` / `name` / `spec` / `form` / `manufacturer`）、`Instruction`（说明书：`instruction_id` / `drug_id` / `indications` / `dosage` / `contraindications` / `adverse_reactions` / `storage`，与 `Drug` 一对一）、`Prescription`（处方：`prescription_id` / `patient_ref` / `items` / `status`）、`PrescriptionItem`（处方明细：`drug_id` / `quantity` / `usage`）。示例数据统一用 3-5 种常见非处方药（如阿莫西林胶囊、布洛芬缓释胶囊、氯雷他定片），不出现真实患者信息。
-- **各阶段递进**：阶段 01 用纯标准库写 `druglabel clean` CLI，把脏文本洗成 `Drug` / `Instruction`（dataclass）；02 用正则 + 描述符 + `Protocol` 做结构化解析与手写迷你 ORM；03 用 asyncio + `Semaphore` + `timeout` 做批量说明书处理管道；04 用 FastAPI + SQLAlchemy + Redis 暴露 `/drugs` `/instructions` `/prescriptions` 与 SSE 问答流；05 爬取公开说明书、Pandas 分析、RAG 检索问答、PyTorch 小模型、Ollama 本地推理；06 把 `druglabel` 打成可安装包并配 pytest / logging / CI；07 收口为「药品说明书问答」生产级服务。
-- **不新建 apps**：仓库里只落 `labs/python/` 实验（一阶段一目录、一篇一子目录），不建独立 `apps/` 工程；文章代码完整可复制，但不以「仓库里能整体跑起来」为目标。
+- **各阶段递进**（按阶段一大纲 `docs/plans/12 python-learning-series-outline.md` 的篇号）：1.1 基础语法与运行时（第 01~15 篇）用纯标准库写 `druglabel clean` CLI，把脏文本洗成 `Drug` / `Instruction`（dataclass），并用正则 + 描述符 + `Protocol` 做结构化解析与手写迷你 ORM；1.2 并发与系统编程（第 16~21 篇）用 asyncio + `Semaphore` + `timeout` 做批量说明书处理管道；1.3 Web 后端与数据库（第 22~27 篇）用 FastAPI + SQLAlchemy + Redis 暴露 `/drugs` `/instructions` `/prescriptions` 与 SSE 问答流；1.4 数据处理（第 28~30 篇）爬取公开说明书、Pandas 分析并出图；1.5 工程化与测试（第 31~33 篇）把 `druglabel` 打成可安装包并配 pytest / logging / CI。后续阶段再接入 RAG 问答、PyTorch 小模型、Ollama 本地推理，收口为「药品说明书问答」生产级服务。
+- **不新建 apps**：仓库里只落 `labs/python/phase01-*/` 实验（一子阶段一个 uv 项目、一篇一本 notebook，放在各项目的 `notebooks/` 下），不建独立 `apps/` 工程；文章代码完整可复制，但不以「仓库里能整体跑起来」为目标。
 - **每篇只补完整代码块**：类型定义有出处、函数体有实现、变量有来源；跨篇复用同一套模型与命名，不另起名。
 ```

@@ -35,7 +35,7 @@
 
 - **本系列不建 `docs/notes/` 笔记目录**——AI 文章的输入就是实验输出，不经过「笔记 → 文章」这一层
 - 学习路径以 `docs/roadmap/ai-agent-fullstack-roadmap.md` 为准（它答「按什么顺序学、用什么语言/技术栈/架构/框架」；旧十阶段路线与 Python 七阶段路线已冻结为历史依据）
-- 阶段大纲放 `docs/roadmap/`，按阶段顺序命名 `ai-phase-{NN}-{英文 slug}-outline.md`（如阶段一 Python → `docs/roadmap/ai-phase-01-python-outline.md`）——**不放 `docs/plans/`**，那里是已学知识整理的系列大纲
+- 阶段大纲按 `ai-phase-{NN}-{英文 slug}-outline.md` 命名放 `docs/roadmap/`（阶段二起沿用）；**例外**：阶段一 Python 大纲放在 `docs/plans/12 python-learning-series-outline.md`，与其他系列大纲同级。`docs/plans/` 其余文件是已学知识整理的系列大纲
 - **学完一个阶段才定下一阶段大纲**，不提前把全部篇目定稿（AI 知识更新快，提前定稿等于提前作废）
 - 文章按阶段建文件夹：`docs/articles/00 AI/{阶段序号} {阶段名}/`（十个已建好，说明见 `docs/articles/00 AI/README.md`）
 - 实验代码按阶段大纲约定的目录存放，不进 `apps/` 与 `packages/`
