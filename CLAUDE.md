@@ -3,7 +3,7 @@
 ## 仓库定位
 
 一个「边学边写」的知识管理仓库：以医疗场景为业务背景，系统输出前端 / 全栈 / AI 工程系列文章并发布到公众号。
-不是产品项目——`apps/` 与 `packages/` 是预留骨架，当前不开发。
+不是产品项目——`labs/` 是一次性学习实验（允许降级、不进强制质量门槛），`apps/` 是阶段末搬迁的产品线占位（`api` 阶段一 1.3 末启动、`agent` 阶段三末启动、`web` 阶段八启动），当前均未开发。
 
 > 业务背景：10 年医疗电商前端经验，转型 AI 应用工程师；文章案例统一用「药品说明书助手」虚拟项目。
 
@@ -16,6 +16,10 @@
 | `docs/notes/` | 笔记层（非 AI 系列的 `/publish` 输入源） |
 | `docs/articles/` | 公众号文章，按系列编号归档 |
 | `docs/prompts/` | 写作提示词：`prompt.md`（通用 /publish 模板）、`python-prompt.md`（Python 系列专用） |
+| `labs/python/` | 学习线：`phase{NN}-{NN}-{slug}/` 一子阶段一个独立 uv 项目（含 `src/`、`notebooks/`、`scripts/`），阶段一开工时按大纲建 |
+| `apps/` | 产品线：`api/`（Python + FastAPI，业务 API）、`agent/`（Python + FastAPI，RAG / Agent / MCP）、`web/`（Next.js 15）三个占位，各只有 CLAUDE.md；阶段末把被复用的实验模块搬进对应服务 |
+
+仓库没有根级 `package.json` / `pyproject.toml`：Python 工具链在每个 uv 项目内闭合（`uv add` / `uv run`），Node 工具链在 `apps/web` 内闭合，不跨语言编排。
 
 ## 写作与学习策略
 
@@ -38,8 +42,8 @@
 - 阶段大纲按 `ai-phase-{NN}-{英文 slug}-outline.md` 命名放 `docs/roadmap/`（阶段二起沿用）；**例外**：阶段一 Python 大纲放在 `docs/plans/12 python-learning-series-outline.md`，与其他系列大纲同级。`docs/plans/` 其余文件是已学知识整理的系列大纲
 - **学完一个阶段才定下一阶段大纲**，不提前把全部篇目定稿（AI 知识更新快，提前定稿等于提前作废）
 - 文章按阶段建文件夹：`docs/articles/00 AI/{阶段序号} {阶段名}/`（十个已建好，说明见 `docs/articles/00 AI/README.md`）
-- 实验代码按阶段大纲约定的目录存放，不进 `apps/` 与 `packages/`
-- **服务侧语言自阶段一起为 Python**，前端侧保留 TS；三服务架构（web / api / ai-engine）与框架选型见 `docs/roadmap/ai-agent-fullstack-roadmap.md` 第二章
+- 实验代码放 `labs/python/phase{NN}-*/`（一子阶段一个独立 uv 项目，不进任何 workspace）；阶段末被 ≥2 个实验复用或需被前端调用的模块才搬进 `apps/api`（阶段一 1.3 的 `druglabel_api`）或 `apps/agent`（阶段三起的 RAG / Agent / MCP / evals）
+- **服务侧语言自阶段一起为 Python**，前端侧保留 TS；三服务架构（`apps/web` Next.js 前端 + `apps/api` 业务 API + `apps/agent` AI 服务，均为独立项目、不共享虚拟环境）与框架选型见 `docs/roadmap/ai-agent-fullstack-roadmap.md` 第二章
 
 完整大纲索引见 `docs/plans/00 frontend-engineering-outline.md`
 

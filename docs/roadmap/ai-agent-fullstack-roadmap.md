@@ -4,7 +4,7 @@
 >
 > **本文件的定位**：**唯一学习主线**。回答「按什么顺序学、每一阶段练什么、用什么语言 / 技术栈 / 架构 / 框架」。阶段大纲（`ai-phase-{NN}-*.md`）答「这一阶段每一篇怎么讲」；`python-learning-roadmap.md` 已冻结为篇目池与菜鸟教程覆盖映射的来源，不再维护。
 >
-> **更新时间**：2026-12-24（合并旧 AI 工程十阶段与 Python 七阶段路线，服务侧语言改为 Python 主线）
+> **更新时间**：2026-12-25（后端定为三服务：`apps/api` 业务 API 阶段一 1.3 启动、`apps/agent` 阶段三末启动，原 `ai-engine` 改名 `agent`；仓库去 monorepo 工具链）｜ 2026-12-24（合并旧 AI 工程十阶段与 Python 七阶段路线，服务侧语言改为 Python 主线）
 
 ---
 
@@ -75,9 +75,8 @@
 | 层 | 语言 | 切换点 | 说明 |
 |---|---|---|---|
 | AI 服务（RAG / Agent / MCP Server / 评估） | **Python** | **阶段一起** | 多智能体生态（LangGraph / CrewAI / AutoGen）、RAG 评估（Ragas）、微调与推理（PyTorch / vLLM）在 Python 侧明显更成熟 |
-| 后端 API（处方 / 用户 / 会话） | **待定**（Python 或 TS） | 阶段六大纲定稿时决定 | 三服务架构下 `apps/api` 若与 `ai-engine` 合并为 Python 单体则全 Python；若保留独立 BFF 则 TS（Hono） |
-| 前端 / 流式 UI / 生成式 UI | **TypeScript** | 不变 | `apps/web` Next.js 15 + React 19；阶段八「前端 AI 工程化」是前端唯一保留的深入方向 |
-| 阶段零资产 | TypeScript | 已完成 | 17 篇文章；实验代码已从仓库删除（归档在 git 历史），不翻译 |
+| 后端 API（处方 / 用户 / 会话） | **Python** | **阶段一起** | 独立服务 `apps/api`（FastAPI），阶段一 1.3 收口时首次启动；与 `apps/agent` 之间只在「业务动作触发 AI」时互相调用 |
+| 前端 / 流式 UI / 生成式 UI | **TypeScript** | 不变 | `apps/web` Next.js 15 + React 19；阶段八「前端 AI 工程化」是前端唯一保留的深入方向 || 阶段零资产 | TypeScript | 已完成 | 17 篇文章；实验代码已从仓库删除（归档在 git 历史），不翻译 |
 
 **与 Python 语言学习的关系**：Python 语言本身（语法、asyncio、FastAPI、Pydantic、pytest、uv）全部在**阶段一**完成；阶段二起不再教 Python，只教 AI。
 
@@ -107,15 +106,17 @@
 
 | 服务 | 职责 | 语言 | 首次启动时机 |
 |---|---|---|---|
-| `apps/web` | 前端 + BFF（Next.js Route Handler 做会话 / 鉴权 / 流式转发） | TypeScript | 阶段八「前端 AI 工程化」，或更早按需 |
-| `apps/api` | 业务 API（处方、用户、会话） | 待定（2.1） | 阶段六 |
-| `apps/ai-engine` | RAG / Agent / MCP Server / 评估——AI 能力核心 | **Python** | **阶段三末首次启动** |
+| `apps/web` | 前端 + BFF（Next.js Route Handler 做鉴权 / 会话 / 转发：业务请求到 api，AI 对话流到 agent） | TypeScript | 阶段八「前端 AI 工程化」，或更早按需 |
+| `apps/api` | 业务 API（药品 / 说明书 / 处方 / 用户 / 会话）：CRUD、JWT、限流；「业务动作触发 AI」时调用 agent | Python | **阶段一 1.3 收口时首次启动**（搬入 `druglabel_api`） |
+| `apps/agent` | RAG / Agent / MCP Server / 评估——AI 能力核心；对 web 暴露 `/chat` SSE，对 api 暴露内部接口 | Python | **阶段三末首次启动** |
+
+**服务间调用**：`web → api`、`web → agent` 两条主链路；`api → agent` 只在业务动作触发 AI 时发生（如处方提交触发相互作用检查），agent 不反向调用 api。三个服务各自是独立 uv / pnpm 项目，不共享虚拟环境；`Drug` / `Instruction` / `Prescription` 数据模型在阶段六之前允许 api 与 agent 各持一份 Pydantic schema，被 ≥2 个服务复用后再抽共享包。
 
 **五条原则**：
 
-1. **学习线与产品线分离**。`labs/python/phaseNN-*/` 实验目录（阶段一开工时建）是一次性实验：允许降级、允许硬编码、不进 mypy / ruff 强制门槛。`apps/ai-engine` 是产品线：过 ruff + mypy 严格 + pytest，带 README。
-2. **阶段末搬迁**。每个阶段收尾时，把该阶段**被 ≥2 个实验复用**或**需要被前端调用**的模块整理进 `apps/ai-engine`（带类型注解、测试），实验目录保留作复现证据。阶段三搬 `src/rag/`，阶段四搬 `src/agent/`，阶段五搬 `src/mcp/`，阶段六搬 `src/evals/`。
-3. **服务内先单体**。`ai-engine` 内部先单进程 FastAPI，不急着拆 Worker；出现「长任务阻塞请求」时再引入后台任务（ARQ / Celery，阶段一 1.3 已学）。
+1. **学习线与产品线分离**。`labs/python/phaseNN-*/` 实验目录（阶段一开工时建）是一次性实验：允许降级、允许硬编码、不进 mypy / ruff 强制门槛。`apps/api` 与 `apps/agent` 是产品线：过 ruff + mypy 严格 + pytest，带 README。
+2. **阶段末搬迁**。每个阶段收尾时，把该阶段**被 ≥2 个实验复用**或**需要被前端调用**的模块整理进对应产品线目录（带类型注解、测试），实验目录保留作复现证据。阶段一 1.3 搬 `druglabel_api` 进 `apps/api`；阶段三搬 `src/rag/` 进 `apps/agent`，阶段四搬 `src/agent/`，阶段五搬 `src/mcp/`，阶段六搬 `src/evals/`。
+3. **服务内先单体**。`api` 与 `agent` 各自先单进程 FastAPI，不急着拆 Worker；出现「长任务阻塞请求」时再引入后台任务（ARQ / Celery，阶段一 1.3 已学），worker 挂在 agent 下。
 4. **状态归属先定**。会话状态 → 进程内 → Redis；长期记忆 → pgvector（降级 SQLite）；工作流 / 运行状态 → DB 表（阶段四）；长任务可恢复 → Durable Execution（阶段五了解）。
 5. **工具边界先定**。只读 / 写操作分离；内嵌函数 → MCP Server 外置的触发条件是「被第二个 Host 复用」（阶段五）。
 
@@ -133,7 +134,6 @@
 | LangChain | 概念通识（Chain / Agent / Retriever） | 了解 | 阶段五 |
 | CrewAI / AutoGen | 多 Agent 对照 | 了解 | 阶段五 |
 | LlamaIndex | RAG 对照 | 了解 | 阶段三 |
-| Hono / tRPC / Drizzle | `apps/api` 若保留 TS 时的 BFF 栈 | 延后 | 阶段六评估 |
 
 ---
 
@@ -239,7 +239,7 @@
 
 **文章归档**：`docs/articles/00 AI/04 RAG/`
 
-**产出物**：药品说明书 RAG 问答；**阶段末首个版本搬进 `apps/ai-engine/src/rag/`**
+**产出物**：药品说明书 RAG 问答；**阶段末首个版本搬进 `apps/agent/src/rag/`**
 
 **状态**：⬜ 未开始
 
@@ -269,7 +269,7 @@
 
 **文章归档**：`docs/articles/00 AI/05 Agent/`
 
-**产出物**：手写 ReAct 循环的用药咨询 Agent（含步数上限与异常兜底）；**阶段末搬进 `apps/ai-engine/src/agent/`**
+**产出物**：手写 ReAct 循环的用药咨询 Agent（含步数上限与异常兜底）；**阶段末搬进 `apps/agent/src/agent/`**
 
 **状态**：⬜ 未开始
 
@@ -300,7 +300,7 @@
 
 **文章归档**：`docs/articles/00 AI/06 框架整合/`
 
-**产出物**：LangGraph 多智能体会诊；FastMCP 工具服务；**阶段末搬进 `apps/ai-engine/src/mcp/` 与 `src/agent/`**
+**产出物**：LangGraph 多智能体会诊；FastMCP 工具服务；**阶段末搬进 `apps/agent/src/mcp/` 与 `src/agent/`**
 
 **状态**：⬜ 未开始
 
@@ -329,7 +329,7 @@
 
 **文章归档**：`docs/articles/00 AI/09 生产化/`
 
-**产出物**：带评估 / 监控 / 安全 / 成本控制的生产级医疗 AI 服务；**阶段末搬进 `apps/ai-engine/src/evals/`，`apps/api` 语言在此阶段定稿**
+**产出物**：带评估 / 监控 / 安全 / 成本控制的生产级医疗 AI 服务；**阶段末搬进 `apps/agent/src/evals/`**，并给 `apps/api` 补齐与 agent 的超时 / 重试 / 熔断
 
 **状态**：⬜ 未开始
 
@@ -431,7 +431,7 @@
 | Python 路线 05 非 AI 部分（爬虫 / NumPy / Pandas / 可视化） | 收进阶段一 1.4「数据处理」 |
 | Python 路线 07-03（量化 / Markdown） | 可选，不进主线 |
 | Python 路线 06-04（PyQt 桌面） | 了解，不计入 33 篇 |
-| `apps/api` 语言未定 | 阶段六大纲定稿时决定 |
+| 业务 API 与 AI 服务拆分 | 定为两个 Python 服务：`apps/api`（阶段一 1.3 启动）与 `apps/agent`（阶段三末启动，原 `ai-engine` 改名）；2026-12-25 定稿，三服务架构 |
 | 三套编号（大纲 / 实验目录 / 文章文件夹）冲突 | 第四章映射表，旧路径冻结 |
 
 ### C. 旧路线里保留的内容

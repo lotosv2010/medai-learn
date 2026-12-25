@@ -2,7 +2,7 @@
 
 ## 模块定位
 
-这是 medai-learn 的前端核心，承载所有用户交互界面。
+这是 medai-learn 的前端核心，承载所有用户交互界面。后端有两个 Python 服务：`apps/api`（药品 / 处方 / 用户 / 会话等业务 API）与 `apps/agent`（RAG / Agent / MCP 等 AI 能力），本应用通过 Route Handler 做 BFF：鉴权与会话留在 Route Handler，业务请求转发到 api，AI 对话流转发到 agent。
 **学习重点：React 深度原理 + Next.js 全栈能力 + 性能优化**
 
 ## 技术栈
@@ -46,7 +46,8 @@ apps/web/
 │   ├── useDebounce.ts         # 📚 学：闭包 + setTimeout 清理
 │   └── useVirtualList.ts      # 📚 学：性能优化 IntersectionObserver
 ├── lib/
-│   ├── api-client.ts          # 📚 学：tRPC Client 配置
+│   ├── api-client.ts          # 📚 学：fetch 封装，对接 apps/api 的 REST 接口
+│   ├── agent-client.ts        # 📚 学：EventSource / ReadableStream 封装，对接 apps/agent 的 SSE
 │   └── query-client.ts        # 📚 学：React Query 全局配置
 └── public/
 ```

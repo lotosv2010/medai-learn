@@ -40,7 +40,6 @@ AI 工程系列是全部系列里唯一「0 基础新学」的轨道，按**阶�
 读原理（docs/roadmap/ai-agent-fullstack-roadmap.md）
   → 跑实验（Python）
   → 写文章（本目录对应阶段文件夹）
-  → 回填 progress.json
 ```
 
 ## 相关文档

@@ -23,6 +23,17 @@ dist/
 # 测试覆盖率
 coverage/
 
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
 
 # codegraph
 .codegraph/

@@ -165,7 +165,7 @@
 | # | 标题 | 核心知识点 | 说明 |
 |---|------|-----------|------|
 | 01 | 生产架构、可观测性、安全与合规 | 分层架构、配置与密钥管理、结构化日志与链路追踪（OpenTelemetry）、健康检查、限流熔断、依赖安全（`pip-audit`）、医疗数据合规（脱敏、最小权限） | 复用 AI 工程阶段九的评估/可观测/安全框架，落到 Python 技术栈 |
-| 02 | 综合项目：医疗 AI 服务（FastAPI + RAG + 部署） | 把 FastAPI、SQLAlchemy、Redis、LangChain/RAG、Ollama/vLLM、Docker、CI 串起来，做一个「药品说明书问答」后端；**本机降级路径**：无 Docker 时宿主机直装跑通、向量检索用 SQLite / 内存 + 余弦相似度、本地模型用 Ollama 或远程 API 替代 vLLM | 与 AI 工程系列的 `apps/ai-engine` 对照/互补，形成完整交付闭环 |
+| 02 | 综合项目：医疗 AI 服务（FastAPI + RAG + 部署） | 把 FastAPI、SQLAlchemy、Redis、LangChain/RAG、Ollama/vLLM、Docker、CI 串起来，做一个「药品说明书问答」后端；**本机降级路径**：无 Docker 时宿主机直装跑通、向量检索用 SQLite / 内存 + 余弦相似度、本地模型用 Ollama 或远程 API 替代 vLLM | 与 AI 工程系列的 `apps/api` / `apps/agent` 对照/互补，形成完整交付闭环 |
 | 03 | 可选扩展：量化数据处理与 Markdown 处理 | `pandas`/`numpy` 金融时间序列基础、`markdown` 库与文档转换 | 菜鸟教程条目的收口，按兴趣选做，不纳入主线考核 |
 
 **阶段七面试重点**：Python 服务如何做优雅停机与健康检查；GIL 对多 worker 部署的影响；生产环境依赖锁定与漏洞扫描；医疗场景的数据脱敏与审计日志。

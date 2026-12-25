@@ -64,7 +64,7 @@
 
 **为什么 02-06 正则与标准库放到第 14 篇、02-05 对象模型 / GIL 放到第 15 篇**：前者是 1.1 产出物「文本清洗 CLI」的收口篇，需要前面所有工具就位；后者是 1.2 并发模型的直接前置——「GIL 是什么」讲完，下一篇「threading 怎么办」自然接上。
 
-**为什么 04-03 数据库以 PostgreSQL 为主**：阶段三 RAG 要用 pgvector，`apps/ai-engine` 技术栈已定 PG 16，路线图 2.2 的降级路径也围绕 PG 写。MySQL 保留为驱动与方言对照小节，满足菜鸟教程「MySQL 必学」的覆盖要求。
+**为什么 04-03 数据库以 PostgreSQL 为主**：阶段三 RAG 要用 pgvector，`apps/api` 与 `apps/agent` 技术栈已定 PG 16，路线图 2.2 的降级路径也围绕 PG 写。MySQL 保留为驱动与方言对照小节，满足菜鸟教程「MySQL 必学」的覆盖要求。
 
 **为什么不设导读篇、不设收口篇**：导读要讲的「怎么从 JS 迁移到 Python」下沉到第 02 篇的「名字绑定」段——那是第一个真正的差异点；收口要讲的「阶段产出物」分散在 14（清洗 CLI）、18（异步管道）、27（API 服务）、29（数据统计）、31~33（可安装包 + 测试 + CI）五处，每处各有验收。
 
@@ -3118,7 +3118,7 @@ class Settings(BaseSettings):
 | notebook 结构 | 固定七个 cell：标题与问题 → 你熟悉的代码 → Python 对照跑一遍 → 踩坑（故意报错 + 修正）→ 落地 druglabel → 要看见的三件事 + 练习题面 → 练习答案 + 参考 |
 | 独立进程篇目 | 17、18、20、21、22~27、28（Playwright / Scrapy）：实现在 `scripts/*.py`，notebook 用 `!uv run python scripts/xxx.py` 驱动并捕获输出，避免 Windows spawn 卡在内核 |
 | 输出清除 | `.ipynb` 入库但提交前清输出：`uv run jupyter nbconvert --clear-output --inplace notebooks/*.ipynb`，或 `uv tool install nbstripout && nbstripout --install --attributes .gitattributes`（二选一，README 说明）；`.ipynb_checkpoints/` 进 `.gitignore` |
-| 质量 | 一次性学习脚手架，不进 mypy / ruff 强制门槛；`src/` 下代码仍带类型注解并过 ruff + mypy，为阶段末搬进 `apps/ai-engine` 做准备 |
+| 质量 | 一次性学习脚手架，不进 mypy / ruff 强制门槛；`src/` 下代码仍带类型注解并过 ruff + mypy，为阶段末搬进 `apps/api` / `apps/agent` 做准备 |
 | 归档 | 文章进 `docs/articles/14 python/{子阶段}/`；**不建 `docs/notes/` 笔记层**；`.venv/`、`__pycache__/`、`*.egg-info/` 进 `.gitignore` |
 | 费用 | 全阶段零 API 费用（不调 LLM）；外部依赖（Redis / MongoDB / SMTP / 爬虫目标）均有本地降级 |
 

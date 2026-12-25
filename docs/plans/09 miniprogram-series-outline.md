@@ -473,7 +473,7 @@ async function wxLogin(code: string) {
 
 #### 四、实践演示与验证
 
-搭建一个最小化的 code2Session 后端接口（可用 `apps/api` 里的 Hono 路由），验证小程序端 `wx.login` 拿到的 code 只能使用一次；演示前端错误地尝试直接获取 openid 会失败（微信不允许前端直连该接口）；对比同一用户在小程序和公众号下 openid 不同、但 unionid 相同的场景。
+搭建一个最小化的 code2Session 后端接口（可用 `apps/his-api` 里的 Hono 路由），验证小程序端 `wx.login` 拿到的 code 只能使用一次；演示前端错误地尝试直接获取 openid 会失败（微信不允许前端直连该接口）；对比同一用户在小程序和公众号下 openid 不同、但 unionid 相同的场景。
 
 #### 五、参考
 

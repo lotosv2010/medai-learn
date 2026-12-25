@@ -1,15 +1,15 @@
-# apps/ai-engine — AI 核心模块（Python）
+# apps/agent — AI 服务（Python）
 
 ## 模块定位
 
-所有 AI 能力的核心实现层（RAG / Agent / MCP Server / 评估），与上层 `apps/api` 通过内部接口通信。
+所有 AI 能力的核心实现层（RAG / Agent / MCP Server / 评估），对前端（`apps/web` 的 Route Handler）提供 HTTP / SSE 接口，并对 `apps/api` 暴露「业务动作触发 AI」的内部接口（如处方相互作用检查）。药品 / 处方 / 用户 / 会话等确定性业务 API 在 `apps/api`，不在本服务。
 **学习重点：RAG 系统 / AI Agent / MCP 协议 / 评估与可观测**
 
 > **启动时机**：新主线阶段三（RAG）末首次启动。在此之前，所有 AI 实验在 `labs/python/` 完成；阶段末把被 ≥2 个实验复用或需要被前端调用的模块整理进本目录。选型依据见 `docs/roadmap/ai-agent-fullstack-roadmap.md` 第二章。
 
 ## 技术栈
 
-- **运行时**：Python 3.12 + uv（虚拟环境 / 依赖 / 运行）
+- **运行时**：Python 3.12 + uv（独立 `pyproject.toml`，不与 `apps/api` 共用虚拟环境）
 - **质量门槛**：ruff（lint + format）+ mypy 严格模式 + pytest
 - **Web 框架**：FastAPI（ASGI、`StreamingResponse` 做 SSE、`Depends` 依赖注入）
 - **数据校验**：Pydantic v2
@@ -24,11 +24,11 @@
 ## 目录结构
 
 ```
-apps/ai-engine/
+apps/agent/
 ├── pyproject.toml             # uv 项目，依赖与工具配置
 ├── README.md
 ├── src/
-│   └── ai_engine/
+│   └── agent/
 │       ├── llm/                    # 📚 学：多模型抽象层设计
 │       │   ├── providers/
 │       │   │   ├── deepseek.py     # DeepSeek 接入（主线）
@@ -86,6 +86,14 @@ apps/ai-engine/
     ├── test_retrieval.py
     └── test_tools.py
 ```
+
+## 与其他服务的边界
+
+| 方向 | 关系 |
+|---|---|
+| `apps/web` → `apps/agent` | AI 对话流由前端 Route Handler 直接转发到本服务的 `/chat` SSE 端点 |
+| `apps/api` → `apps/agent` | 仅在「业务动作触发 AI」时调用内部接口（如处方提交触发相互作用检查）；本服务不反向调用 `apps/api` |
+| 共享数据模型 | `Drug` / `Instruction` / `Prescription` 在阶段六之前允许与 `apps/api` 各持一份 Pydantic schema，被 ≥2 个服务复用后再抽共享包 |
 
 ## 核心学习路径（对应新主线阶段）
 
