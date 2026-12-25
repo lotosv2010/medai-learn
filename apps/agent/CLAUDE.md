@@ -9,7 +9,7 @@
 
 ## 技术栈
 
-- **运行时**：Python 3.12 + uv（独立 `pyproject.toml`，不与 `apps/api` 共用虚拟环境）
+- **运行时**：Python 3.13 + uv（独立 `pyproject.toml`，不与 `apps/api` 共用虚拟环境）
 - **质量门槛**：ruff（lint + format）+ mypy 严格模式 + pytest
 - **Web 框架**：FastAPI（ASGI、`StreamingResponse` 做 SSE、`Depends` 依赖注入）
 - **数据校验**：Pydantic v2

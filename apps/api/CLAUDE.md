@@ -6,11 +6,11 @@
 AI 能力（RAG / Agent / MCP）不在本服务，统一走 `apps/agent`。
 **学习重点：FastAPI 依赖注入 / SQLAlchemy 2 async / JWT 与 SSE / 服务间调用**
 
-> **启动时机**：新主线阶段一 1.3（Web 后端与数据库）收口时首次启动——把 `labs/python/phase01-03-web/src/druglabel_api/` 的产出搬进来，补齐 ruff + mypy + pytest。在此之前，所有后端实验在 `labs/python/` 完成。选型依据见 `docs/roadmap/ai-agent-fullstack-roadmap.md` 第二章。
+> **启动时机**：新主线阶段一 1.3（Web 后端与数据库）收口时首次启动——把 `labs/python/` 第 23~27 篇在 notebook「落地」cell 里长出的 `druglabel_api` 模块搬进来，补齐 ruff + mypy + pytest。在此之前，所有后端实验在 `labs/python/` 完成。选型依据见 `docs/roadmap/ai-agent-fullstack-roadmap.md` 第二章。
 
 ## 技术栈
 
-- **运行时**：Python 3.12 + uv（独立 `pyproject.toml`，不与 `apps/agent` 共用虚拟环境）
+- **运行时**：Python 3.13 + uv（独立 `pyproject.toml`，不与 `apps/agent` 共用虚拟环境）
 - **质量门槛**：ruff（lint + format）+ mypy 严格模式 + pytest
 - **Web 框架**：FastAPI（`Depends` 依赖注入、`StreamingResponse` 做 SSE 代理）
 - **数据校验**：Pydantic v2
@@ -56,7 +56,7 @@ apps/api/
 ### 阶段一 1.3：从实验搬进来
 
 ```
-labs/python/phase01-03-web/src/druglabel_api/
+labs/python/notebooks/23~27-*.ipynb 的「落地」cell（druglabel_api 各模块）
   → 搬入 main.py / schemas.py / store.py / db.py / models.py / cache.py / auth.py / stream.py
   → 补 tests/ 与 README，过 ruff + mypy
 ```

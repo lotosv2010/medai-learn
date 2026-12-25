@@ -18,8 +18,8 @@
 - 编排原则：按「**一个 Node 开发者写第一个 Python 后端的真实顺序**」排列，每篇只回答一个「此刻真实会踩的坑」；子阶段归属由路线图规定，子阶段内部按依赖重排（类型进阶放装饰器之后、正则标准库收口 1.1、GC / GIL 衔接 1.2）
 - **每篇统一的七步闭环主线**（详见下一节）：**从一个你已经会的问题开始 → Python 的写法对照着跑一遍 → 像但不一样：心智差异对照 → 踩一次坑 → 为什么这样设计 + 落到 druglabel → 动手验证与练习 → 小结、面试核心问与参考**
 - **三种开篇模式**：A 可迁移概念（JS/TS 代码 ↔ Python 代码并排）、B Python 独有机制（笨办法 ↔ Pythonic 并排）、C 框架 / 工具篇（先跑完整最小示例，再回头拆解）；每篇在总览表标注模式
-- 独有形态：**同一个 `druglabel` 包逐篇长大**，**一篇一本 notebook**——1.1 的 15 篇在 `src/druglabel/` 里依次长出 `models.py` → `clean.py` → `io.py` → `errors.py` → `service.py` → `pipeline.py` → `decorators.py` → `typing_ext.py` → `orm.py` → `parse.py` → `cli.py`；1.2 用它做并发管道，1.3 把它包成 `druglabel_api` 服务，1.4 为它采集与分析数据，1.5 把它打成可安装包。读者能在 git log 里看见自己的成长
-- 特色：每篇 3 个「面试核心问」，文章内按「💬 面试官 → ✅ 标准答案 → 🎁 加分答案 → 🔧 真实案例」展开；代码全部带类型注解并过 ruff + mypy；每篇一本 notebook 落 `labs/python/phase01-*/notebooks/`，固定「熟悉的代码 → 对照跑一遍 → 踩坑 → 落地 → 验证与练习 → 答案」的 cell 结构；全阶段零 API 费用（无 LLM 调用）
+- 独有形态：**同一个 `druglabel` 包逐篇长大**，**一篇一本 notebook**——1.1 的 15 篇在 notebook 的「落地」cell 里依次长出 `models` → `clean` → `io` → `errors` → `service` → `pipeline` → `decorators` → `typing_ext` → `orm` → `parse` → `cli` 一组函数与类；1.2 用它做并发管道，1.3 把它包成 `druglabel_api` 服务（`scripts/`），1.4 为它采集与分析数据，1.5 把它打成可安装包。读者能在 git log 里看见自己的成长
+- 特色：每篇 3 个「面试核心问」，文章内按「💬 面试官 → ✅ 标准答案 → 🎁 加分答案 → 🔧 真实案例」展开；代码全部带类型注解并过 ruff + mypy；每篇一本 notebook 落 `labs/python/notebooks/`，固定「熟悉的代码 → 对照跑一遍 → 踩坑 → 落地 → 验证与练习 → 答案」的 cell 结构；全阶段零 API 费用（无 LLM 调用）
 - 示例模型约定：全系列复用 `Drug`（`drug_id` / `name` / `spec` / `form` / `manufacturer`）与 `Instruction`（`instruction_id` / `drug_id` / `indications` / `dosage` / `contraindications` / `adverse_reactions` / `storage`，与 `Drug` 一对一），1.3 追加 `Prescription` / `PrescriptionItem`；示例数据统一用 3~5 种常见非处方药，剂量数字一律「示例性」，不出现真实患者信息
 
 ### 每篇文章的通用主线
@@ -47,8 +47,8 @@
 **学习流程**：
 
 ```
-读原理（官方文档 3.12 中文 + 对照 JS/TS）
-  → 跑 notebook（labs/python/phase01-NN-{slug}/notebooks/NN-{slug}.ipynb，一篇一本，边改边跑，完成第六步练习）
+读原理（官方文档 3.13 中文 + 对照 JS/TS）
+  → 跑 notebook（labs/python/notebooks/NN-{slug}.ipynb，一篇一本，边改边跑，完成第六步练习）
   → 写文章（docs/articles/14 python/{子阶段}/YYYY-MM-DD-{slug}.md，输出与报错取自 notebook）
 ```
 
@@ -56,7 +56,7 @@
 
 **为什么是 33 篇而不是路线图曾写的 28**：28 是 2026-12-24 合并路线时按「python 06 只算 3 篇」做的粗估，未逐篇清点。逐篇清点后：python 01 有 9 篇、02 有 6 篇、03 有 6 篇、04 有 6 篇、05-01~03 有 3 篇、06-01~03 有 3 篇，合计 33。本大纲不合并任何两篇——每一篇在旧路线里都已是一个独立技能栈，合并后单篇会超过 8000 字、notebook 臃肿。
 
-**为什么 01-01 不拆成「环境」+「第一个项目」两篇**：uv / ruff / mypy / pyproject 的知识点密度撑不起两篇，第二篇会退化成「敲命令截图」。合并后用一条「`uv init` → `uv add` → ruff / mypy 基线 → 注册 Jupyter kernel → 第一个 notebook」的完整链路讲完。
+**为什么 01-01 不拆成「环境」+「第一个项目」两篇**：uv / ruff / mypy / pyproject 的知识点密度撑不起两篇，第二篇会退化成「敲命令截图」。合并后用一条「`uv init` → `uv add` → ruff / mypy 基线 → `uv run jupyter lab` → 第一个 notebook」的完整链路讲完。
 
 **为什么把 06-01 的最小工具链前移到第 01 篇**：从第 02 篇起每篇代码都要过 ruff + mypy，工具链必须第一天就位；而 CI 与打包发布「有了真实包才有意义」，留在第 31 篇。
 
@@ -75,7 +75,7 @@
 | 约束 | 影响篇目 | 处理 |
 |---|---|---|
 | Windows 10，PowerShell 为主 | 01、03、17、20、27、33 | 编码默认 GBK（第 03 篇讲清）；`multiprocessing` 用 spawn（第 17 篇）；`py-spy` 需管理员权限（第 33 篇）；Nginx / Docker 不要求本机安装 |
-| 本机 Python 3.12.10 / uv 0.10.10 | 全部 | `pyproject` 统一 `requires-python = ">=3.12"`；主线以 3.12 为准，3.13 的 free-threaded / JIT 只作了解（第 15 篇） |
+| 本机 Python 3.13.12（uv 管理）/ uv 0.10.10 | 全部 | `pyproject` 统一 `requires-python = ">=3.13"`、`.python-version` 固定 3.13；3.13 的 free-threaded / JIT 只作了解（第 15 篇） |
 | 无 Docker | 24、25、27 | PostgreSQL 用本地安装的 PG 16（无 pgvector 扩展，第 24 篇只建普通表）；Redis 缺失时降级为进程内 `InMemoryStore`（第 25 篇，沿用阶段零先例）；Dockerfile 只写不构建，宿主机 `uvicorn` 直跑验证（第 27 篇） |
 | 本地 PG 无 pgvector | 24 | `Vector` 列类型只作代码示例与预告，实验用普通列替代；阶段三 RAG 再切换到 SQLite / 内存 + 余弦的降级路径 |
 | 无 MongoDB | 25 | 实验分两段：缓存 / 锁 / 限流（必做，内存降级可跑）与 MongoDB 文档操作（有环境才跑，无环境读代码） |
@@ -104,9 +104,9 @@
 阶段一开始前，「药品说明书助手」只是阶段零文章里被举例的药名与剂量。本阶段它**第一次变成代码**：
 
 ```
-1.1 结束时：一个能跑的 CLI
-  uv run druglabel clean --input messy.txt   把一份脏乱的说明书文本洗成 Drug / Instruction
-  uv run druglabel stats                     输出剂型分布
+1.1 结束时：一个能跑的 CLI（notebook 内直接调用；`uv run druglabel` 要等第 31 篇打包后才可用）
+  druglabel clean --input messy.txt   把一份脏乱的说明书文本洗成 Drug / Instruction
+  druglabel stats                     输出剂型分布
   外加一个手写描述符迷你 ORM，让读者知道 SQLAlchemy 替自己做了什么
 
 1.2 结束时：一条能扛的管道
@@ -129,7 +129,7 @@
 
 | 编号 | 标题 | 核心主题 | 覆盖路线图知识点 | 开篇模式 | 实验（notebook） | 状态 |
 |---|---|---|---|---|---|---|
-| 01 | 环境与工具链：uv、ruff、mypy 与第一个 notebook | Python 3.12 + uv 项目初始化、依赖分组、最小工具链、Jupyter kernel 注册 | 1.1 环境 / uv / 工具链（含 1.5 最小工具链前移） | C | `phase01-01-basics/notebooks/01-toolchain.ipynb` | ⬜ 待写 |
+| 01 | 环境与工具链：uv、ruff、mypy 与第一个 notebook | Python 3.13 + uv 项目初始化、依赖分组、最小工具链、JupyterLab 启动 | 1.1 环境 / uv / 工具链（含 1.5 最小工具链前移） | C | `notebooks/01-toolchain.ipynb` | ⬜ 待写 |
 | 02 | 基础语法：缩进块、名字绑定与 `__name__` | 缩进即块、动态类型与名字绑定、运算符、输入输出、`if __name__ == "__main__"` | 1.1 基础语法 | A | `02-syntax-binding.ipynb` | ⬜ 待写 |
 | 03 | 数字、字符串与 `str` vs `bytes` | 数字类型、字符串方法、f-string、切片、`encode` / `decode`、UTF-8 与 Windows GBK | 1.1 数字与字符串 | A | `03-str-bytes.ipynb` | ⬜ 待写 |
 | 04 | 容器、推导式与 dataclasses | list / tuple / dict / set、可变 vs 不可变、推导式、`collections`、`enum`、`@dataclass` | 1.1 数据结构 | A | `04-containers-dataclasses.ipynb` | ⬜ 待写 |
@@ -144,22 +144,22 @@
 | 13 | dunder、MRO 与描述符：手写一个迷你 ORM | `__repr__` / `__eq__` / `__hash__` / `__call__`、C3 MRO、描述符协议、`__slots__`、元类（了解） | 1.1 dunder / MRO | B | `13-dunder-mro-descriptors.ipynb` | ⬜ 待写 |
 | 14 | 正则与文本 / 数据标准库：re、csv、json、datetime、logging、hashlib | 命名分组、`csv.DictReader`、`json`、naive vs aware、`zoneinfo`、logging 初见、`sha256` | 1.1 正则与标准库 | A | `14-regex-stdlib.ipynb` | ⬜ 待写 |
 | 15 | 对象模型、GC 与 GIL：一切皆对象的代价 | 对象三要素、引用计数、分代 GC、`weakref`、GIL 及其三个推论 | 1.1 GC / GIL | B | `15-object-model-gil.ipynb` | ⬜ 待写 |
-| 16 | threading：GIL 下的多线程还能做什么 | `Thread`、`Lock` / `RLock`、竞态与死锁、`queue.Queue`、`ThreadPoolExecutor` | 1.2 多线程 | B | `phase01-02-concurrency/notebooks/16-threading.ipynb` | ⬜ 待写 |
+| 16 | threading：GIL 下的多线程还能做什么 | `Thread`、`Lock` / `RLock`、竞态与死锁、`queue.Queue`、`ThreadPoolExecutor` | 1.2 多线程 | B | `16-threading.ipynb` | ⬜ 待写 |
 | 17 | multiprocessing：绕开 GIL 的多进程 | fork / spawn、`if __name__` 硬要求、`Pool` / `ProcessPoolExecutor`、进程间通信、pickle 限制 | 1.2 多进程 | B | `17-multiprocessing.ipynb` | ⬜ 待写 |
 | 18 | asyncio：事件循环、TaskGroup、Semaphore 与 timeout | 协程惰性、`asyncio.run`、`async with` / `async for`、结构化并发、取消语义、`to_thread` | 1.2 asyncio | B | `18-asyncio.ipynb` | ⬜ 待写 |
 | 19 | socket、requests 与 httpx：Python 的 HTTP 客户端 | TCP socket 手写 HTTP、`urllib`、`requests.Session`、`httpx` 同步 / 异步、超时与重试 | 1.2 网络编程 | A | `19-http-clients.ipynb` | ⬜ 待写 |
 | 20 | sys、subprocess 与 typer：系统编程与 CLI | `sys`、`subprocess` 与 `shell=True` 注入、pickle 安全边界、`StringIO`、argparse → typer | 1.2 系统与进程编程 | B | `20-subprocess-typer-cli.ipynb` | ⬜ 待写 |
 | 21 | 通知与定时任务：smtplib、aiosmtpd 与 APScheduler | 阻塞库进 asyncio、`email.mime` 多部分邮件、本地 mock SMTP、APScheduler 三触发器、多 worker 重复执行 | 1.2 SMTP（了解 → 通知能力） | C | `21-notify-schedule.ipynb` | ⬜ 待写 |
-| 22 | WSGI vs ASGI：Flask / FastAPI / Django 选型 | WSGI / ASGI callable、三框架定位、`Depends` vs NestJS IoC、项目结构惯例 | 1.3 Web 框架选型 | C | `phase01-03-web/notebooks/22-wsgi-asgi.ipynb` | ⬜ 待写 |
+| 22 | WSGI vs ASGI：Flask / FastAPI / Django 选型 | WSGI / ASGI callable、三框架定位、`Depends` vs NestJS IoC、项目结构惯例 | 1.3 Web 框架选型 | C | `22-wsgi-asgi.ipynb` | ⬜ 待写 |
 | 23 | FastAPI 核心：路由、Pydantic、Depends 与 lifespan | `BaseModel`、`Annotated` 约束、`Depends` 生成器依赖、`lifespan`、异常处理器、中间件、OpenAPI | 1.3 FastAPI 核心 | C | `23-fastapi-core.ipynb` | ⬜ 待写 |
 | 24 | SQLAlchemy 2.0 与 Alembic：异步 ORM 与数据库迁移 | `Mapped[]` 2.0 风格、Session 与 identity map、N+1 与 `selectinload`、异步引擎、Alembic、pgvector 预告 | 1.3 数据库 | C | `24-sqlalchemy-alembic.ipynb` | ⬜ 待写 |
 | 25 | MongoDB 与 Redis：文档库、缓存、分布式锁与限流 | pymongo 文档模型、Redis 五大结构三用途、`SET NX PX` 锁、固定窗口限流、`Protocol` 降级 `InMemoryStore` | 1.3 NoSQL | C | `25-redis-mongo.ipynb` | ⬜ 待写 |
 | 26 | JWT、SSE 与 WebSocket：认证鉴权与实时通信 | pyjwt / argon2、`OAuth2PasswordBearer`、刷新与黑名单、`StreamingResponse` SSE、WebSocket、背压 | 1.3 认证 / SSE / WebSocket | C | `26-jwt-sse-websocket.ipynb` | ⬜ 待写 |
 | 27 | uvicorn、Nginx 与后台任务：部署与异步队列 | worker 模型、Nginx 反代与 `proxy_buffering off`、Dockerfile、`BackgroundTasks` → ARQ、优雅停机、健康检查 | 1.3 部署 / 后台任务 | C | `27-deploy-background-tasks.ipynb` | ⬜ 待写 |
-| 28 | 爬虫：httpx + BeautifulSoup、Scrapy 与 Playwright | 请求 → 解析 → 存储、CSS 选择器、Scrapy 架构、Playwright 动态渲染、robots 与合规 | 1.4 爬虫 | C | `phase01-04-data/notebooks/28-crawler.ipynb` | ⬜ 待写 |
+| 28 | 爬虫：httpx + BeautifulSoup、Scrapy 与 Playwright | 请求 → 解析 → 存储、CSS 选择器、Scrapy 架构、Playwright 动态渲染、robots 与合规 | 1.4 爬虫 | C | `28-crawler.ipynb` | ⬜ 待写 |
 | 29 | NumPy 与 Pandas：向量化、DataFrame 与 Jupyter | ndarray 与广播、Series / DataFrame、`loc` / `iloc`、groupby / merge、缺失值、CoW、polars / duckdb 了解 | 1.4 NumPy / Pandas | C | `29-numpy-pandas.ipynb` | ⬜ 待写 |
 | 30 | matplotlib 与 pyecharts：Python 侧数据可视化 | figure / axes 对象模型、图表类型选择、中文字体、pyecharts 交互 HTML、与前端可视化分工 | 1.4 可视化 | C | `30-visualization.ipynb` | ⬜ 待写 |
-| 31 | 工程化深化：pyproject、pre-commit、CI 与打包发布 | 依赖分组、`uv.lock`、pre-commit、GitHub Actions、`uv build`、`py.typed`、`[project.scripts]` | 1.5 工程化 | C | `phase01-05-engineering/notebooks/31-packaging-ci.ipynb` | ⬜ 待写 |
+| 31 | 工程化深化：pyproject、pre-commit、CI 与打包发布 | 依赖分组、`uv.lock`、pre-commit、GitHub Actions、`uv build`、`py.typed`、`[project.scripts]` | 1.5 工程化 | C | `31-packaging-ci.ipynb` | ⬜ 待写 |
 | 32 | pytest：fixture、parametrize、mock 与异步测试 | 测试发现、fixture 作用域与 yield、`parametrize`、assert 重写、mock 打边界、pytest-asyncio、FastAPI 接口测试 | 1.5 pytest | A | `32-pytest.ipynb` | ⬜ 待写 |
 | 33 | 日志、配置、调试与性能剖析：logging、pydantic-settings、pdb、cProfile、py-spy | logging 四件套与 dictConfig、`BaseSettings` fail-fast、`breakpoint()`、cProfile / pyinstrument / tracemalloc、py-spy | 1.5 日志 / 配置 / 性能 | C | `33-logging-config-profiling.ipynb` | ⬜ 待写 |
 
@@ -175,13 +175,13 @@
 
 **副标题**：npm 生态有 pnpm，Python 有 uv——但「最小工具链」和「能跑的 notebook」要第一天就位
 
-**学习目标**：能独立完成 `uv init` → `uv add` → ruff / mypy 基线 → 注册 Jupyter kernel → 跑通第一个 notebook 的完整链路；能说清 uv 与 venv / pip / poetry 的分工；能解释 `pyproject.toml` + `src` layout 与 `package.json` 的对应关系
+**学习目标**：能独立完成 `uv init` → `uv add` → ruff / mypy 基线 → `uv run jupyter lab` → 跑通第一个 notebook 的完整链路；能说清 uv 与 venv / pip / poetry 的分工；能解释 `pyproject.toml` 与 `package.json` 的对应关系
 
-**前置准备**：Python 3.12.10、uv 0.10.10（本机已装）；预计 1.5 小时；费用 ¥0
+**前置准备**：Python 3.13（uv 自动下载）、uv 0.10.10（本机已装）；预计 1.5 小时；费用 ¥0
 
 **开篇模式 C（工具篇）**
 
-> 本篇承担「后面 32 篇的地基」：工具链、kernel、notebook 结构。不讲 ruff 的全部规则、不讲 mypy 严格模式（第 12 篇）、不讲 CI 与打包（第 31 篇）。
+> 本篇承担「后面 32 篇的地基」：工具链、JupyterLab、notebook 结构。不讲 ruff 的全部规则、不讲 mypy 严格模式（第 12 篇）、不讲 CI 与打包（第 31 篇）。
 
 #### 一、从一个你已经会的问题开始
 
@@ -190,51 +190,53 @@
 
 #### 二、Python 的写法：对照着跑一遍
 
-- 对照：`uv init --package druglabel` ↔ `pnpm init`；`uv add httpx` / `uv add --dev ruff mypy ipykernel` ↔ `pnpm add` / `pnpm add -D`；`pyproject.toml` 的 `[project.dependencies]` / `[dependency-groups] dev` ↔ `dependencies` / `devDependencies`；`uv.lock` ↔ `pnpm-lock.yaml`
-- 跑起来：`uv run python -c "import sys; print(sys.version)"` 看到 3.12.10；`uv run ruff check .` 与 `uv run mypy src` 各自通过；`uv run jupyter lab` 能打开，notebook 里 `import druglabel` 成功
+- 对照：`uv init` ↔ `pnpm init`；`uv add httpx` / `uv add --dev ruff mypy ipykernel jupyterlab` ↔ `pnpm add` / `pnpm add -D`；`pyproject.toml` 的 `[project.dependencies]` / `[dependency-groups] dev` ↔ `dependencies` / `devDependencies`；`uv.lock` ↔ `pnpm-lock.yaml`
+- 跑起来：`uv run python -c "import sys; print(sys.version)"` 看到 3.13.x；`uv run ruff check scripts notebooks` 与 `uv run mypy` 各自通过；`uv run jupyter lab` 能打开并运行 notebook
 
 #### 三、像但不一样：心智差异对照
 
 | 可直接迁移 | 像但不同 | Python 独有 |
 |---|---|---|
-| 锁文件要提交（`uv.lock` ≈ `pnpm-lock.yaml`） | `pyproject.toml` 同时承担 `package.json` + eslint 配置 + tsconfig 的角色 | `src/` layout：包在 `src/包名/` 下，安装后才能 import（防止「在项目根目录误导入」） |
+| 锁文件要提交（`uv.lock` ≈ `pnpm-lock.yaml`） | `pyproject.toml` 同时承担 `package.json` + eslint 配置 + tsconfig 的角色 | 学习项目可以不要 `src/` 和 `[build-system]`：只在 notebook 里写代码、不打包、不被别的项目 import 时，`pyproject.toml` 只承担配置入口的角色 |
 | dev 依赖分组（`--dev`） | uv 不需要 `activate`——`uv run` 自动用项目环境 | `uv run` ≈ `pnpm exec` / `npx`，但是「先同步环境再运行」 |
 
 #### 四、踩一次坑
 
-- 坑 1：在项目根目录直接 `python -m pytest` 或 `pip install`，用的是全局 Python 而不是项目环境。真实输出：`ModuleNotFoundError: No module named 'druglabel'`。修正：一律 `uv run`。原因：uv 的环境在 `.venv/`，不激活就不生效
-- 坑 2：`uv init` 没加 `--package`，结果 `src/` 不存在、`import druglabel` 失败。修正：`uv init --package` 或手动补 `[build-system]`
+- 坑 1：在项目根目录直接 `python -m pytest` 或 `pip install`，用的是全局 Python 而不是项目环境。真实输出：`ModuleNotFoundError: No module named 'httpx'`（明明 `uv add` 过）。修正：一律 `uv run`。原因：uv 的环境在 `.venv/`，不激活就不生效
+- 坑 2：在 notebook 里 `!pip install xxx`，包装到了全局 Python 而不是项目 `.venv`。修正：回到终端 `uv add xxx`，notebook 里只用 `!uv add xxx`（会先同步环境）。原因：`!` 开头的命令继承 kernel 的环境变量，而 `pip` 不认 uv 的锁文件
 
 #### 五、为什么这样设计 + 落到 druglabel
 
 - 为什么 uv 把「虚拟环境 + 依赖 + 锁文件 + 运行」合成一个命令：Python 历史上 venv / pip / pip-tools / poetry / pipx 分散在五个工具里，uv 用 Rust 把它们合成一个，所以不需要 `activate`
 - 为什么 ruff + mypy：ruff 一个工具替代 flake8 + isort + black 的 lint 部分；mypy 是类型检查器，Python 的类型注解不在运行时强制（第 09 篇讲为什么这是红利）
 - 边界：ruff 规则细节与 `--fix`、pre-commit 留第 31 篇
-- 落地：`labs/python/phase01-01-basics/` 的 `pyproject.toml`（`[project]` / `[dependency-groups]` / `[tool.ruff]` / `[tool.mypy]` 三段基线）+ 注册 kernel 的命令
+- 落地：`labs/python/` 的 `pyproject.toml`（`[project]` / `[dependency-groups]` / `[tool.ruff]` / `[tool.mypy]` 四段基线），无 `[build-system]`——学习项目不需要打包
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/__init__.py：包的入口，先放一个版本号
-"""药品说明书助手：阶段一逐篇长出来的 Python 包。"""
+# labs/python/notebooks/01-toolchain.ipynb 的「对照跑一遍」cell：用 tomllib 读本项目 pyproject.toml
+import tomllib
+from pathlib import Path
 
-__version__ = "0.1.0"
+project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+print(project["project"]["name"], project["dependency-groups"]["dev"])
 ```
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-01-basics/notebooks/01-toolchain.ipynb`；运行：`uv run jupyter lab` 后选 kernel `phase01-01-basics`
-- 要看见的三件事：① `!uv run python -c "import sys; print(sys.version)"` 打印 `3.12.10`；② `!uv run ruff check src` 输出 `All checks passed!`；③ notebook 里 `import druglabel; druglabel.__version__` 输出 `0.1.0`
+- notebook：`labs/python/notebooks/01-toolchain.ipynb`；运行：在 `labs/python/` 下 `uv run jupyter lab`，kernel 选项目 `.venv`（自动识别）
+- 要看见的三件事：① `!uv run python -c "import sys; print(sys.version)"` 打印 `3.13.x`；② `!uv run ruff check scripts notebooks` 输出 `All checks passed!`；③ `!uv run jupyter lab` 能启动并打开 notebook
 - 试着改一改：把 `[tool.ruff] line-length` 改成 100，写一行 90 字符的代码，看 ruff 是否还报 `E501`（提示：改完要重新运行 cell）
 
 #### 七、小结、面试核心问与参考
 
-- 小结：用 `uv init --package` 建项目，`uv add` 管依赖，`uv run` 替代 `activate`；`pyproject.toml` 是 Python 项目的唯一配置入口；ruff 管 lint + format，mypy 管类型，两者从第一天就位
+- 小结：用 `uv init` 建项目，`uv add` 管依赖，`uv run` 替代 `activate`；`pyproject.toml` 是 Python 项目的唯一配置入口；ruff 管 lint + format，mypy 管类型，两者从第一天就位
 - 面试核心问：
   - uv 和 venv / pip / poetry 的区别是什么？为什么 uv 不需要激活虚拟环境？
   - `pyproject.toml` 和 `requirements.txt` 有什么区别？`uv.lock` 为什么要提交？
-  - `src` layout 是什么？为什么推荐它？
-- 参考：Python 官方文档 3.12（中文）「虚拟环境和包」；uv 官方文档「Projects」与「Using Jupyter within a project」；ruff 官方文档「Tutorial」
+  - 学习项目为什么可以不要 `src/` 和 `[build-system]`？什么时候必须加回来（被打包、被别的项目 import）？
+- 参考：Python 官方文档 3.13（中文）「虚拟环境和包」；uv 官方文档「Projects」与「Using Jupyter within a project」；ruff 官方文档「Tutorial」
 
-**产出物**：`labs/python/phase01-01-basics/`（可运行的 uv 项目 + ruff / mypy 基线 + 已注册的 Jupyter kernel + 第一本 notebook）
+**产出物**：`labs/python/`（可运行的 uv 项目 + ruff / mypy 基线 + 第一本 notebook）
 
 ---
 
@@ -277,17 +279,17 @@ __version__ = "0.1.0"
 - 为什么用缩进：Python 的设计目标是「可读性优先」，缩进把「视觉结构」和「逻辑结构」强制合一，省掉 `{}` 与分号；代价是复制粘贴时容易破坏结构
 - 为什么没有 `let` / `const`：Python 的变量是「名字」，不是「容器」；不可变性由对象（`tuple` / `frozen`）而不是名字保证
 - 边界：作用域规则（LEGB）留第 06 篇
-- 落地：`druglabel/__main__.py`，让 `uv run druglabel`（第 20 篇做完整 CLI 之前）先能打印版本
+- 落地：`scripts/hello.py`——用 `if __name__ == "__main__"` 守卫入口，直接运行时打印版本、被 import 时沉默；notebook 里用 `!uv run python scripts/hello.py` 与 `import hello` 对照两者差异（notebook 不建 `src/` 包，本篇不写 `__main__.py`）
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/__main__.py：python -m druglabel 的入口
-"""让 `uv run python -m druglabel` 能跑起来的最小入口。"""
+# labs/python/scripts/hello.py：`__name__` 守卫的最小示例（notebook 第 02 篇「落地」cell 创建并运行）
+"""直接运行打印版本；被 import 时什么都不做。"""
 
-from druglabel import __version__
+VERSION = "0.1.0"
 
 
 def main() -> None:
-    print(f"druglabel {__version__}")
+    print(f"druglabel {VERSION}")
 
 
 if __name__ == "__main__":
@@ -297,7 +299,7 @@ if __name__ == "__main__":
 #### 六、动手验证与练习
 
 - notebook：`notebooks/02-syntax-binding.ipynb`
-- 要看见的三件事：① `b = a; b.append(3)` 后 `a` 变成 `[1, 2, 3]`，`a.copy()` 后不变；② 故意混用 Tab 缩进的 cell 抛 `TabError`；③ `python -m druglabel` 打印 `druglabel 0.1.0`，而在 notebook 里 `import druglabel` 后 `druglabel.__name__` 是 `"druglabel"` 不是 `"__main__"`
+- 要看见的三件事：① `b = a; b.append(3)` 后 `a` 变成 `[1, 2, 3]`，`a.copy()` 后不变；② 故意混用 Tab 缩进的 cell 抛 `TabError`；③ 同一个 `hello.py` 文件，`uv run python scripts/hello.py` 时 `__name__` 是 `"__main__"`，而 `import hello` 时是 `"hello"`——这是 `if __name__ == "__main__"` 守卫的由来
 - 试着改一改：把 `main()` 改成接收一个命令行参数并打印（提示：`import sys; sys.argv[1]`，记得处理没有参数时的 `IndexError`）
 
 #### 七、小结、面试核心问与参考
@@ -307,9 +309,9 @@ if __name__ == "__main__":
   - Python 的变量和 JS 的变量有什么本质区别？`b = a` 之后修改 `b`，`a` 为什么会变？
   - Python 为什么用缩进？混用 Tab 和空格会怎样？
   - `if __name__ == "__main__"` 是做什么的？被 import 时会执行吗？
-- 参考：Python 官方文档 3.12（中文）「Python 速览」「更多控制流工具」
+- 参考：Python 官方文档 3.13（中文）「Python 速览」「更多控制流工具」
 
-**产出物**：`druglabel/__main__.py`
+**产出物**：`scripts/hello.py`（`__name__` 守卫示例）
 
 ---
 
@@ -355,7 +357,7 @@ if __name__ == "__main__":
 - 落地：`druglabel/clean.py` 的第一版——把一行脏文本按空白切分、去掉首尾空白、统一小写
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/clean.py：说明书文本清洗的第一版
+# labs/python/notebooks/03-str-bytes.ipynb 的「落地」cell（clean.py）：说明书文本清洗的第一版
 """把一行脏文本规范化：去首尾空白、合并连续空白、统一小写。"""
 
 import re
@@ -388,7 +390,7 @@ def read_text(path: str, encoding: str = "utf-8") -> str:
   - `str` 和 `bytes` 有什么区别？什么时候需要 `encode` / `decode`？
   - Windows 上读中文文件乱码，怎么排查和修复？
   - Python 的 `/` 和 `//` 有什么区别？`"2" + 2` 会怎样？
-- 参考：Python 官方文档 3.12（中文）「Unicode HOWTO」「Python 速览」
+- 参考：Python 官方文档 3.13（中文）「Unicode HOWTO」「Python 速览」
 
 **产出物**：`druglabel/clean.py`（`normalize_line` / `read_text`）
 
@@ -437,7 +439,7 @@ def read_text(path: str, encoding: str = "utf-8") -> str:
 - 落地：`druglabel/models.py`——全系列复用的 `Drug` / `Instruction`
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/models.py：全系列复用的数据模型
+# labs/python/notebooks/04-containers-dataclasses.ipynb 的「落地」cell（models.py）：全系列复用的数据模型
 """药品与说明书的数据模型（阶段一用 dataclass，阶段三后可换成 Pydantic）。"""
 
 from dataclasses import dataclass, field
@@ -491,7 +493,7 @@ class Instruction:
   - list 和 tuple 的区别是什么？tuple 里的元素可以修改吗？
   - `[[0] * 3] * 3` 有什么问题？为什么？
   - dataclass 和 Pydantic `BaseModel` 有什么区别？什么时候用哪个？
-- 参考：Python 官方文档 3.12（中文）「数据结构」「`dataclasses`」「`enum`」
+- 参考：Python 官方文档 3.13（中文）「数据结构」「`dataclasses`」「`enum`」
 
 **产出物**：`druglabel/models.py`（`DosageForm` / `Drug` / `Instruction`）
 
@@ -539,7 +541,7 @@ class Instruction:
 - 落地：`clean.py` 增加 `parse_sections`——按「适应症 / 用法用量 / 禁忌」标题切分说明书
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/clean.py（续）：按章节标题切分说明书
+# labs/python/notebooks/05-control-flow.ipynb 的「落地」cell（clean.py（续））：按章节标题切分说明书
 _SECTION_TITLES = ("适应症", "用法用量", "禁忌", "不良反应", "贮藏")
 
 
@@ -573,7 +575,7 @@ def parse_sections(lines: list[str]) -> dict[str, list[str]]:
   - Python 的 `for` 循环和 JS 的 `for` 有什么本质区别？
   - 边遍历边删除元素会出什么问题？怎么解决？
   - 循环的 `else` 子句什么时候执行？它和 `try...else` 有什么相似之处？
-- 参考：Python 官方文档 3.12（中文）「更多控制流工具」
+- 参考：Python 官方文档 3.13（中文）「更多控制流工具」
 
 **产出物**：`clean.parse_sections`
 
@@ -621,7 +623,7 @@ def parse_sections(lines: list[str]) -> dict[str, list[str]]:
 - 落地：`clean.py` 增加 `clean_lines`——带 `upper` / `dedupe` 仅关键字参数与 `lru_cache` 的示例
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/clean.py（续）：批量清洗函数
+# labs/python/notebooks/06-functions-scope.ipynb 的「落地」cell（clean.py（续））：批量清洗函数
 from collections.abc import Iterable
 from functools import lru_cache
 
@@ -661,7 +663,7 @@ def normalize_cached(line: str) -> str:
   - Python 的可变默认参数为什么会共享？怎么修复？
   - `*args` 和 `**kwargs` 分别接收什么？`/` 和 `*` 在函数签名里是什么意思？
   - 函数里修改全局变量会报什么错？`global` 和 `nonlocal` 的区别？
-- 参考：Python 官方文档 3.12（中文）「更多控制流工具」「`functools`」
+- 参考：Python 官方文档 3.13（中文）「更多控制流工具」「`functools`」
 
 **产出物**：`clean.clean_lines` / `clean.normalize_cached`
 
@@ -687,7 +689,7 @@ def normalize_cached(line: str) -> str:
 #### 二、Python 的写法：对照着跑一遍
 
 - 对照：`import x from './x.js'` ↔ `from druglabel.clean import normalize_line`；`export` ↔ 顶层定义即导出；`fs.readFileSync(p, 'utf8')` ↔ `Path(p).read_text(encoding='utf-8')`；`try { } finally { fs.closeSync() }` ↔ `with open(p) as f:`
-- 跑起来：notebook 里 `import druglabel.clean`、`sys.path` 打印、`with` 读文件
+- 跑起来：notebook 里 `import sys` 后打印 `sys.path`（观察 notebook 自动把工作目录加进来）、`with` 读文件
 
 #### 三、像但不一样：心智差异对照
 
@@ -709,7 +711,7 @@ def normalize_cached(line: str) -> str:
 - 落地：`druglabel/io.py`——`read_lines` / `write_json`，并整理包的 `__init__.py`
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/io.py：文件读写统一入口
+# labs/python/notebooks/07-modules-files-with.ipynb 的「落地」cell（io.py）：文件读写统一入口
 """说明书文件读写：文本按行读、结构化数据按 JSON 写。"""
 
 import json
@@ -745,7 +747,7 @@ def write_json(path: Path, data: Any, encoding: str = "utf-8") -> None:
   - Python 的 `import` 和 ESM 的 `import` 有什么区别？循环导入是怎么发生的，怎么解决？
   - `sys.path` 是什么？`import` 一个模块时 Python 按什么顺序查找？
   - `with` 语句做了什么？自定义对象怎样才能用 `with`？
-- 参考：Python 官方文档 3.12（中文）「模块」「输入和输出」「`contextlib`」
+- 参考：Python 官方文档 3.13（中文）「模块」「输入和输出」「`contextlib`」
 
 **产出物**：`druglabel/io.py` + 整理后的 `__init__.py`
 
@@ -793,7 +795,7 @@ def write_json(path: Path, data: Any, encoding: str = "utf-8") -> None:
 - 落地：`druglabel/errors.py`——业务异常层级；`io.read_text` 改为抛业务异常
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/errors.py：业务异常层级
+# labs/python/notebooks/08-exceptions.ipynb 的「落地」cell（errors.py）：业务异常层级
 """druglabel 的业务异常：在边界处把库异常转换成带上下文的业务异常。"""
 
 
@@ -831,7 +833,7 @@ class ParseError(DruglabelError):
   - `try/except/else/finally` 各在什么时候执行？`else` 存在的意义是什么？
   - `raise X from e` 和直接 `raise X` 有什么区别？
   - 为什么不推荐 `except Exception: pass`？
-- 参考：Python 官方文档 3.12（中文）「错误和异常」
+- 参考：Python 官方文档 3.13（中文）「错误和异常」
 
 **产出物**：`druglabel/errors.py`
 
@@ -879,7 +881,7 @@ class ParseError(DruglabelError):
 - 落地：`druglabel/service.py`——`InstructionService` 类，带类型注解并通过 mypy
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/service.py：说明书服务类
+# labs/python/notebooks/09-oop-typing-intro.ipynb 的「落地」cell（service.py）：说明书服务类
 """把「加载 / 搜索 / 统计」封装成服务类，演示类属性、实例属性、property。"""
 
 from collections import Counter
@@ -927,7 +929,7 @@ class InstructionService:
   - Python 的实例属性和类属性有什么区别？可变对象作类属性会出什么问题？
   - Python 有 `private` 吗？`_x` 和 `__x` 的区别是什么？
   - Python 的类型注解在运行时存在吗？这和 TS 有什么不同？这个差异催生了哪些框架？
-- 参考：Python 官方文档 3.12（中文）「类」
+- 参考：Python 官方文档 3.13（中文）「类」
 
 **产出物**：`druglabel/service.py`（`InstructionService`）
 
@@ -976,7 +978,7 @@ class InstructionService:
 - 落地：`druglabel/pipeline.py`——`read → clean → parse → filter` 四段生成器管道 + 内存对照脚本
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/pipeline.py：生成器管道
+# labs/python/notebooks/10-iterators-generators.ipynb 的「落地」cell（pipeline.py）：生成器管道
 """四段生成器管道：整条链只在最终消费时计算一次。"""
 
 from collections.abc import Iterator
@@ -1018,7 +1020,7 @@ def clean_pipeline(path: Path) -> Iterator[str]:
   - 可迭代对象和迭代器有什么区别？`for...in` 循环背后做了什么？
   - 生成器为什么省内存？它和 `function*` 的区别是什么？
   - 生成器为什么只能遍历一次？工程上怎么处理「需要遍历两次」？
-- 参考：Python 官方文档 3.12（中文）「类」的迭代器 / 生成器小节、「`itertools`」
+- 参考：Python 官方文档 3.13（中文）「类」的迭代器 / 生成器小节、「`itertools`」
 
 **产出物**：`druglabel/pipeline.py`
 
@@ -1067,7 +1069,7 @@ def clean_pipeline(path: Path) -> Iterator[str]:
 - 落地：`druglabel/decorators.py`——`timing` / `retry(times, delay)` / `cache(ttl)` 三个装饰器
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/decorators.py：横切功能装饰器
+# labs/python/notebooks/11-closures-decorators.ipynb 的「落地」cell（decorators.py）：横切功能装饰器
 """计时与重试：演示不带参装饰器与带参装饰器。"""
 
 import time
@@ -1121,7 +1123,7 @@ def retry(times: int, delay: float = 0.1) -> Callable[[Callable[[], T]], Callabl
   - Python 装饰器的本质是什么？`@` 做了什么？
   - `functools.wraps` 的作用是什么？不加会怎样？
   - 带参数的装饰器为什么要三层函数？装饰器叠加顺序是怎样的？
-- 参考：Python 官方文档 3.12（中文）「`functools`」；Hitchhiker's Guide「Common Gotchas」
+- 参考：Python 官方文档 3.13（中文）「`functools`」；Hitchhiker's Guide「Common Gotchas」
 
 **产出物**：`druglabel/decorators.py`
 
@@ -1170,7 +1172,7 @@ def retry(times: int, delay: float = 0.1) -> Callable[[Callable[[], T]], Callabl
 - 落地：`druglabel/typing_ext.py`——`Repository[T]` 协议 + `ParamSpec` 版 `retry` + mypy strict 配置
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/typing_ext.py：泛型协议与保留签名的装饰器
+# labs/python/notebooks/12-typing-advanced.ipynb 的「落地」cell（typing_ext.py）：泛型协议与保留签名的装饰器
 """Repository 协议 + ParamSpec 版 retry：阶段三的 RAG 仓库也遵循同一接口。"""
 
 from collections.abc import Callable
@@ -1213,7 +1215,7 @@ class InMemoryRepository:
   - `Protocol` 和 `ABC` 抽象类有什么区别？各适合什么场景？
   - Python 的类型注解运行时存在，这带来什么能力？和 TS 的根本区别是什么？
   - `ParamSpec` 解决什么问题？装饰器不用它会丢失什么？
-- 参考：Python 官方文档 3.12（中文）「`typing`」；mypy 官方文档「The mypy command line」
+- 参考：Python 官方文档 3.13（中文）「`typing`」；mypy 官方文档「The mypy command line」
 
 **产出物**：`druglabel/typing_ext.py` + `[tool.mypy] strict = true`
 
@@ -1262,7 +1264,7 @@ class InMemoryRepository:
 - 落地：`druglabel/orm.py`——`Field` 描述符 + `Model` 基类 + `Drug(Model)` 映射到内存 dict，为第 24 篇 SQLAlchemy 提供「先手写、后框架」的对照
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/orm.py：手写迷你 ORM 的核心——描述符
+# labs/python/notebooks/13-dunder-mro-descriptors.ipynb 的「落地」cell（orm.py）：手写迷你 ORM 的核心——描述符
 """用描述符实现字段校验：理解 SQLAlchemy / Pydantic 替你做了什么。"""
 
 from collections.abc import Callable
@@ -1303,7 +1305,7 @@ class Field:
   - Python 支持多继承吗？MRO 是怎么确定的？`super()` 到底调用了谁？
   - 什么是描述符？`@property` 和描述符是什么关系？
   - 重写 `__eq__` 为什么会影响 `__hash__`？怎么处理？
-- 参考：Python 官方文档 3.12（中文）「类」「数据模型」；python-patterns.guide
+- 参考：Python 官方文档 3.13（中文）「类」「数据模型」；python-patterns.guide
 
 **产出物**：`druglabel/orm.py`
 
@@ -1352,7 +1354,7 @@ class Field:
 - 落地：`druglabel/parse.py`——正则抽取 + CSV / JSON 读写 + aware 时间戳 + logger
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/parse.py：正则抽取与结构化输出
+# labs/python/notebooks/14-regex-stdlib.ipynb 的「落地」cell（parse.py）：正则抽取与结构化输出
 """从脏文本中抽取说明书字段，输出 CSV / JSON。"""
 
 import json
@@ -1400,7 +1402,7 @@ def save_json(path: Path, data: dict[str, str]) -> None:
   - Python 正则的命名分组怎么用？`re.match` 和 `re.search` 的区别？
   - naive 和 aware datetime 有什么区别？混用会怎样？
   - `logging.getLogger(__name__)` 为什么是惯用法？库代码为什么不该配置 root logger？
-- 参考：Python 官方文档 3.12（中文）「`re`」「`datetime`」「`logging` HOWTO」
+- 参考：Python 官方文档 3.13（中文）「`re`」「`datetime`」「`logging` HOWTO」
 
 **产出物**：`druglabel/parse.py`（1.1 产出物「药品说明书文本清洗 CLI」的解析层）
 
@@ -1449,7 +1451,7 @@ def save_json(path: Path, data: dict[str, str]) -> None:
 - 落地：`druglabel/memory_probe.py`——引用计数观察 + 循环引用 GC 演示 + GIL 线程耗时对照表
 
 ```python
-# labs/python/phase01-01-basics/src/druglabel/memory_probe.py：对象生命周期与 GIL 观察
+# labs/python/notebooks/15-object-model-gil.ipynb 的「落地」cell（memory_probe.py）：对象生命周期与 GIL 观察
 """观察引用计数、循环引用回收与 GIL 对多线程的影响。"""
 
 import gc
@@ -1504,7 +1506,7 @@ def time_threads(count: int) -> float:
   - Python 的内存管理模型是什么？引用计数和分代 GC 各解决什么问题？
   - GIL 是什么？为什么有 GIL 多线程还有用？
   - 什么情况下 GIL 会释放？这对 NumPy / 文件 I/O 意味着什么？
-- 参考：Python 官方文档 3.12（中文）「`gc`」「`weakref`」；术语表「global interpreter lock」；C API「Thread State and the Global Interpreter Lock」
+- 参考：Python 官方文档 3.13（中文）「`gc`」「`weakref`」；术语表「global interpreter lock」；C API「Thread State and the Global Interpreter Lock」
 
 **产出物**：`druglabel/memory_probe.py`
 
@@ -1516,7 +1518,7 @@ def time_threads(count: int) -> float:
 
 **学习目标**：能写带 `Lock` / `RLock` / `Event` 的线程协作；能用 `queue.Queue` 做生产者消费者；能用 `ThreadPoolExecutor` 并发处理 20 份说明书并统计耗时
 
-**前置准备**：第 15 篇 GIL；预计 2.5 小时；实验目录 `labs/python/phase01-02-concurrency/`
+**前置准备**：第 15 篇 GIL；预计 2.5 小时；实验目录 `labs/python/`（全系列共用）
 
 **开篇模式 B（Python 独有机制）**
 
@@ -1553,7 +1555,7 @@ def time_threads(count: int) -> float:
 - 落地：`scripts/fetch_pool.py`——`ThreadPoolExecutor` 并发处理 + 耗时对照 + 竞态 / 死锁演示
 
 ```python
-# labs/python/phase01-02-concurrency/scripts/fetch_pool.py：线程池并发处理说明书
+# labs/python/notebooks/16-threading.ipynb 的「落地」cell（fetch_pool.py）：线程池并发处理说明书
 """串行 vs 线程池处理 20 份说明书，对比墙钟时间。"""
 
 import time
@@ -1590,7 +1592,7 @@ if __name__ == "__main__":
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-02-concurrency/notebooks/16-threading.ipynb`；运行：`!uv run python scripts/fetch_pool.py`
+- notebook：`labs/python/notebooks/16-threading.ipynb`；运行：`!uv run python scripts/fetch_pool.py`
 - 要看见的三件事：① 10 个线程无锁 `+=` 结果小于 100 万，加锁后正确；② 串行 vs 线程池的墙钟时间对比（I/O 密集有线程收益）；③ 两个线程按不同顺序加两把锁产生死锁，用固定顺序修复
 - 试着改一改：把 `time.sleep(0.05)` 换成纯 CPU 计算（第 15 篇的 `cpu_bound`），再看线程池是否还有收益（提示：这是 GIL 的边界）
 
@@ -1601,9 +1603,9 @@ if __name__ == "__main__":
   - Python 多线程在 GIL 下还有意义吗？什么场景有用？
   - `Lock` 和 `RLock` 的区别？什么情况需要 `RLock`？
   - 怎么避免死锁？`queue.Queue` 为什么是线程安全的？
-- 参考：Python 官方文档 3.12（中文）「`threading`」「`queue`」「`concurrent.futures`」
+- 参考：Python 官方文档 3.13（中文）「`threading`」「`queue`」「`concurrent.futures`」
 
-**产出物**：`phase01-02-concurrency/scripts/fetch_pool.py` + 竞态 / 死锁演示
+**产出物**：`scripts/fetch_pool.py` + 竞态 / 死锁演示
 
 ---
 
@@ -1650,7 +1652,7 @@ if __name__ == "__main__":
 - 落地：`scripts/cpu_pool.py`——说明书文本 CPU 密集解析的进程池版 + 耗时对照
 
 ```python
-# labs/python/phase01-02-concurrency/scripts/cpu_pool.py：进程池处理 CPU 密集任务
+# labs/python/notebooks/17-multiprocessing.ipynb 的「落地」cell（cpu_pool.py）：进程池处理 CPU 密集任务
 """串行 vs 进程池：CPU 密集任务在多进程下耗时接近 1/N。"""
 
 import time
@@ -1690,9 +1692,9 @@ if __name__ == "__main__":
   - `multiprocessing` 的 fork 和 spawn 有什么区别？Windows 用哪个？
   - 为什么多进程代码需要 `if __name__ == "__main__"`？
   - 进程间怎么通信？哪些对象不能跨进程传递？
-- 参考：Python 官方文档 3.12（中文）「`multiprocessing`」「`concurrent.futures`」
+- 参考：Python 官方文档 3.13（中文）「`multiprocessing`」「`concurrent.futures`」
 
-**产出物**：`phase01-02-concurrency/scripts/cpu_pool.py`
+**产出物**：`scripts/cpu_pool.py`
 
 ---
 
@@ -1739,7 +1741,7 @@ if __name__ == "__main__":
 - 落地：`scripts/pipeline.py`——`TaskGroup` + `Semaphore(5)` + `asyncio.timeout` 的说明书批量处理管道，即 1.2 产出物
 
 ```python
-# labs/python/phase01-02-concurrency/scripts/pipeline.py：结构化并发的批量处理管道
+# labs/python/notebooks/18-asyncio.ipynb 的「落地」cell（pipeline.py）：结构化并发的批量处理管道
 """20 份说明书：限流 5 并发、单份超时 1 秒、单个失败不拖垮整批。"""
 
 import asyncio
@@ -1786,9 +1788,9 @@ if __name__ == "__main__":
   - Python 协程和 JS 的 `async/await` 有什么本质区别？为什么要 `asyncio.run`？
   - `TaskGroup` 解决了 `gather` 的什么问题？
   - `Semaphore` 怎么限流？取消一个 Task 时其他任务会怎样？
-- 参考：Python 官方文档 3.12（中文）「`asyncio`」的「协程与任务」「用 asyncio 开发」
+- 参考：Python 官方文档 3.13（中文）「`asyncio`」的「协程与任务」「用 asyncio 开发」
 
-**产出物**：`phase01-02-concurrency/scripts/pipeline.py`（1.2 产出物「带限流 / 取消的异步说明书处理管道」）
+**产出物**：`scripts/pipeline.py`（1.2 产出物「带限流 / 取消的异步说明书处理管道」）
 
 ---
 
@@ -1834,7 +1836,7 @@ if __name__ == "__main__":
 - 落地：`scripts/http_probe.py`——socket 手写 HTTP + `httpx` 同步 / 异步对比
 
 ```python
-# labs/python/phase01-02-concurrency/scripts/http_probe.py：三种 HTTP 客户端对照
+# labs/python/notebooks/19-http-clients.ipynb 的「落地」cell（http_probe.py）：三种 HTTP 客户端对照
 """socket 手写 HTTP → requests 同步 → httpx 异步，看同一个接口的三种拿法。"""
 
 import asyncio
@@ -1875,7 +1877,7 @@ async def fetch_many(urls: list[str]) -> list[int]:
   - 在 FastAPI 的 async 路由里能用 `requests` 吗？为什么？
 - 参考：httpx 官方文档「QuickStart」；requests 官方文档「超时」
 
-**产出物**：`phase01-02-concurrency/scripts/http_probe.py`
+**产出物**：`scripts/http_probe.py`
 
 ---
 
@@ -1889,7 +1891,7 @@ async def fetch_many(urls: list[str]) -> list[int]:
 
 **开篇模式 B（Python 独有机制）**
 
-> 本篇讲系统编程与 CLI。CLI 打包成入口点留第 31 篇；这里先通过 `pyproject` 的 `[project.scripts]` 跑通 `uv run druglabel`。
+> 本篇讲系统编程与 CLI。CLI 打包成入口点留第 31 篇；本篇的 typer 应用只在 notebook 里定义并直接调用（`app` 对象传入参数列表运行），不配 `[project.scripts]`。
 
 #### 一、从一个你已经会的问题开始
 
@@ -1899,7 +1901,7 @@ async def fetch_many(urls: list[str]) -> list[int]:
 #### 二、Python 的写法：对照着跑一遍
 
 - 对照：`execFile(cmd, args)` ↔ `subprocess.run([cmd, *args])`；`exec(cmdString)` ↔ `subprocess.run(cmd, shell=True)`（危险）；`commander` ↔ `typer`
-- 跑起来：notebook 里 `uv run druglabel --help` 看 typer 自动生成的帮助
+- 跑起来：notebook 里对 typer `app` 传入 `["--help"]` 运行，看 typer 自动生成的帮助
 
 #### 三、像但不一样：心智差异对照
 
@@ -1918,10 +1920,10 @@ async def fetch_many(urls: list[str]) -> list[int]:
 - 为什么 typer 是「类型即参数」：与 FastAPI 同一思路——注解在运行时存在，框架读取注解生成 CLI；这是「注解运行时存在」红利的第二个例子
 - 为什么 pickle 不安全：它设计目的是「信任来源的内部序列化」，不是数据交换格式
 - 边界：入口点打包留第 31 篇
-- 落地：`druglabel/cli.py`——typer 应用：`clean` / `stats` / `hash` 三个子命令
+- 落地：notebook「落地」cell 里定义 typer `app`——`clean` / `stats` / `hash` 三个子命令，并在 notebook 内直接调用
 
 ```python
-# labs/python/phase01-02-concurrency/src/druglabel/cli.py：typer 多子命令 CLI
+# labs/python/notebooks/20-subprocess-typer-cli.ipynb 的「落地」cell：typer 多子命令 CLI（notebook 内定义、直接调用）
 """druglabel 命令行：clean / stats / hash。"""
 
 import hashlib
@@ -1929,8 +1931,7 @@ from pathlib import Path
 
 import typer
 
-from druglabel.clean import clean_lines
-from druglabel.io import read_lines
+# clean_lines / read_lines 来自第 04 / 07 篇的「落地」cell，本 notebook 顶部先执行它们
 
 app = typer.Typer(help="药品说明书助手")
 
@@ -1954,7 +1955,7 @@ def hash(input: Path) -> None:
 #### 六、动手验证与练习
 
 - notebook：`notebooks/20-subprocess-typer-cli.ipynb`
-- 要看见的三件事：① `subprocess.run(f"echo {bad}", shell=True)` 与列表参数版本的行为差异（用 `echo` 代替真实删除）；② `pickle.loads` 执行一个带 `__reduce__` 的对象打印「已被执行」；③ `uv run druglabel clean --input x.txt --verbose` 输出帮助与结果，`--help` 由 typer 自动生成
+- 要看见的三件事：① `subprocess.run(f"echo {bad}", shell=True)` 与列表参数版本的行为差异（用 `echo` 代替真实删除）；② `pickle.loads` 执行一个带 `__reduce__` 的对象打印「已被执行」；③ notebook 内对 `app` 传入 `["clean", "--input", "x.txt", "--verbose"]` 直接调用，输出帮助与结果，`--help` 由 typer 自动生成
 - 试着改一改：给 `clean` 命令加一个 `--dry-run` 选项（提示：`dry_run: bool = False`，typer 会自动变成 `--dry-run` / `--no-dry-run`）
 
 #### 七、小结、面试核心问与参考
@@ -1964,9 +1965,9 @@ def hash(input: Path) -> None:
   - `subprocess` 里 `shell=True` 有什么风险？怎么安全调用外部命令？
   - 为什么不能用 pickle 反序列化不可信数据？
   - typer 相比 argparse 有什么优势？它的参数是怎么来的？
-- 参考：Python 官方文档 3.12（中文）「`subprocess`」「`pickle`」；typer 官方文档
+- 参考：Python 官方文档 3.13（中文）「`subprocess`」「`pickle`」；typer 官方文档
 
-**产出物**：`druglabel/cli.py`（`uv run druglabel` 可用）
+**产出物**：notebook「落地」cell 里的 typer `app`（三个子命令，notebook 内直接调用）
 
 ---
 
@@ -2013,7 +2014,7 @@ def hash(input: Path) -> None:
 - 落地：`scripts/notify.py`（构造 + 本地发送）+ `scripts/scheduler_demo.py`
 
 ```python
-# labs/python/phase01-02-concurrency/scripts/notify.py：用本地 aiosmtpd 验证邮件构造
+# labs/python/notebooks/21-notify-schedule.ipynb 的「落地」cell（notify.py）：用本地 aiosmtpd 验证邮件构造
 """构造一封带附件的药品召回通知，发给本地 aiosmtpd（不投递，只打印）。"""
 
 from email.mime.application import MIMEApplication
@@ -2055,9 +2056,9 @@ def send_local(msg: MIMEMultipart, host: str = "localhost", port: int = 8025) ->
   - `smtplib` 是阻塞的，在 asyncio 服务里怎么用？
   - 本地开发怎么测试邮件发送而不真的发出去？
   - APScheduler 的触发器有哪几种？多 worker 部署下定时任务会出什么问题？
-- 参考：Python 官方文档 3.12（中文）「`smtplib`」「`email.mime`」；APScheduler 3.x 文档；aiosmtpd 文档
+- 参考：Python 官方文档 3.13（中文）「`smtplib`」「`email.mime`」；APScheduler 3.x 文档；aiosmtpd 文档
 
-**产出物**：`phase01-02-concurrency/scripts/notify.py` + `scheduler_demo.py`
+**产出物**：`scripts/notify.py` + `scheduler_demo.py`
 
 ---
 
@@ -2067,7 +2068,7 @@ def send_local(msg: MIMEMultipart, host: str = "localhost", port: int = 8025) ->
 
 **学习目标**：能说清 WSGI callable 与 ASGI callable 的签名差异；能画出「Nginx → uvicorn / gunicorn → 应用」的请求链路；能根据项目特征给出三框架选型依据
 
-**前置准备**：第 18 篇 asyncio；`fastapi` / `flask` / `uvicorn`；预计 2 小时；实验目录 `labs/python/phase01-03-web/`
+**前置准备**：第 18 篇 asyncio；`fastapi` / `flask` / `uvicorn`；预计 2 小时；实验目录 `labs/python/`（全系列共用）
 
 **开篇模式 C（框架篇）**
 
@@ -2104,7 +2105,7 @@ def send_local(msg: MIMEMultipart, host: str = "localhost", port: int = 8025) ->
 - 落地：`scripts/wsgi_min.py`（手写 WSGI callable 用 `wsgiref` 跑起来）+ `scripts/flask_vs_fastapi.py` + 一张选型决策表
 
 ```python
-# labs/python/phase01-03-web/scripts/wsgi_min.py：手写一个 WSGI callable
+# labs/python/notebooks/22-wsgi-asgi.ipynb 的「落地」cell（wsgi_min.py）：手写一个 WSGI callable
 """看清「WSGI 就是个函数」：用标准库 wsgiref 跑起来。"""
 
 from wsgiref.simple_server import make_server
@@ -2124,7 +2125,7 @@ if __name__ == "__main__":
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-03-web/notebooks/22-wsgi-asgi.ipynb`
+- notebook：`labs/python/notebooks/22-wsgi-asgi.ipynb`
 - 要看见的三件事：① 手写 WSGI callable 用 `wsgiref` 跑起来返回 `200` + 文本；② 同一个接口 Flask 与 FastAPI 代码并排对比，FastAPI 自动生成 `/docs`；③ `uvicorn --workers 2` 启动后打印两个 worker pid
 - 试着改一改：把 WSGI callable 改成读取 `environ["PATH_INFO"]` 并在 `/drugs` 返回 JSON（提示：需要 `json.dumps` 并设置 `Content-Type: application/json`）
 
@@ -2137,7 +2138,7 @@ if __name__ == "__main__":
   - 什么项目该选 Flask / FastAPI / Django？给出判断依据。
 - 参考：FastAPI 官方文档「第一步」；PEP 3333（WSGI）；ASGI 规范
 
-**产出物**：`phase01-03-web/scripts/wsgi_min.py` + `flask_vs_fastapi.py` + 选型决策表
+**产出物**：`scripts/wsgi_min.py` + `flask_vs_fastapi.py` + 选型决策表
 
 ---
 
@@ -2185,7 +2186,7 @@ if __name__ == "__main__":
 - 落地：`druglabel_api/main.py`——`/drugs` CRUD + `DrugCreate` / `DrugRead` 模型 + `get_db` 占位依赖 + `lifespan` + 自定义异常处理器
 
 ```python
-# labs/python/phase01-03-web/src/druglabel_api/main.py：FastAPI 应用的骨架
+# labs/python/notebooks/23-fastapi-core.ipynb 的「落地」cell（main.py）：FastAPI 应用的骨架
 """药品说明书助手的 Web API：路由、模型、依赖、lifespan、异常处理器。"""
 
 from collections.abc import AsyncIterator
@@ -2228,7 +2229,7 @@ async def create_drug(payload: DrugCreate, store: InMemoryDrugStore = Depends(ge
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-03-web/notebooks/23-fastapi-core.ipynb`
+- notebook：`labs/python/notebooks/23-fastapi-core.ipynb`
 - 要看见的三件事：① POST 一个缺字段的 JSON，响应 `422` 且 `detail` 数组精确指出字段与原因；② `Depends(get_db)` 的生成器在响应返回后打印「会话已关闭」；③ `/openapi.json` 自动包含 `DrugCreate` schema，`/docs` 可交互
 - 试着改一改：给 `DrugCreate.name` 加 `Field(min_length=1, max_length=50)`，分别发空串和 51 字符的请求，看 `422` 的 `detail` 变化
 
@@ -2289,7 +2290,7 @@ async def create_drug(payload: DrugCreate, store: InMemoryDrugStore = Depends(ge
 - 落地：`druglabel_api/db.py` + `models.py`（四表 + 关系）+ Alembic 配置 + 首个迁移
 
 ```python
-# labs/python/phase01-03-web/src/druglabel_api/db.py：异步引擎与会话
+# labs/python/notebooks/24-sqlalchemy-alembic.ipynb 的「落地」cell（db.py）：异步引擎与会话
 """SQLAlchemy 2.0 异步引擎：本机无 pgvector 时用 SQLite，阶段三切 PG 只改 URL。"""
 
 from collections.abc import AsyncIterator
@@ -2316,7 +2317,7 @@ async def get_db() -> AsyncIterator[AsyncSession]:
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-03-web/notebooks/24-sqlalchemy-alembic.ipynb`
+- notebook：`labs/python/notebooks/24-sqlalchemy-alembic.ipynb`
 - 要看见的三件事：① `echo=True` 打印的 SQL 里，访问 `instruction.drug` 触发 N+1，加 `selectinload` 后变成 2 条；② `alembic revision --autogenerate` 生成含 `create_table("drugs", ...)` 的迁移文件，`upgrade head` 后可查到表；③ 不用 `await session.commit()` 时退出会话后另一连接查不到数据
 - 试着改一改：把 `Instruction.drug` 的 `lazy` 改成 `"raise"`，再在查询里故意不加 `selectinload`，看报错信息（提示：这正是第 23 篇 `get_db` 依赖要配合的东西）
 
@@ -2376,7 +2377,7 @@ async def get_db() -> AsyncIterator[AsyncSession]:
 - 落地：`druglabel_api/cache.py`（`Store` Protocol + 双实现）+ `locker.py` + `ratelimit.py` + `mongo_repo.py`
 
 ```python
-# labs/python/phase01-03-web/src/druglabel_api/cache.py：缓存抽象与双实现
+# labs/python/notebooks/25-redis-mongo.ipynb 的「落地」cell（cache.py）：缓存抽象与双实现
 """Store 协议 + Redis / 内存双实现：本机无 Redis 时实验照样跑。"""
 
 import time
@@ -2413,7 +2414,7 @@ class InMemoryStore:
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-03-web/notebooks/25-redis-mongo.ipynb`
+- notebook：`labs/python/notebooks/25-redis-mongo.ipynb`
 - 要看见的三件事：① 第二次请求 `/drugs/D001` 从缓存返回耗时 < 5ms（首次 > 50ms），TTL 递减；② 两个「进程」（两个协程模拟）同时抢锁，只有一个拿到 token，另一个等待；③ 第 11 次请求触发 `429`（每分钟 10 次的固定窗口限流）
 - 试着改一改：把 `InMemoryStore.set` 的 TTL 改成毫秒，看 `get` 是否在正确时间过期（提示：注意 `time.monotonic()` 的单位）
 
@@ -2473,7 +2474,7 @@ class InMemoryStore:
 - 落地：`druglabel_api/auth.py` + `stream.py` + `ws.py`
 
 ```python
-# labs/python/phase01-03-web/src/druglabel_api/stream.py：SSE 流式输出说明书
+# labs/python/notebooks/26-jwt-sse-websocket.ipynb 的「落地」cell（stream.py）：SSE 流式输出说明书
 """用异步生成器实现 SSE：模拟逐字输出（阶段二换成 LLM 流式）。"""
 
 import asyncio
@@ -2502,7 +2503,7 @@ async def stream_instruction(drug_id: str) -> StreamingResponse:
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-03-web/notebooks/26-jwt-sse-websocket.ipynb`
+- notebook：`labs/python/notebooks/26-jwt-sse-websocket.ipynb`
 - 要看见的三件事：① 不带 token 访问 `/prescriptions` 返回 `401`，带过期 token 返回 `401` 且 detail 为「token expired」；② `curl -N` 连接 `/instructions/D001/stream` 逐块收到 `data:` 行，每 15 秒收到 `: ping`；③ 用 `websocat` 连接 `/ws` 发送药品 ID，收到流式回复，Ctrl+C 后服务端打印「客户端断开，已取消」
 - 试着改一改：给 `sse_lines` 加「客户端断开时停止生成」（提示：捕获 `asyncio.CancelledError` 后打印日志并 `raise`）
 
@@ -2562,15 +2563,15 @@ async def stream_instruction(drug_id: str) -> StreamingResponse:
 - 落地：`Dockerfile` + `nginx.conf` + `/health` 端点 + `BackgroundTasks` 与 ARQ 的对照示例
 
 ```dockerfile
-# labs/python/phase01-03-web/Dockerfile：uv 多阶段构建（本机只写不构建）
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS builder
+# labs/python/Dockerfile：uv 多阶段构建（本机只写不构建）
+FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS builder
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 RUN uv sync --frozen --no-dev
 
-FROM python:3.12-slim-bookworm
+FROM python:3.13-slim-bookworm
 WORKDIR /app
 COPY --from=builder /app/.venv ./.venv
 ENV PATH="/app/.venv/bin:$PATH"
@@ -2581,7 +2582,7 @@ CMD ["uvicorn", "druglabel_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-03-web/notebooks/27-deploy-background-tasks.ipynb`
+- notebook：`labs/python/notebooks/27-deploy-background-tasks.ipynb`
 - 要看见的三件事：① `uvicorn --workers 2` 启动后打印两个 worker pid，`kill -TERM` 后日志显示「Finished server process」且在途请求完成；② `curl -N` 经 SSE 端点收到流，`proxy_buffering off` 缺失时（用配置对比讲解）流被缓冲；③ `BackgroundTasks` 的任务在响应后打印「开始 / 完成」，进程重启后未完成的任务消失——引出 ARQ
 - 试着改一改：把「发送召回通知」改成一个 ARQ 任务，用 `arq worker` 启动独立 worker 并观察任务执行（提示：本机无 Redis 时 ARQ 实验改为读代码 + 讲解，BackgroundTasks 版本照跑）
 
@@ -2604,7 +2605,7 @@ CMD ["uvicorn", "druglabel_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 **学习目标**：能用 `httpx` + `BeautifulSoup` 抓取并解析静态页面；能读懂 Scrapy 的 Spider / Item / Pipeline 并写一个最小爬虫；能用 Playwright 处理动态渲染；能说清 robots 协议、频率控制与医疗合规红线
 
-**前置准备**：第 14 篇正则、第 19 篇 httpx；`beautifulsoup4` / `lxml` / `scrapy` / `playwright`；预计 3 小时；实验目录 `labs/python/phase01-04-data/`
+**前置准备**：第 14 篇正则、第 19 篇 httpx；`beautifulsoup4` / `lxml` / `scrapy` / `playwright`；预计 3 小时；实验目录 `labs/python/`（全系列共用）
 
 **开篇模式 C（工具篇）**
 
@@ -2641,7 +2642,7 @@ CMD ["uvicorn", "druglabel_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 - 落地：`scripts/bs4_scraper.py` + `scrapy_mini/`（Spider + Pipeline）+ `scripts/playwright_demo.py`；数据落 CSV 供第 29 篇
 
 ```python
-# labs/python/phase01-04-data/scripts/bs4_scraper.py：静态页面抽取三列
+# labs/python/notebooks/28-crawler.ipynb 的「落地」cell（bs4_scraper.py）：静态页面抽取三列
 """从本地保存的公开说明书 HTML 快照中抽出「商品名 / 规格 / 厂家」。"""
 
 from pathlib import Path
@@ -2666,7 +2667,7 @@ def scrape_snapshot(html_path: Path) -> list[dict[str, str]]:
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-04-data/notebooks/28-crawler.ipynb`
+- notebook：`labs/python/notebooks/28-crawler.ipynb`
 - 要看见的三件事：① `BeautifulSoup` 从本地 HTML 快照中抽出三列并输出 CSV；② Scrapy 最小 Spider 输出 item 并经 Pipeline 去重（日志显示 `item_scraped_count`）；③ Playwright 打开一个 JS 渲染的页面，等待元素出现后取到文本，对比 `httpx` 直接请求拿到的空壳
 - 试着改一改：给 `bs4_scraper` 加 `robots.txt` 检查（提示：`urllib.robotparser.RobotFileParser().can_fetch("*", url)`）
 
@@ -2679,7 +2680,7 @@ def scrape_snapshot(html_path: Path) -> list[dict[str, str]]:
   - 爬虫的合规边界是什么？医疗数据采集要注意什么？
 - 参考：Beautiful Soup 官方文档；Scrapy 官方文档「Overview」；Playwright for Python「Library」
 
-**产出物**：`phase01-04-data/scripts/bs4_scraper.py` + `scrapy_mini/` + `playwright_demo.py` + 示例 CSV
+**产出物**：`scripts/bs4_scraper.py` + `scrapy_mini/` + `playwright_demo.py` + 示例 CSV
 
 ---
 
@@ -2687,7 +2688,7 @@ def scrape_snapshot(html_path: Path) -> list[dict[str, str]]:
 
 **副标题**：`ndarray` 的广播与 `DataFrame` 的 `groupby` 是 JS 没有的「列式思维」——以及 Jupyter 为什么是数据探索的默认环境
 
-**学习目标**：能解释广播规则并用向量化替代循环；能用 `DataFrame` 做索引 / 切片 / `groupby` / `merge` / `pivot` / 缺失值处理；能用 `uv` 管理 Jupyter kernel；能说出 polars / duckdb 的定位
+**学习目标**：能解释广播规则并用向量化替代循环；能用 `DataFrame` 做索引 / 切片 / `groupby` / `merge` / `pivot` / 缺失值处理；能在 notebook 里跑 pandas 并保存 CSV；能说出 polars / duckdb 的定位
 
 **前置准备**：第 28 篇产出的 CSV；`numpy` / `pandas` / `matplotlib` / `ipykernel`；预计 3 小时
 
@@ -2722,11 +2723,11 @@ def scrape_snapshot(html_path: Path) -> list[dict[str, str]]:
 
 - 为什么 NumPy 快：连续内存 + 单一 dtype + 向量化，循环在 C 层执行；广播让「小数组自动扩展到大数组的形状」不需要显式复制
 - 为什么 Pandas 是列式思维：每列一个 dtype、有索引，这让「按列聚合」比「按行遍历」快得多
-- 边界：Jupyter `.ipynb` 不进仓库（只导出结论）；polars / duckdb 作了解
+- 边界：Jupyter `.ipynb` 入库但提交前清输出（与实验区约定一致）；polars / duckdb 作了解
 - 落地：`scripts/analyze.py`——读 CSV → 清洗 → groupby → 导出统计 JSON（1.4 产出物「药品数据清洗统计」）
 
 ```python
-# labs/python/phase01-04-data/scripts/analyze.py：药品数据清洗统计
+# labs/python/notebooks/29-numpy-pandas.ipynb 的「落地」cell（analyze.py）：药品数据清洗统计
 """读 CSV → 清洗 → 按厂家 / 剂型统计 → 导出 JSON。"""
 
 import json
@@ -2753,7 +2754,7 @@ def analyze(csv_path: Path, out_path: Path) -> None:
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-04-data/notebooks/29-numpy-pandas.ipynb`
+- notebook：`labs/python/notebooks/29-numpy-pandas.ipynb`
 - 要看见的三件事：① 100 万行 `for` 循环求和 vs `arr.sum()` 耗时对比；② 第 28 篇 CSV 读入后 `groupby("manufacturer")["price"].agg(["mean", "count"])` 输出厂家统计表；③ `df[df["price"] > 100]["price"] = 100` 原表不变，`df.loc[...] = 100` 生效
 - 试着改一改：用 `df.merge` 把第 28 篇的 CSV 与一份「厂家 → 地区」映射表做左连接（提示：`how="left"`，与 SQL LEFT JOIN 对应）
 
@@ -2766,7 +2767,7 @@ def analyze(csv_path: Path, out_path: Path) -> None:
   - Pandas 的 `groupby` 和 SQL 的 `GROUP BY` 有什么关系？polars 相比 Pandas 有什么优势？
 - 参考：NumPy 官方文档「Broadcasting」；pandas 官方文档「10 minutes to pandas」「Group by」
 
-**产出物**：`phase01-04-data/scripts/analyze.py`（1.4 产出物「药品数据清洗统计」）
+**产出物**：`scripts/analyze.py`（1.4 产出物「药品数据清洗统计」）
 
 ---
 
@@ -2813,7 +2814,7 @@ def analyze(csv_path: Path, out_path: Path) -> None:
 - 落地：`scripts/plot_report.py`——4 张静态图 + 1 个 pyecharts HTML
 
 ```python
-# labs/python/phase01-04-data/scripts/plot_report.py：厂家统计出图
+# labs/python/notebooks/30-visualization.ipynb 的「落地」cell（plot_report.py）：厂家统计出图
 """把第 29 篇的统计结果画成柱状图，并解决中文字体。"""
 
 from pathlib import Path
@@ -2840,7 +2841,7 @@ def plot_top_manufacturers(csv_path: Path, out_png: Path) -> None:
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-04-data/notebooks/30-visualization.ipynb`
+- notebook：`labs/python/notebooks/30-visualization.ipynb`
 - 要看见的三件事：① 不设字体的柱状图中文显示方块，设置后正常；② 第 29 篇的厂家统计表生成 `top10_manufacturers.png`，`tight_layout()` 前后标签重叠对比；③ pyecharts 生成的 `price_trend.html` 在浏览器打开可交互（悬停显示数值）
 - 试着改一改：把柱状图改成横向条形图并按数量排序（提示：`ax.barh` + `sort_values()`）
 
@@ -2853,7 +2854,7 @@ def plot_top_manufacturers(csv_path: Path, out_png: Path) -> None:
   - pyecharts 和前端直接用 ECharts 有什么分工？
 - 参考：matplotlib 官方文档「Quick start guide」；pyecharts GitHub README
 
-**产出物**：`phase01-04-data/scripts/plot_report.py`（4 张静态图 + 1 个 pyecharts HTML）
+**产出物**：`scripts/plot_report.py`（4 张静态图 + 1 个 pyecharts HTML）
 
 ---
 
@@ -2863,7 +2864,7 @@ def plot_top_manufacturers(csv_path: Path, out_png: Path) -> None:
 
 **学习目标**：能配置依赖分组与 `uv.lock` 提交策略；能写 `.pre-commit-config.yaml`（ruff + ruff-format）；能写一个 Python CI 工作流（lint → type → test）；能用 `uv build` 构建 wheel 并通过 `uv tool install .` 本地安装验证
 
-**前置准备**：第 01 篇工具链、第 32 篇 pytest（建议学习顺序 32 → 31，写作编号不变）；预计 2.5 小时；实验目录 `labs/python/phase01-05-engineering/`
+**前置准备**：第 01 篇工具链、第 32 篇 pytest（建议学习顺序 32 → 31，写作编号不变）；预计 2.5 小时；实验目录 `labs/python/`（全系列共用）
 
 **开篇模式 C（工具篇）**
 
@@ -2876,7 +2877,7 @@ def plot_top_manufacturers(csv_path: Path, out_png: Path) -> None:
 
 #### 二、Python 的写法：对照着跑一遍
 
-- 先跑起来：`uv build` 产出 `.whl` + `.tar.gz`；`uv tool install .` 后任意目录 `druglabel --help` 可用
+- 先跑起来：在第 31 篇新建的独立小包目录（`labs/python/packaging/druglabel/`，带 `src/` 与 `[build-system]`）里 `uv build` 产出 `.whl` + `.tar.gz`；`uv tool install .` 后任意目录 `druglabel --help` 可用
 - 跑起来：提交一个有 lint 错误的文件被 pre-commit 拦截并自动修复
 - 再拆解：`[dependency-groups] dev` ↔ `devDependencies`；`.pre-commit-config.yaml` ↔ husky + lint-staged；`[project.scripts] druglabel = "druglabel.cli:app"` ↔ `bin` 字段
 
@@ -2889,18 +2890,18 @@ def plot_top_manufacturers(csv_path: Path, out_png: Path) -> None:
 
 #### 四、踩一次坑
 
-- 坑 1：发布后下游项目 `mypy` 报 `Module has no attribute`，因为包里没有 `py.typed`。修正：`src/druglabel/py.typed` 空文件 + 确认 build backend 包含它。原因：PEP 561 规定类型检查器只对带 `py.typed` 的包读取行内类型
+- 坑 1：发布后下游项目 `mypy` 报 `Module has no attribute`，因为包里没有 `py.typed`。修正：包目录下建 `py.typed` 空文件 + 确认 build backend 包含它。原因：PEP 561 规定类型检查器只对带 `py.typed` 的包读取行内类型
 - 坑 2：CI 里 `uv sync` 没加 `--frozen`，lock 文件被重新解析导致构建不可复现。修正：`uv sync --frozen`。原因：CI 应该只按锁文件安装
 
 #### 五、为什么这样设计 + 落到 druglabel
 
 - 为什么 CI 顺序是 lint → type → test：前两步快、失败早，不浪费测试时间
 - 为什么需要 `py.typed`：Python 包默认不承诺「类型是稳定的」，标记后下游才敢依赖
-- 边界：发布到 PyPI 只演示到 `--repository testpypi` 或本地安装
-- 落地：`druglabel` 的 `.pre-commit-config.yaml` + `.github/workflows/ci.yml` + `py.typed` + 构建产物（1.5 产出物「可安装的 Python 包 + 测试 + CI」的打包部分）
+- 边界：发布到 PyPI 只演示到 `--repository testpypi` 或本地安装；本篇的打包对象是这个独立小包，不是 `labs/python/` 学习项目本身（它无 `src/`、无 `[build-system]`，不打包）
+- 落地：`labs/python/packaging/druglabel/` 独立小包的 `.pre-commit-config.yaml` + `.github/workflows/ci.yml` + `py.typed` + 构建产物（1.5 产出物「可安装的 Python 包 + 测试 + CI」的打包部分）
 
 ```yaml
-# labs/python/phase01-05-engineering/.github/workflows/ci.yml：Python CI 三步
+# labs/python/packaging/druglabel/.github/workflows/ci.yml：Python CI 三步
 name: ci
 on: [push, pull_request]
 jobs:
@@ -2910,7 +2911,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - run: uv sync --frozen
       - run: uv run ruff check .
       - run: uv run ruff format --check .
@@ -2920,9 +2921,9 @@ jobs:
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-05-engineering/notebooks/31-packaging-ci.ipynb`
+- notebook：`labs/python/notebooks/31-packaging-ci.ipynb`
 - 要看见的三件事：① 提交一个有 lint 错误的文件被 pre-commit 拦截并自动修复；② `uv build` 产出 wheel，`uv tool install .` 后 `druglabel --help` 在任意目录可用；③ 推送分支后 GitHub Actions（或本地 `act`）各 job 依次通过，覆盖率报告上传
-- 试着改一改：给 CI 加一个 Python 3.13 矩阵，观察 mypy 是否报新问题（提示：`strategy.matrix.python-version: ["3.12", "3.13"]`）
+- 试着改一改：给 CI 加一个 Python 3.14 矩阵，观察 mypy 是否报新问题（提示：`strategy.matrix.python-version: ["3.13", "3.14"]`）
 
 #### 七、小结、面试核心问与参考
 
@@ -2933,7 +2934,7 @@ jobs:
   - Python 项目的 CI 通常包含哪些步骤？和前端 CI 有什么对应关系？
 - 参考：uv 官方文档「Projects / Build」「Tools」；pre-commit 官方文档；PEP 561
 
-**产出物**：`druglabel` 的完整工程化配置（pre-commit + CI + `py.typed` + 构建产物）
+**产出物**：`labs/python/packaging/druglabel/` 独立小包的完整工程化配置（pre-commit + CI + `py.typed` + 构建产物）
 
 ---
 
@@ -2979,7 +2980,7 @@ jobs:
 - 落地：`tests/`——fixture + parametrize + mock + 异步 + 接口测试各一组，覆盖率报告（1.5 产出物的测试部分）
 
 ```python
-# labs/python/phase01-05-engineering/tests/test_clean.py：fixture / parametrize / mock 三件套
+# labs/python/notebooks/32-pytest.ipynb 的「落地」cell（test_clean.py）：fixture / parametrize / mock 三件套
 """clean_lines 的测试：演示 parametrize、yield fixture 与 monkeypatch。"""
 
 from collections.abc import Iterator
@@ -3013,7 +3014,7 @@ def test_normalize_is_called(monkeypatch: pytest.MonkeyPatch, sample_lines: list
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-05-engineering/notebooks/32-pytest.ipynb`
+- notebook：`labs/python/notebooks/32-pytest.ipynb`
 - 要看见的三件事：① `assert result == expected` 失败时输出带 `+` / `-` 的 diff；② session 作用域 fixture 的数据库连接只建一次（打印 id），function 作用域每次不同；③ `pytest --cov=druglabel --cov-report=term-missing` 输出每行未覆盖的行号
 - 试着改一改：给 `/drugs` 写一个接口测试，先用 `TestClient`，再换成 `httpx.AsyncClient` + `ASGITransport`（提示：异步版需要 `asyncio_mode = "auto"`）
 
@@ -3026,7 +3027,7 @@ def test_normalize_is_called(monkeypatch: pytest.MonkeyPatch, sample_lines: list
   - FastAPI 接口测试怎么写？`TestClient` 和 `httpx.AsyncClient` 有什么区别？
 - 参考：pytest 官方文档「Get Started」「How to use fixtures」；pytest-asyncio「Modes」；FastAPI「异步测试」
 
-**产出物**：`phase01-05-engineering/tests/`（覆盖率报告）
+**产出物**：`labs/python/tests/`（覆盖率报告；第 32 篇开工时再建）
 
 ---
 
@@ -3073,7 +3074,7 @@ def test_normalize_is_called(monkeypatch: pytest.MonkeyPatch, sample_lines: list
 - 落地：`druglabel/logging_setup.py` + `settings.py` + `scripts/profile_analyze.py`（三件套剖析脚本）
 
 ```python
-# labs/python/phase01-05-engineering/src/druglabel/settings.py：类型安全的配置
+# labs/python/notebooks/33-logging-config-profiling.ipynb 的「落地」cell（settings.py）：类型安全的配置
 """用 pydantic-settings 读配置：缺必填字段直接启动失败。"""
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -3091,7 +3092,7 @@ class Settings(BaseSettings):
 
 #### 六、动手验证与练习
 
-- notebook：`labs/python/phase01-05-engineering/notebooks/33-logging-config-profiling.ipynb`
+- notebook：`labs/python/notebooks/33-logging-config-profiling.ipynb`
 - 要看见的三件事：① `dictConfig` 后同一日志在控制台是简短格式、在文件里带时间戳与模块名，`druglabel.log` 超过 1MB 时轮转；② `Settings()` 在缺少 `DATABASE_URL` 时抛 `ValidationError` 并指出字段名；③ `pyinstrument` 跑第 29 篇的 `analyze.py` 输出调用树，`groupby` 占比最高
 - 试着改一改：用 `tracemalloc` 对比 `list(read_lines(p))` 与生成器管道的峰值内存（提示：`tracemalloc.start()` → 跑代码 → `get_traced_memory()`）
 
@@ -3102,7 +3103,7 @@ class Settings(BaseSettings):
   - 为什么生产代码不能用 `print`？`getLogger(__name__)` 有什么好处？
   - `pydantic-settings` 相比 `os.getenv` 有什么优势？
   - 线上 Python 进程 CPU 飙高，你怎么排查？`py-spy` 的原理是什么？
-- 参考：Python 官方文档 3.12（中文）「`logging` HOWTO」「`pdb`」「`profile`」「`tracemalloc`」；pyinstrument / py-spy GitHub
+- 参考：Python 官方文档 3.13（中文）「`logging` HOWTO」「`pdb`」「`profile`」「`tracemalloc`」；pyinstrument / py-spy GitHub
 
 **产出物**：`druglabel/logging_setup.py` + `settings.py` + `scripts/profile_analyze.py`（1.5 产出物收口）
 
@@ -3112,13 +3113,13 @@ class Settings(BaseSettings):
 
 | 约定 | 内容 |
 |---|---|
-| 目录 | `labs/python/phase01-{01..05}-{slug}/`，五个子阶段各一个独立 uv 项目（开工时建）；每个项目下 `src/`（包）、`notebooks/`（一篇一本）、`scripts/`（需要独立进程的实验入口）、`data/`（1.4）、`tests/`（1.5） |
-| 依赖 | 独立 `pyproject.toml`，不进 npm workspace、不走 pnpm scripts；统一 `uv add` / `uv run`；`requires-python = ">=3.12"` |
-| kernel | 每个子项目注册一次：`uv add --dev ipykernel` → `uv run ipython kernel install --user --env VIRTUAL_ENV .venv --name phase01-0N-slug`；notebook 选对应 kernel，`import druglabel` 直接可用 |
+| 目录 | `labs/python/` 全系列共用一个 uv 项目：`notebooks/`（一篇一本，全部学习代码都在这里）、`scripts/`（需要独立进程的实验入口）；`data/`（1.4）、`tests/`（1.5）写到时再建 |
+| 依赖 | 独立 `pyproject.toml`，不进 npm workspace、不走 pnpm scripts；统一 `uv add` / `uv run`；`requires-python = ">=3.13"` |
+| kernel | 不需要注册：在 `labs/python/` 下 `uv run jupyter lab`，自动使用项目 `.venv`；notebook 里直接写函数、直接调用，没有 `import druglabel` 这一步 |
 | notebook 结构 | 固定七个 cell：标题与问题 → 你熟悉的代码 → Python 对照跑一遍 → 踩坑（故意报错 + 修正）→ 落地 druglabel → 要看见的三件事 + 练习题面 → 练习答案 + 参考 |
 | 独立进程篇目 | 17、18、20、21、22~27、28（Playwright / Scrapy）：实现在 `scripts/*.py`，notebook 用 `!uv run python scripts/xxx.py` 驱动并捕获输出，避免 Windows spawn 卡在内核 |
 | 输出清除 | `.ipynb` 入库但提交前清输出：`uv run jupyter nbconvert --clear-output --inplace notebooks/*.ipynb`，或 `uv tool install nbstripout && nbstripout --install --attributes .gitattributes`（二选一，README 说明）；`.ipynb_checkpoints/` 进 `.gitignore` |
-| 质量 | 一次性学习脚手架，不进 mypy / ruff 强制门槛；`src/` 下代码仍带类型注解并过 ruff + mypy，为阶段末搬进 `apps/api` / `apps/agent` 做准备 |
+| 质量 | 一次性学习脚手架，不进 mypy / ruff 强制门槛；notebook「落地」cell 与 `scripts/` 代码仍带类型注解并过 ruff + mypy，为阶段末搬进 `apps/api` / `apps/agent` 做准备 |
 | 归档 | 文章进 `docs/articles/14 python/{子阶段}/`；**不建 `docs/notes/` 笔记层**；`.venv/`、`__pycache__/`、`*.egg-info/` 进 `.gitignore` |
 | 费用 | 全阶段零 API 费用（不调 LLM）；外部依赖（Redis / MongoDB / SMTP / 爬虫目标）均有本地降级 |
 
@@ -3149,7 +3150,7 @@ class Settings(BaseSettings):
 
 ## 参考资源池
 
-- **官方文档**：Python 官方文档 3.12（中文，docs.python.org/zh-cn/3.12/）——教程、`typing` / `asyncio` / `threading` / `multiprocessing` / `logging` / `re` / `datetime` / `contextlib` / `functools` / `dataclasses` / `gc` 各模块页；PEP 8（风格）、PEP 484（类型提示）、PEP 561（py.typed）、PEP 3333（WSGI）
+- **官方文档**：Python 官方文档 3.13（中文，docs.python.org/zh-cn/3.13/）——教程、`typing` / `asyncio` / `threading` / `multiprocessing` / `logging` / `re` / `datetime` / `contextlib` / `functools` / `dataclasses` / `gc` 各模块页；PEP 8（风格）、PEP 484（类型提示）、PEP 561（py.typed）、PEP 3333（WSGI）
 - **框架与库文档**：FastAPI（教程 + 高级）、Pydantic v2、pydantic-settings、SQLAlchemy 2.0（统一教程 + asyncio 扩展）、Alembic、httpx、typer、redis-py、pymongo、PyJWT、APScheduler 3.x、aiosmtpd、ARQ、pandas / NumPy、matplotlib、pyecharts、Beautiful Soup、Scrapy、Playwright for Python
 - **规范与科普**：ASGI 规范、WHATWG Server-Sent Events（回指阶段零）、Redis「Distributed Locks」、CPython C API「Thread State and the Global Interpreter Lock」与术语表 GIL 词条
 - **工具**：uv（Projects / Build / Tools / Jupyter 集成）、ruff、mypy、pytest / pytest-asyncio、pre-commit、nbstripout、pyinstrument / py-spy / tracemalloc
@@ -3157,4 +3158,4 @@ class Settings(BaseSettings):
 
 ---
 
-*更新时间：2026-12-24（阶段一大纲定稿并移入 `docs/plans/12 python-learning-series-outline.md`：33 篇——逐篇清点旧 Python 路线 01~04、05-01~03、06-01~03 的实际篇数，修正路线图「28 篇」的估算口径；子阶段归属按路线图不动，子阶段内部重排：06-01 最小工具链前移至第 01 篇、02-04 类型进阶放第 12 篇、02-06 正则标准库收口第 14 篇、02-05 对象模型 / GIL 衔接 1.2 放第 15 篇、04-03 数据库改以 PostgreSQL 为主、03-06 SMTP 改为「通知与定时任务」；每篇主线从旧五段式改为「七步闭环」——从一个你已经会的问题开始 → Python 的写法对照着跑一遍 → 心智差异对照 → 踩一次坑 → 为什么这样设计 + 落到 druglabel → 动手验证与练习 → 小结 / 面试 / 参考，并按篇目类型分 A 可迁移 / B 独有机制 / C 框架工具三种开篇模式；示例代码改为每篇一本 Jupyter notebook，落在 `labs/python/phase01-*/notebooks/`，入库但清除输出；`druglabel` 包逐篇长大，产出物分散在 14 / 18 / 27 / 29 / 31~33 五处验收）*
+*更新时间：2026-12-25（一致性修订：实验区统一为 `labs/python/` 单 uv 项目——第 02 篇落地改为 `scripts/hello.py`、第 20 篇 typer 改为 notebook 内直接调用、第 31 篇打包对象改为独立小包 `packaging/druglabel/`；总览表 notebook 列去掉多余的 `notebooks/` 前缀；「质量」行去掉 `src/` 表述）｜ 2026-12-24（阶段一大纲定稿并移入 `docs/plans/12 python-learning-series-outline.md`：33 篇——逐篇清点旧 Python 路线 01~04、05-01~03、06-01~03 的实际篇数，修正路线图「28 篇」的估算口径；子阶段归属按路线图不动，子阶段内部重排：06-01 最小工具链前移至第 01 篇、02-04 类型进阶放第 12 篇、02-06 正则标准库收口第 14 篇、02-05 对象模型 / GIL 衔接 1.2 放第 15 篇、04-03 数据库改以 PostgreSQL 为主、03-06 SMTP 改为「通知与定时任务」；每篇主线从旧五段式改为「七步闭环」——从一个你已经会的问题开始 → Python 的写法对照着跑一遍 → 心智差异对照 → 踩一次坑 → 为什么这样设计 + 落到 druglabel → 动手验证与练习 → 小结 / 面试 / 参考，并按篇目类型分 A 可迁移 / B 独有机制 / C 框架工具三种开篇模式；示例代码改为每篇一本 Jupyter notebook，落在 `labs/python/notebooks/`，入库但清除输出；`druglabel` 的函数与类在 notebook「落地」cell 里逐篇长大，产出物分散在 14 / 18 / 27 / 29 / 31~33 五处验收）*

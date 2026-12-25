@@ -46,9 +46,9 @@
 
 - 小结：{{3 条，动词开头、一行一条}}
 - 参考：
-  - Python 官方文档 3.12（中文）：docs.python.org/zh-cn/3.12/
+  - Python 官方文档 3.13（中文）：docs.python.org/zh-cn/3.13/
   - {{其他参考资料}}
-- 产出物：{{实验目录 + 模块 / 脚本 / 表}}
+- 产出物：{{notebook 路径 + 落地 cell / 脚本 / 表}}
 
 **面试核心问**：
 - {{问题 1}}
@@ -61,7 +61,7 @@
 
 ## 已有笔记
 
-- @{{实验目录}}/notebooks/{{NN}}-{{slug}}.ipynb
+- @labs/python/notebooks/{{NN}}-{{slug}}.ipynb
 
 ## plans 地址
 
@@ -70,7 +70,7 @@
 ## 规则
 
 - 补全内容（保留原有内容，只增不删），保留图片；一些知识点的说明图片可以从网络上获取，尽量使用图片加以说明，这样更容易学习和理解
-- 以实验 README「实际输出」为唯一事实来源：文章里的数字、报错、对比表必须来自实验，不编造
+- 以 notebook 的实际输出为唯一事实来源：文章里的数字、报错、对比表必须来自 notebook 运行结果，不编造
 - 将整理后的内容生成公众号文章，输出到 @docs/articles/{{对应目录}}/
 - 文章结构：先出大纲等我确认，再逐节写作
 - 代码全部带类型注解；案例代码完整可复制（类型有出处、函数体有实现），但不要求仓库里跨文件编译通过
@@ -91,6 +91,6 @@
 
 - **案例设定**：面向药房与患者的「药品说明书问答」工具。核心数据模型全系列复用同一套命名与字段：`Drug`（药品：`drug_id` / `name` / `spec` / `form` / `manufacturer`）、`Instruction`（说明书：`instruction_id` / `drug_id` / `indications` / `dosage` / `contraindications` / `adverse_reactions` / `storage`，与 `Drug` 一对一）、`Prescription`（处方：`prescription_id` / `patient_ref` / `items` / `status`）、`PrescriptionItem`（处方明细：`drug_id` / `quantity` / `usage`）。示例数据统一用 3-5 种常见非处方药（如阿莫西林胶囊、布洛芬缓释胶囊、氯雷他定片），不出现真实患者信息。
 - **各阶段递进**（按阶段一大纲 `docs/plans/12 python-learning-series-outline.md` 的篇号）：1.1 基础语法与运行时（第 01~15 篇）用纯标准库写 `druglabel clean` CLI，把脏文本洗成 `Drug` / `Instruction`（dataclass），并用正则 + 描述符 + `Protocol` 做结构化解析与手写迷你 ORM；1.2 并发与系统编程（第 16~21 篇）用 asyncio + `Semaphore` + `timeout` 做批量说明书处理管道；1.3 Web 后端与数据库（第 22~27 篇）用 FastAPI + SQLAlchemy + Redis 暴露 `/drugs` `/instructions` `/prescriptions` 与 SSE 问答流；1.4 数据处理（第 28~30 篇）爬取公开说明书、Pandas 分析并出图；1.5 工程化与测试（第 31~33 篇）把 `druglabel` 打成可安装包并配 pytest / logging / CI。后续阶段再接入 RAG 问答、PyTorch 小模型、Ollama 本地推理，收口为「药品说明书问答」生产级服务。
-- **不新建 apps**：仓库里只落 `labs/python/phase01-*/` 实验（一子阶段一个 uv 项目、一篇一本 notebook，放在各项目的 `notebooks/` 下），不建独立 `apps/` 工程；文章代码完整可复制，但不以「仓库里能整体跑起来」为目标。
+- **不新建 apps**：仓库里只落 `labs/python/` 实验（全系列共用一个 uv 项目，一篇一本 notebook 放 `notebooks/`，需要独立进程的实验放 `scripts/`），不建 `src/` 包、不建独立 `apps/` 工程；文章代码完整可复制，但不以「仓库里能整体跑起来」为目标。
 - **每篇只补完整代码块**：类型定义有出处、函数体有实现、变量有来源；跨篇复用同一套模型与命名，不另起名。
 ```

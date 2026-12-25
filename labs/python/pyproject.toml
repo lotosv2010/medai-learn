@@ -1,0 +1,32 @@
+[project]
+name = "python-labs"
+version = "0.1.0"
+description = "Python 系列学习实验：一篇一本 notebook，不打包"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.7.0",
+    "mypy>=2.5.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+# 显式写旧默认集：ruff 0.16 起默认规则从 59 条扩到 400+ 条，前期只讲这几类，第 31 篇再扩展
+# E501 任何版本都默认关闭，这里显式打开，第六步「试着改一改」才成立
+select = ["E4", "E7", "E9", "F", "I"]
+extend-select = ["E501"]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["scripts"]
+check_untyped_defs = true
+no_implicit_optional = true
+warn_unused_ignores = true
+warn_redundant_casts = true

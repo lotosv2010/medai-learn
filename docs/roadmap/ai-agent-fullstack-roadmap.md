@@ -4,7 +4,7 @@
 >
 > **本文件的定位**：**唯一学习主线**。回答「按什么顺序学、每一阶段练什么、用什么语言 / 技术栈 / 架构 / 框架」。阶段大纲（`ai-phase-{NN}-*.md`）答「这一阶段每一篇怎么讲」；`python-learning-roadmap.md` 已冻结为篇目池与菜鸟教程覆盖映射的来源，不再维护。
 >
-> **更新时间**：2026-12-25（后端定为三服务：`apps/api` 业务 API 阶段一 1.3 启动、`apps/agent` 阶段三末启动，原 `ai-engine` 改名 `agent`；仓库去 monorepo 工具链）｜ 2026-12-24（合并旧 AI 工程十阶段与 Python 七阶段路线，服务侧语言改为 Python 主线）
+> **更新时间**：2026-12-25（一致性修订：Python 版本统一为 3.13、阶段一实验项目标记为已建；后端定为三服务：`apps/api` 业务 API 阶段一 1.3 启动、`apps/agent` 阶段三末启动，原 `ai-engine` 改名 `agent`；仓库去 monorepo 工具链）｜ 2026-12-24（合并旧 AI 工程十阶段与 Python 七阶段路线，服务侧语言改为 Python 主线）
 
 ---
 
@@ -76,7 +76,8 @@
 |---|---|---|---|
 | AI 服务（RAG / Agent / MCP Server / 评估） | **Python** | **阶段一起** | 多智能体生态（LangGraph / CrewAI / AutoGen）、RAG 评估（Ragas）、微调与推理（PyTorch / vLLM）在 Python 侧明显更成熟 |
 | 后端 API（处方 / 用户 / 会话） | **Python** | **阶段一起** | 独立服务 `apps/api`（FastAPI），阶段一 1.3 收口时首次启动；与 `apps/agent` 之间只在「业务动作触发 AI」时互相调用 |
-| 前端 / 流式 UI / 生成式 UI | **TypeScript** | 不变 | `apps/web` Next.js 15 + React 19；阶段八「前端 AI 工程化」是前端唯一保留的深入方向 || 阶段零资产 | TypeScript | 已完成 | 17 篇文章；实验代码已从仓库删除（归档在 git 历史），不翻译 |
+| 前端 / 流式 UI / 生成式 UI | **TypeScript** | 不变 | `apps/web` Next.js 15 + React 19；阶段八「前端 AI 工程化」是前端唯一保留的深入方向 |
+| 阶段零资产 | TypeScript | 已完成 | 17 篇文章；实验代码已从仓库删除（归档在 git 历史），不翻译 |
 
 **与 Python 语言学习的关系**：Python 语言本身（语法、asyncio、FastAPI、Pydantic、pytest、uv）全部在**阶段一**完成；阶段二起不再教 Python，只教 AI。
 
@@ -84,7 +85,7 @@
 
 | 层 | 基线 | 落点 | 本机约束与降级 |
 |---|---|---|---|
-| 运行时 | Python 3.12 + **uv**（虚拟环境 / 依赖 / 运行）、**ruff**（lint + format）、**mypy** 严格模式、**pytest** | 阶段一 01-01 起落地 | 本机已装 Python 3.12.10 / uv 0.10.10 |
+| 运行时 | Python 3.13 + **uv**（虚拟环境 / 依赖 / 运行）、**ruff**（lint + format）、**mypy** 严格模式、**pytest** | 阶段一 01-01 起落地 | 本机由 uv 管理 Python 3.13.12 / uv 0.10.10 |
 | Web 框架 | **FastAPI**（ASGI、`StreamingResponse` 做 SSE、`Depends` 依赖注入、自动 OpenAPI） | 阶段一 1.3 | — |
 | 数据校验 | **Pydantic v2**（替代 Zod 的角色） | 阶段一 1.3 | — |
 | 数据库 | PostgreSQL 16 + pgvector；**SQLAlchemy 2.0 async** + Alembic | 阶段一 1.3 学用法，阶段三用起来 | 本地 PG 无 vector 扩展 → SQLite / 内存 + Python 余弦（沿用阶段零记忆系统实验的降级先例） |
@@ -114,7 +115,7 @@
 
 **五条原则**：
 
-1. **学习线与产品线分离**。`labs/python/phaseNN-*/` 实验目录（阶段一开工时建）是一次性实验：允许降级、允许硬编码、不进 mypy / ruff 强制门槛。`apps/api` 与 `apps/agent` 是产品线：过 ruff + mypy 严格 + pytest，带 README。
+1. **学习线与产品线分离**。`labs/python/` 实验目录（共用一个 uv 项目）是一次性实验：允许降级、允许硬编码、不进 mypy / ruff 强制门槛。`apps/api` 与 `apps/agent` 是产品线：过 ruff + mypy 严格 + pytest，带 README。
 2. **阶段末搬迁**。每个阶段收尾时，把该阶段**被 ≥2 个实验复用**或**需要被前端调用**的模块整理进对应产品线目录（带类型注解、测试），实验目录保留作复现证据。阶段一 1.3 搬 `druglabel_api` 进 `apps/api`；阶段三搬 `src/rag/` 进 `apps/agent`，阶段四搬 `src/agent/`，阶段五搬 `src/mcp/`，阶段六搬 `src/evals/`。
 3. **服务内先单体**。`api` 与 `agent` 各自先单进程 FastAPI，不急着拆 Worker；出现「长任务阻塞请求」时再引入后台任务（ARQ / Celery，阶段一 1.3 已学），worker 挂在 agent 下。
 4. **状态归属先定**。会话状态 → 进程内 → Redis；长期记忆 → pgvector（降级 SQLite）；工作流 / 运行状态 → DB 表（阶段四）；长任务可恢复 → Durable Execution（阶段五了解）。
@@ -177,13 +178,13 @@
 | 1.4 数据处理 | 爬虫（Playwright）、**NumPy / Pandas**、可视化 | python 05-01~03（3） | 药品数据清洗统计 |
 | 1.5 工程化与测试 | uv / pyproject / src layout / CI、**pytest**、日志 / 配置 / 性能剖析 | python 06-01~03（3，06-04 PyQt 改为了解不计篇） | 可安装的 Python 包 + 测试 + CI |
 
-**实验目录**：`labs/python/phase01-*/`（按子阶段 5 个独立 uv 项目，一篇一本 Jupyter notebook；不进 typecheck；阶段一开工时建）
+**实验目录**：`labs/python/`（全系列共用一个 uv 项目，一篇一本 Jupyter notebook 落 `notebooks/`；不进 typecheck；已建）
 
 **文章归档**：`docs/articles/14 python/{子阶段名}/`
 
 **建议周期**：9~11 周
 
-**状态**：⬜ 0/33（大纲已定稿 `docs/plans/12 python-learning-series-outline.md`；实验 uv 项目待建）
+**状态**：⬜ 0/33（大纲已定稿 `docs/plans/12 python-learning-series-outline.md`；实验 uv 项目 `labs/python/` 已建）
 
 ---
 
@@ -204,7 +205,7 @@
 
 **脑图增量**：OpenRouter 聚合接入
 
-**实验目录**：`labs/python/phase02-*/`
+**实验目录**：`labs/python/`（共用项目，notebook 按篇编号）
 
 **文章归档**：`docs/articles/00 AI/02 应用底座/`（Python 补篇以 `YYYY-MM-DD-py-{slug}.md` 命名，与已有 7 篇 TS 版共存）
 
@@ -235,7 +236,7 @@
 
 **脑图增量**：Embedding 向量检索（引用阶段零）、混合检索 + 重排序
 
-**实验目录**：`labs/python/phase03-*/`
+**实验目录**：`labs/python/`（共用项目，notebook 按篇编号）
 
 **文章归档**：`docs/articles/00 AI/04 RAG/`
 
@@ -265,7 +266,7 @@
 
 **脑图增量**：Agent 三要素、非工具分支、Sub-Agent
 
-**实验目录**：`labs/python/phase04-*/`
+**实验目录**：`labs/python/`（共用项目，notebook 按篇编号）
 
 **文章归档**：`docs/articles/00 AI/05 Agent/`
 
@@ -296,7 +297,7 @@
 
 **脑图增量**：Workflows vs Agent、记忆管理三层、Durable Execution、SSRF / 越权、ACP、Agents Skills
 
-**实验目录**：`labs/python/phase05-*/`
+**实验目录**：`labs/python/`（共用项目，notebook 按篇编号）
 
 **文章归档**：`docs/articles/00 AI/06 框架整合/`
 
@@ -325,7 +326,7 @@
 
 **脑图增量**：LLM 中间件 / 路由、会话状态；Edge AI 脑图自注「未定义」暂不落点
 
-**实验目录**：`labs/python/phase06-*/`
+**实验目录**：`labs/python/`（共用项目，notebook 按篇编号）
 
 **文章归档**：`docs/articles/00 AI/09 生产化/`
 
@@ -352,7 +353,7 @@
 - **7.6 推理框架**：Ollama（开发）/ vLLM（生产 GPU）/ llama.cpp / SGLang
 - **7.7 部署形态**：本地、云端、容器化、API 网关、端侧浏览器推理（Transformers.js / WebLLM）
 
-**实验目录**：`labs/python/phase07-*/`
+**实验目录**：`labs/python/`（共用项目，notebook 按篇编号）
 
 **文章归档**：`docs/articles/00 AI/07 模型定制/` + `08 部署与推理优化/`
 
@@ -378,7 +379,7 @@
 - **8.5 实时语音与多模态交互**：ASR → LLM → TTS、Realtime API、Barge-in、WebRTC
 - **8.6 AI 搜索与深度研究**：Search API、多步研究 Agent、引用溯源
 
-**实验目录**：`labs/python/phase08-*/`（Python 部分）；前端 TS 实验按阶段八大纲约定
+**实验目录**：`labs/python/`（共用项目，notebook 按篇编号）（Python 部分）；前端 TS 实验按阶段八大纲约定
 
 **文章归档**：`docs/articles/00 AI/10 前沿扩展/`
 
@@ -395,14 +396,14 @@
 | 新主线阶段 | 阶段大纲 | 实验目录 | 文章目录 | 旧 AI 路线 | 旧 Python 路线 |
 |---|---|---|---|---|---|
 | 阶段零 认知与上下文 | 三份阶段大纲已于 2026-12-24 删除（git 历史可查） | 已删除（git 历史可查） | `00 AI/01 认知地基/`、`02 应用底座/`、`03 上下文工程/` | 旧 AI 路线阶段一、二、三（已合并） | — |
-| 阶段一 Python 学习 | `docs/plans/12 python-learning-series-outline.md`（已定稿，33 篇） | `labs/python/phase01-*/` | `14 python/{子阶段}/` | — | 01、02、03、04、05-01~03、06-01~03 |
-| 阶段二 LLM API 与协议化交互 | `ai-phase-02-llm-api-python-outline.md`（待建） | `labs/python/phase02-*/` | `00 AI/02 应用底座/`（`py-` 前缀补篇） | 阶段二（概念） | 05-04 |
-| 阶段三 RAG 与知识库应用 | `ai-phase-03-rag-outline.md`（待建） | `labs/python/phase03-*/` | `00 AI/04 RAG/` | 阶段四 | 05-05（RAG / Ragas 部分） |
-| 阶段四 Tool Calling 与 Mini Agent Loop | `ai-phase-04-agent-loop-outline.md`（待建） | `labs/python/phase04-*/` | `00 AI/05 Agent/` | 阶段二 2.3 + 阶段五 5.1~5.3 | — |
-| 阶段五 Agent 应用工程 | `ai-phase-05-agent-engineering-outline.md`（待建） | `labs/python/phase05-*/` | `00 AI/06 框架整合/` | 阶段五 5.4~5.8 + 阶段六 | 05-05（FastMCP / LangGraph 部分） |
-| 阶段六 AI 产品化 | `ai-phase-06-production-outline.md`（待建） | `labs/python/phase06-*/` | `00 AI/09 生产化/` | 阶段九 | 07-01、07-02 |
-| 阶段七 模型定制与部署 | `ai-phase-07-model-deploy-outline.md`（待建） | `labs/python/phase07-*/` | `00 AI/07 模型定制/` + `08 部署与推理优化/` | 阶段七、八 | 05-06、05-07 |
-| 阶段八 前沿扩展 | `ai-phase-08-frontier-outline.md`（待建） | `labs/python/phase08-*/` | `00 AI/10 前沿扩展/` | 阶段十 | — |
+| 阶段一 Python 学习 | `docs/plans/12 python-learning-series-outline.md`（已定稿，33 篇） | `labs/python/` | `14 python/{子阶段}/` | — | 01、02、03、04、05-01~03、06-01~03 |
+| 阶段二 LLM API 与协议化交互 | `ai-phase-02-llm-api-python-outline.md`（待建） | `labs/python/` | `00 AI/02 应用底座/`（`py-` 前缀补篇） | 阶段二（概念） | 05-04 |
+| 阶段三 RAG 与知识库应用 | `ai-phase-03-rag-outline.md`（待建） | `labs/python/` | `00 AI/04 RAG/` | 阶段四 | 05-05（RAG / Ragas 部分） |
+| 阶段四 Tool Calling 与 Mini Agent Loop | `ai-phase-04-agent-loop-outline.md`（待建） | `labs/python/` | `00 AI/05 Agent/` | 阶段二 2.3 + 阶段五 5.1~5.3 | — |
+| 阶段五 Agent 应用工程 | `ai-phase-05-agent-engineering-outline.md`（待建） | `labs/python/` | `00 AI/06 框架整合/` | 阶段五 5.4~5.8 + 阶段六 | 05-05（FastMCP / LangGraph 部分） |
+| 阶段六 AI 产品化 | `ai-phase-06-production-outline.md`（待建） | `labs/python/` | `00 AI/09 生产化/` | 阶段九 | 07-01、07-02 |
+| 阶段七 模型定制与部署 | `ai-phase-07-model-deploy-outline.md`（待建） | `labs/python/` | `00 AI/07 模型定制/` + `08 部署与推理优化/` | 阶段七、八 | 05-06、05-07 |
+| 阶段八 前沿扩展 | `ai-phase-08-frontier-outline.md`（待建） | `labs/python/` | `00 AI/10 前沿扩展/` | 阶段十 | — |
 
 ---
 
@@ -460,12 +461,12 @@
 | 阶段 | 状态 | 备注 |
 |---|---|---|
 | 阶段零 | ✅ 17/18 | 06 长上下文待补 |
-| 阶段一 Python | ⬜ 0/33 | 大纲已定稿（`docs/plans/12 python-learning-series-outline.md`）；实验 uv 项目待建 |
+| 阶段一 Python | ⬜ 0/33 | 大纲已定稿（`docs/plans/12 python-learning-series-outline.md`）；实验 uv 项目 `labs/python/` 已建 |
 | 阶段二~六 | ⬜ 未开始 | 大纲按「学完一阶段定下一阶段」逐份定稿 |
 | 阶段七、八 | ⬜ 可选 | — |
 
 **下一步两件事**：
-1. 按大纲第 01 篇建实验 uv 项目 `labs/python/phase01-01-basics/`（`uv init --package` + ruff + mypy 最小配置 + ipykernel + 第一本 notebook）
+1. 建实验 uv 项目 `labs/python/`（`uv init` + ruff + mypy 最小配置 + JupyterLab + 第一本 notebook）——已完成
 2. 开始阶段一 1.1 学习
 
 ---

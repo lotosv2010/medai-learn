@@ -19,7 +19,7 @@
 | `docs/notes/` | 笔记层（非 AI 系列的 `/publish` 输入源） |
 | `docs/articles/` | 公众号文章，按系列编号归档 |
 | `docs/prompts/` | 写作提示词：`prompt.md`（通用 /publish 模板）、`python-prompt.md`（Python 系列专用） |
-| `labs/python/` | 学习线实验代码：`phase{NN}-{NN}-{slug}/` 一子阶段一个独立 uv 项目（src / notebooks / scripts），阶段一开工时按大纲建 |
+| `labs/python/` | 学习线实验代码：全系列共用一个 uv 项目（已建），一篇一本 notebook 放 `notebooks/`，需要独立进程的实验放 `scripts/`；dev 依赖只留 JupyterLab / mypy / ruff |
 | `apps/` | 产品线占位：`api/`（Python + FastAPI，业务 API，阶段一 1.3 末启动）、`agent/`（Python + FastAPI，RAG / Agent / MCP，阶段三末启动）、`web/`（Next.js 15，阶段八启动），当前各只有 CLAUDE.md |
 
 ---
