@@ -26,6 +26,8 @@ uv run jupyter lab
 
 ## 要看见的三件事
 
+对应第 01 篇前置准备的「实验入口」：这三条跑通，说明项目环境正常。
+
 | # | 命令 | 期望 |
 |---|---|---|
 | ① | `uv run python -c "import sys; print(sys.version)"` | `3.13.x` |

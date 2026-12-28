@@ -1,67 +1,116 @@
 # prompt
 
 ```text
-/publish 下面我们规划 Python 学习路线 阶段{{NN}}「{{阶段名}}」的第{{N}}篇文章，具体如下：
+/publish 下面我们规划 Python 学习路线 阶段的第 1 篇文章，具体如下：
 {{
-{{从阶段大纲复制本篇的完整内容，保留七步闭环结构与面试核心问，格式如下：
+第 01 篇：环境与工具链：uv、ruff、mypy 与第一个 notebook
 
-## 知识点范围
+**副标题**：npm 生态有 pnpm，Python 有 uv——但「最小工具链」和「能跑的 notebook」要第一天就位
 
-### 第 {{N}} 篇：{{篇名}}
+**学习目标**：能独立完成 `uv init` → `uv add` → ruff / mypy 基线 → `uv run jupyter lab` → 跑通第一个 notebook 的完整链路；能说清 uv 与 venv / pip / poetry 的分工；能解释 `pyproject.toml` 与 `package.json` 的对应关系
 
-**副标题**：{{一句话副标题}}
-**学习目标**：{{能…；能…；能…}}
-**前置准备**：{{工具 / 依赖 / 预计耗时}}
-**开篇模式**：{{A 可迁移概念 / B Python 独有机制 / C 框架工具篇}}
+**前置准备**：Python 3.13（uv 自动下载）、uv 0.10.10（本机已装）；预计 1.5 小时；费用 ¥0；notebook：`labs/python/notebooks/01-toolchain.ipynb`（运行：在 `labs/python/` 下 `uv run jupyter lab`）
 
-> {{本篇与前后篇的分工：只讲什么、不讲什么、留给哪一篇}}
+**开篇模式 C（工具篇）**
+
+> 本篇承担「后面 32 篇的地基」：工具链、JupyterLab、notebook 结构。不讲 ruff 的全部规则、不讲 mypy 严格模式（第 12 篇）、不讲 CI 与打包（第 31 篇）。
 
 #### 一、从一个你已经会的问题开始
 
-{{药品说明书助手里遇到的具体问题 + 你已经熟悉的代码（JS/TS 解法，或「用 JS 思路硬写 Python 的笨办法」）}}
+- 场景：接到「药品说明书助手」这个新项目，第一件事是建目录、装依赖、配 lint——在 Node 里你会 `pnpm init` + `pnpm add` + eslint + vitest，五分钟搞定。Python 里同样的事，命令一个都不一样
+- 你熟悉的代码：`package.json` 的 `scripts` / `devDependencies`，以及 `pnpm install` 后的 `node_modules`
 
-#### 二、Python 的写法：对照着跑一遍
+#### 二、逐个知识点跑通（3 个）
 
-{{JS/TS ↔ Python 最小对照代码并排，或笨办法 ↔ Pythonic 并排；附 notebook 真实输出}}
+**2.1 先跑起来：`uv init` → `uv add` → `uv run jupyter lab`，跑通第一行**
+
+- 代码：
+
+```bash
+# 终端：在项目根目录（对应 labs/python/）
+uv init
+uv add httpx
+uv add --dev ruff mypy ipykernel jupyterlab
+uv run jupyter lab
+```
+
+- 输出：`labs/python/notebooks/01-toolchain.ipynb` 第一个 cell 运行 `print("Hello, Python!")` 打印 `Hello, Python!`（已实跑）；终端依次打印 `Resolved ...` / `Installed ...`，浏览器打开 JupyterLab
+- 一句话：`uv init` ↔ `pnpm init`、`uv add` ↔ `pnpm add`、`uv add --dev` ↔ `pnpm add -D`、`uv run` ↔ `pnpm exec`，区别在于 `uv run` 会先同步环境再执行
+- 🧪 试一试：在 `labs/python/` 下运行 `uv run python -c "import sys; print(sys.version)"`，再把 `uv run` 去掉跑一次，对比两次用的是不是同一个 Python
+
+**2.2 ruff / mypy 基线：一条命令查 lint、一条查类型**
+
+- 代码：
+
+```bash
+# 终端：在 labs/python/ 下
+uv run ruff check scripts notebooks
+uv run mypy
+```
+
+- 输出：待 notebook 实际运行回填（预期：`All checks passed!`；mypy 输出 `Success: no issues found in N source files`）
+- 一句话：ruff 一个工具替代 flake8 + isort + black 的 lint 部分；mypy 是类型检查器，Python 的类型注解不在运行时强制（为什么这是红利见第 09 篇）
+- 🧪 试一试：在 `scripts/` 里写一行 100 个字符的代码，看 ruff 是否报 `E501`
+
+**2.3 `pyproject.toml` 四段基线与 `.venv/`：`uv run` 用的是哪个环境**
+
+- 代码：
+
+```bash
+# 终端：在 labs/python/ 下
+uv run python -c "import httpx; print(httpx.__file__)"
+```
+
+- 输出：待 notebook 实际运行回填（预期路径落在 `labs\python\.venv\Lib\site-packages\httpx\__init__.py`，不是全局 Python 的 site-packages）
+- 一句话：`pyproject.toml` 同时承担 `package.json`（`[project]`）+ devDependencies（`[dependency-groups]`）+ eslint 配置（`[tool.ruff]`）+ tsconfig（`[tool.mypy]`）的角色；`uv.lock` ≈ `pnpm-lock.yaml`；uv 的环境在 `.venv/`，`uv run` 自动用它，不需要 `activate`
+- 🧪 试一试：在 `labs/python/` 下运行 `python -c "import httpx; print(httpx.__file__)"`（不带 `uv run`），看是否报 `ModuleNotFoundError`
 
 #### 三、像但不一样：心智差异对照
 
 | 可直接迁移 | 像但不同 | Python 独有 |
 |---|---|---|
-| {{…}} | {{…}} | {{…}} |
+| 锁文件要提交（`uv.lock` ≈ `pnpm-lock.yaml`） | `pyproject.toml` 同时承担 `package.json` + eslint 配置 + tsconfig 的角色 | 学习项目可以不要 `src/` 和 `[build-system]`：只在 notebook 里写代码、不打包、不被别的项目 import 时，`pyproject.toml` 只承担配置入口的角色 |
+| dev 依赖分组（`--dev`） | uv 不需要 `activate`——`uv run` 自动用项目环境 | `uv run` ≈ `pnpm exec` / `npx`，但是「先同步环境再运行」 |
 
 #### 四、踩一次坑
 
-{{错误示例 → 真实 Traceback 或非预期输出 → 修正 → 一句原因；1~2 个坑}}
+- 坑 1：在项目根目录直接 `python -m pytest` 或 `pip install`，用的是全局 Python 而不是项目环境。真实输出：`ModuleNotFoundError: No module named 'httpx'`（明明 `uv add` 过）。修正：一律 `uv run`。原因：uv 的环境在 `.venv/`，不激活就不生效
+- 坑 2：在 notebook 里 `!pip install xxx`，包装到了全局 Python 而不是项目 `.venv`。修正：回到终端 `uv add xxx`，notebook 里只用 `!uv add xxx`（会先同步环境）。原因：`!` 开头的命令继承 kernel 的环境变量，而 `pip` 不认 uv 的锁文件
 
 #### 五、为什么这样设计 + 落到 druglabel
 
-{{设计动机 + 边界（留给哪一篇）+ 1 个带类型注解的完整 Python 代码块，首行注释写文件路径}}
+- 为什么 uv 把「虚拟环境 + 依赖 + 锁文件 + 运行」合成一个命令：Python 历史上 venv / pip / pip-tools / poetry / pipx 分散在五个工具里，uv 用 Rust 把它们合成一个，所以不需要 `activate`
+- 为什么 ruff + mypy：ruff 一个工具替代 flake8 + isort + black 的 lint 部分；mypy 是类型检查器，Python 的类型注解不在运行时强制（第 09 篇讲为什么这是红利）
+- 边界：ruff 规则细节与 `--fix`、pre-commit 留第 31 篇
+- 落地：`labs/python/` 的 `pyproject.toml`（`[project]` / `[dependency-groups]` / `[tool.ruff]` / `[tool.mypy]` 四段基线），无 `[build-system]`——学习项目不需要打包
 
-#### 六、动手验证与练习
+```python
+# labs/python/notebooks/01-toolchain.ipynb 的「对照跑一遍」cell：用 tomllib 读本项目 pyproject.toml
+import tomllib
+from pathlib import Path
 
-{{notebook 路径与运行命令；要看见的三件事；1 个「试着改一改」练习（给提示，答案在 notebook 末 cell）；文章数字必须来自 notebook 的「实际输出」}}
+project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+print(project["project"]["name"], project["dependency-groups"]["dev"])
+```
 
-#### 七、小结、面试核心问与参考
+- 改一改落地代码：把 `[tool.ruff] line-length` 改成 100，写一行 90 字符的代码，看 ruff 是否还报 `E501`（提示：改完要重新运行 cell，答案在 notebook 末 cell）
 
-- 小结：{{3 条，动词开头、一行一条}}
-- 参考：
-  - Python 官方文档 3.13（中文）：docs.python.org/zh-cn/3.13/
-  - {{其他参考资料}}
-- 产出物：{{notebook 路径 + 落地 cell / 脚本 / 表}}
+#### 六、小结、面试核心问与参考
 
-**面试核心问**：
-- {{问题 1}}
-- {{问题 2}}
-- {{问题 3}}
+- 小结：用 `uv init` 建项目，`uv add` 管依赖，`uv run` 替代 `activate`；`pyproject.toml` 是 Python 项目的唯一配置入口；ruff 管 lint + format，mypy 管类型，两者从第一天就位
+- 面试核心问：
+  - uv 和 venv / pip / poetry 的区别是什么？为什么 uv 不需要激活虚拟环境？
+  - `pyproject.toml` 和 `requirements.txt` 有什么区别？`uv.lock` 为什么要提交？
+  - 学习项目为什么可以不要 `src/` 和 `[build-system]`？什么时候必须加回来（被打包、被别的项目 import）？
+- 参考：Python 官方文档 3.13（中文）「虚拟环境和包」；uv 官方文档「Projects」与「Using Jupyter within a project」；ruff 官方文档「Tutorial」
 
----
+**产出物**：`labs/python/`（可运行的 uv 项目 + ruff / mypy 基线 + 第一本 notebook）
 
 }}
 
 ## 已有笔记
 
-- @labs/python/notebooks/{{NN}}-{{slug}}.ipynb
+- @labs\python\notebooks\01-toolchain.ipynb
 
 ## plans 地址
 
@@ -83,7 +132,7 @@
 - 排版铁律：标题只用 # / ## / ### 三层且不带数字编号；正文不出现 [文字](url) Markdown 链接（改为「搜索关键词：XXX」）、不用 <details>、不用脚注；代码块必须带语言标记（python / typescript）；emoji 只出现在 ## 标题前
 - 公开发布内容不得出现任何公司名或业务线名称（包括背景介绍）；医疗场景一律用「药品说明书助手」虚拟项目
 - 可以根据你的经验和最佳实践查漏补缺；主线要明确清晰；每个知识点都要由浅入深的彻底讲透，讲明白；每个知识点后跟 💬 面试官 → ✅ 标准答案 → 🎁 加分答案 → 🔧 真实案例
-- 文末加系列导航：> 🔖 这是「Python 学习路线」阶段{{NN}}「{{阶段名}}」的第{{N}}篇。上一篇：《…》；下一篇预告：《…》（第 01 篇无上一篇，只写下一篇）
+- 文末加系列导航：> 🔖 这是「Python 学习路线」的第{{N}}篇。上一篇：《…》；下一篇预告：《…》（第 01 篇无上一篇，只写下一篇）
 
 ## 补充
 
