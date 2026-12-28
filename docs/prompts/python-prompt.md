@@ -1,120 +1,127 @@
 # prompt
 
 ```text
-/publish 下面我们规划 Python 学习路线 阶段的第 1 篇文章，具体如下：
+/publish 下面我们规划 Python 学习路线 阶段的第 2 篇文章，具体如下：
 {{
-第 01 篇：环境与工具链：uv、ruff、mypy 与第一个 notebook
+第 02 篇：基础语法：缩进块、名字绑定与 `__name__`
 
-**副标题**：npm 生态有 pnpm，Python 有 uv——但「最小工具链」和「能跑的 notebook」要第一天就位
+**副标题**：Python 没有 `{}`，没有 `let` / `const`，变量只是「贴在对象上的名字」
 
-**学习目标**：能独立完成 `uv init` → `uv add` → ruff / mypy 基线 → `uv run jupyter lab` → 跑通第一个 notebook 的完整链路；能说清 uv 与 venv / pip / poetry 的分工；能解释 `pyproject.toml` 与 `package.json` 的对应关系
+**学习目标**：能读懂并写出缩进块、f-string、`input` / `print`；能解释「赋值是名字绑定而非拷贝」；能说清 `if __name__ == "__main__"` 的作用
 
-**前置准备**：Python 3.13（uv 自动下载）、uv 0.10.10（本机已装）；预计 1.5 小时；费用 ¥0；notebook：`labs/python/notebooks/01-toolchain.ipynb`（运行：在 `labs/python/` 下 `uv run jupyter lab`）
+**前置准备**：第 01 篇的工具链；预计 1.5 小时；notebook：`labs/python/notebooks/02-syntax-binding.ipynb`（运行：在 `labs/python/` 下 `uv run jupyter lab`）
 
-**开篇模式 C（工具篇）**
+**开篇模式 A（可迁移概念）**
 
-> 本篇承担「后面 32 篇的地基」：工具链、JupyterLab、notebook 结构。不讲 ruff 的全部规则、不讲 mypy 严格模式（第 12 篇）、不讲 CI 与打包（第 31 篇）。
+> 本篇只讲「写法差异」与第一个真正的心智差异（名字绑定）。可变对象、`is` vs `==` 的深挖留第 04 篇；模块机制留第 07 篇；`__name__` 在多进程里的硬要求留第 17 篇。
 
 #### 一、从一个你已经会的问题开始
 
-- 场景：接到「药品说明书助手」这个新项目，第一件事是建目录、装依赖、配 lint——在 Node 里你会 `pnpm init` + `pnpm add` + eslint + vitest，五分钟搞定。Python 里同样的事，命令一个都不一样
-- 你熟悉的代码：`package.json` 的 `scripts` / `devDependencies`，以及 `pnpm install` 后的 `node_modules`
+- 场景：CLI 要读入一份说明书文本、打印清洗前后的行数——在 Node 里你会 `const fs = require('fs')`、模板字符串、`if (process.argv[1] === __filename)`
+- 你熟悉的代码：JS 的块用 `{}`、变量用 `let` / `const`、字符串用反引号
 
 #### 二、逐个知识点跑通（3 个）
 
-**2.1 先跑起来：`uv init` → `uv add` → `uv run jupyter lab`，跑通第一行**
+**2.1 缩进块与 f-string：JS 的 `{}`、反引号 ↔ 冒号加四空格、f-string**
 
 - 代码：
 
-```bash
-# 终端：在项目根目录（对应 labs/python/）
-uv init
-uv add httpx
-uv add --dev ruff mypy ipykernel jupyterlab
-uv run jupyter lab
+```python
+# notebook cell 2.1
+count = 3
+if count > 0:
+    print(f"共 {count} 行")
 ```
 
-- 输出：`labs/python/notebooks/01-toolchain.ipynb` 第一个 cell 运行 `print("Hello, Python!")` 打印 `Hello, Python!`（已实跑）；终端依次打印 `Resolved ...` / `Installed ...`，浏览器打开 JupyterLab
-- 一句话：`uv init` ↔ `pnpm init`、`uv add` ↔ `pnpm add`、`uv add --dev` ↔ `pnpm add -D`、`uv run` ↔ `pnpm exec`，区别在于 `uv run` 会先同步环境再执行
-- 🧪 试一试：在 `labs/python/` 下运行 `uv run python -c "import sys; print(sys.version)"`，再把 `uv run` 去掉跑一次，对比两次用的是不是同一个 Python
+- 输出：待 notebook 实际运行回填（预期 `共 3 行`）
+- 一句话：Python 没有 `{}` 和分号，冒号 + 四空格缩进就是代码块；字符串单双引号等价、没有反引号，插值写 `f"共 {count} 行"`
+- 🧪 试一试：把 `if` 行末尾的冒号去掉再运行，看报 `SyntaxError` 的哪一行；`input()` 在 notebook 里会弹输入框，试一次 `input("药品名：")`
 
-**2.2 ruff / mypy 基线：一条命令查 lint、一条查类型**
+**2.2 赋值是名字绑定：没有 `let` / `const`，名字只是贴在对象上**
 
 - 代码：
 
-```bash
-# 终端：在 labs/python/ 下
-uv run ruff check scripts notebooks
-uv run mypy
+```python
+# notebook cell 2.2
+n = 1
+m = n
+m = "一"
+print(n, m, type(n), type(m))
 ```
 
-- 输出：待 notebook 实际运行回填（预期：`All checks passed!`；mypy 输出 `Success: no issues found in N source files`）
-- 一句话：ruff 一个工具替代 flake8 + isort + black 的 lint 部分；mypy 是类型检查器，Python 的类型注解不在运行时强制（为什么这是红利见第 09 篇）
-- 🧪 试一试：在 `scripts/` 里写一行 100 个字符的代码，看 ruff 是否报 `E501`
+- 输出：待 notebook 实际运行回填（预期 `1 一 <class 'int'> <class 'str'>`）
+- 一句话：`m = n` 只是让两个名字指向同一个对象，再给 `m` 赋值只换 `m` 的指向，`n` 不变；同一名字可以先后指向不同类型——可变对象就地修改时「两边一起变」的坑见「四」
+- 🧪 试一试：在 `m = "一"` 之前加一行 `print(n is m)`，确认两个名字确实指向同一个对象
 
-**2.3 `pyproject.toml` 四段基线与 `.venv/`：`uv run` 用的是哪个环境**
+**2.3 `__name__`：直接运行是 `"__main__"`，被 import 是模块名**
 
 - 代码：
 
-```bash
-# 终端：在 labs/python/ 下
-uv run python -c "import httpx; print(httpx.__file__)"
+```python
+# notebook cell 2.3
+print(__name__)
 ```
 
-- 输出：待 notebook 实际运行回填（预期路径落在 `labs\python\.venv\Lib\site-packages\httpx\__init__.py`，不是全局 Python 的 site-packages）
-- 一句话：`pyproject.toml` 同时承担 `package.json`（`[project]`）+ devDependencies（`[dependency-groups]`）+ eslint 配置（`[tool.ruff]`）+ tsconfig（`[tool.mypy]`）的角色；`uv.lock` ≈ `pnpm-lock.yaml`；uv 的环境在 `.venv/`，`uv run` 自动用它，不需要 `activate`
-- 🧪 试一试：在 `labs/python/` 下运行 `python -c "import httpx; print(httpx.__file__)"`（不带 `uv run`），看是否报 `ModuleNotFoundError`
+- 输出：待 notebook 实际运行回填（预期 `__main__`）；`scripts/hello.py` 直接运行与 `import hello` 的差异见「五」落地代码后
+- 一句话：`if __name__ == "__main__":` 就是 JS 里 `if (require.main === module)` 的写法——被 import 时不执行入口逻辑
+- 🧪 试一试：把「五」落地代码里的 `if __name__ == "__main__":` 两行删掉，再在 notebook 里 `import hello`，看 `druglabel 0.1.0` 是否被打印出来
 
 #### 三、像但不一样：心智差异对照
 
 | 可直接迁移 | 像但不同 | Python 独有 |
 |---|---|---|
-| 锁文件要提交（`uv.lock` ≈ `pnpm-lock.yaml`） | `pyproject.toml` 同时承担 `package.json` + eslint 配置 + tsconfig 的角色 | 学习项目可以不要 `src/` 和 `[build-system]`：只在 notebook 里写代码、不打包、不被别的项目 import 时，`pyproject.toml` 只承担配置入口的角色 |
-| dev 依赖分组（`--dev`） | uv 不需要 `activate`——`uv run` 自动用项目环境 | `uv run` ≈ `pnpm exec` / `npx`，但是「先同步环境再运行」 |
+| `+ - * /`、比较、`and` / `or` / `not` ↔ `&&` / `\|\|` / `!` | 没有 `let` / `const`——赋值即绑定，同一名字可先后指向不同类型 | 缩进是语法：一个缩进块就是一个作用块，混用 Tab 和空格会报 `TabError` |
+| 单行注释 `#` ↔ `//` | 字符串单双引号等价；没有反引号，用 f-string | `__name__`：被直接运行时是 `"__main__"`，被 import 时是模块名 |
 
 #### 四、踩一次坑
 
-- 坑 1：在项目根目录直接 `python -m pytest` 或 `pip install`，用的是全局 Python 而不是项目环境。真实输出：`ModuleNotFoundError: No module named 'httpx'`（明明 `uv add` 过）。修正：一律 `uv run`。原因：uv 的环境在 `.venv/`，不激活就不生效
-- 坑 2：在 notebook 里 `!pip install xxx`，包装到了全局 Python 而不是项目 `.venv`。修正：回到终端 `uv add xxx`，notebook 里只用 `!uv add xxx`（会先同步环境）。原因：`!` 开头的命令继承 kernel 的环境变量，而 `pip` 不认 uv 的锁文件
+- 坑：`a = [1, 2]; b = a; b.append(3)` 然后 `print(a)` 看到 `[1, 2, 3]`。非预期输出：初学者以为 `b = a` 是拷贝。修正：`b = a.copy()` 或 `b = a[:]`。原因：赋值只复制「名字到对象」的绑定，不复制对象（第 04 篇深挖）
+- 坑：混用 Tab 与空格缩进，真实报错 `TabError: inconsistent use of tabs and spaces in indentation`。修正：编辑器设为「Tab = 4 空格」，ruff 会自动查出
 
 #### 五、为什么这样设计 + 落到 druglabel
 
-- 为什么 uv 把「虚拟环境 + 依赖 + 锁文件 + 运行」合成一个命令：Python 历史上 venv / pip / pip-tools / poetry / pipx 分散在五个工具里，uv 用 Rust 把它们合成一个，所以不需要 `activate`
-- 为什么 ruff + mypy：ruff 一个工具替代 flake8 + isort + black 的 lint 部分；mypy 是类型检查器，Python 的类型注解不在运行时强制（第 09 篇讲为什么这是红利）
-- 边界：ruff 规则细节与 `--fix`、pre-commit 留第 31 篇
-- 落地：`labs/python/` 的 `pyproject.toml`（`[project]` / `[dependency-groups]` / `[tool.ruff]` / `[tool.mypy]` 四段基线），无 `[build-system]`——学习项目不需要打包
+- 为什么用缩进：Python 的设计目标是「可读性优先」，缩进把「视觉结构」和「逻辑结构」强制合一，省掉 `{}` 与分号；代价是复制粘贴时容易破坏结构
+- 为什么没有 `let` / `const`：Python 的变量是「名字」，不是「容器」；不可变性由对象（`tuple` / `frozen`）而不是名字保证
+- 边界：作用域规则（LEGB）留第 06 篇
+- 落地：`scripts/hello.py`——用 `if __name__ == "__main__"` 守卫入口，直接运行时打印版本、被 import 时沉默；notebook 里用 `!uv run python scripts/hello.py` 与 `import hello` 对照两者差异（notebook 不建 `src/` 包，本篇不写 `__main__.py`）
 
 ```python
-# labs/python/notebooks/01-toolchain.ipynb 的「对照跑一遍」cell：用 tomllib 读本项目 pyproject.toml
-import tomllib
-from pathlib import Path
+# labs/python/scripts/hello.py：`__name__` 守卫的最小示例（notebook 第 02 篇「落地」cell 创建并运行）
+"""直接运行打印版本；被 import 时什么都不做。"""
 
-project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
-print(project["project"]["name"], project["dependency-groups"]["dev"])
+VERSION = "0.1.0"
+
+
+def main() -> None:
+    print(f"druglabel {VERSION}")
+
+
+if __name__ == "__main__":
+    main()
 ```
 
-- 改一改落地代码：把 `[tool.ruff] line-length` 改成 100，写一行 90 字符的代码，看 ruff 是否还报 `E501`（提示：改完要重新运行 cell，答案在 notebook 末 cell）
+- 改一改落地代码：把 `main()` 改成接收一个命令行参数并打印（提示：`import sys; sys.argv[1]`，记得处理没有参数时的 `IndexError`，答案在 notebook 末 cell）
 
 #### 六、小结、面试核心问与参考
 
-- 小结：用 `uv init` 建项目，`uv add` 管依赖，`uv run` 替代 `activate`；`pyproject.toml` 是 Python 项目的唯一配置入口；ruff 管 lint + format，mypy 管类型，两者从第一天就位
+- 小结：用缩进而非花括号组织代码块；把赋值理解为「名字绑定到对象」而不是「拷贝进变量」；用 `if __name__ == "__main__"` 保护入口
 - 面试核心问：
-  - uv 和 venv / pip / poetry 的区别是什么？为什么 uv 不需要激活虚拟环境？
-  - `pyproject.toml` 和 `requirements.txt` 有什么区别？`uv.lock` 为什么要提交？
-  - 学习项目为什么可以不要 `src/` 和 `[build-system]`？什么时候必须加回来（被打包、被别的项目 import）？
-- 参考：Python 官方文档 3.13（中文）「虚拟环境和包」；uv 官方文档「Projects」与「Using Jupyter within a project」；ruff 官方文档「Tutorial」
+  - Python 的变量和 JS 的变量有什么本质区别？`b = a` 之后修改 `b`，`a` 为什么会变？
+  - Python 为什么用缩进？混用 Tab 和空格会怎样？
+  - `if __name__ == "__main__"` 是做什么的？被 import 时会执行吗？
+- 参考：Python 官方文档 3.13（中文）「Python 速览」「更多控制流工具」
 
-**产出物**：`labs/python/`（可运行的 uv 项目 + ruff / mypy 基线 + 第一本 notebook）
+**产出物**：`scripts/hello.py`（`__name__` 守卫示例）
 
 }}
 
 ## 已有笔记
 
-- @labs\python\notebooks\01-toolchain.ipynb
+- @
 
 ## plans 地址
 
-- @docs/plans/12 python-learning-series-outline.md
+- @labs\python\notebooks\02-main.ipynb
 
 ## 规则
 
@@ -133,6 +140,7 @@ print(project["project"]["name"], project["dependency-groups"]["dev"])
 - 公开发布内容不得出现任何公司名或业务线名称（包括背景介绍）；医疗场景一律用「药品说明书助手」虚拟项目
 - 可以根据你的经验和最佳实践查漏补缺；主线要明确清晰；每个知识点都要由浅入深的彻底讲透，讲明白；每个知识点后跟 💬 面试官 → ✅ 标准答案 → 🎁 加分答案 → 🔧 真实案例
 - 文末加系列导航：> 🔖 这是「Python 学习路线」的第{{N}}篇。上一篇：《…》；下一篇预告：《…》（第 01 篇无上一篇，只写下一篇）
+- 参考 中 只保留 参考地址，类似：https://www.runoob.com/python3/python3-basic-syntax.html
 
 ## 补充
 
