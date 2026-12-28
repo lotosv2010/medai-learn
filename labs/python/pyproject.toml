@@ -3,9 +3,7 @@ name = "python-labs"
 version = "0.1.0"
 description = "Python 系列学习实验：一篇一本 notebook，不打包"
 requires-python = ">=3.13"
-dependencies = [
-    "ipykernel>=7.4.0",
-]
+dependencies = []
 
 [dependency-groups]
 dev = [

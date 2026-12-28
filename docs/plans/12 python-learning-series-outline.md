@@ -138,7 +138,7 @@
 
 | 编号 | 标题 | 核心主题 | 覆盖路线图知识点 | 开篇模式 | 实验（notebook） | 状态 |
 |---|---|---|---|---|---|---|
-| 01 | 环境与工具链：uv、ruff、mypy 与第一个 notebook | Python 3.13 + uv 项目初始化、依赖分组、最小工具链、JupyterLab 启动 | 1.1 环境 / uv / 工具链（含 1.5 最小工具链前移） | C | `notebooks/01-toolchain.ipynb` | ⬜ 待写 |
+| 01 | 环境与工具链：uv、ruff、mypy 与第一个 notebook | Python 3.13 + uv 项目初始化、依赖分组、最小工具链、JupyterLab 启动 | 1.1 环境 / uv / 工具链（含 1.5 最小工具链前移） | C | `notebooks/01-toolchain.ipynb` | ✅ 已写 |
 | 02 | 基础语法：缩进块、名字绑定与 `__name__` | 缩进即块、动态类型与名字绑定、运算符、输入输出、`if __name__ == "__main__"` | 1.1 基础语法 | A | `02-syntax-binding.ipynb` | ⬜ 待写 |
 | 03 | 数字、字符串与 `str` vs `bytes` | 数字类型、字符串方法、f-string、切片、`encode` / `decode`、UTF-8 与 Windows GBK | 1.1 数字与字符串 | A | `03-str-bytes.ipynb` | ⬜ 待写 |
 | 04 | 容器、推导式与 dataclasses | list / tuple / dict / set、可变 vs 不可变、推导式、`collections`、`enum`、`@dataclass` | 1.1 数据结构 | A | `04-containers-dataclasses.ipynb` | ⬜ 待写 |
@@ -206,13 +206,12 @@
 ```bash
 # 终端：在项目根目录（对应 labs/python/）
 uv init
-uv add httpx
 uv add --dev ruff mypy ipykernel jupyterlab
 uv run jupyter lab
 ```
 
 - 输出：`labs/python/notebooks/01-toolchain.ipynb` 第一个 cell 运行 `print("Hello, Python!")` 打印 `Hello, Python!`（已实跑）；终端依次打印 `Resolved ...` / `Installed ...`，浏览器打开 JupyterLab
-- 一句话：`uv init` ↔ `pnpm init`、`uv add` ↔ `pnpm add`、`uv add --dev` ↔ `pnpm add -D`、`uv run` ↔ `pnpm exec`，区别在于 `uv run` 会先同步环境再执行
+- 一句话：`uv init` ↔ `pnpm init`、`uv add` ↔ `pnpm add`、`uv add --dev` ↔ `pnpm add -D`、`uv run` ↔ `pnpm exec`，区别在于 `uv run` 会先同步环境再执行；`uv init` 只生成 `pyproject.toml` 和 `.python-version`，`.venv/` 与 `uv.lock` 在首次 `uv add` / `uv run` 时才生成
 - 🧪 试一试：在 `labs/python/` 下运行 `uv run python -c "import sys; print(sys.version)"`，再把 `uv run` 去掉跑一次，对比两次用的是不是同一个 Python
 
 **2.2 ruff / mypy 基线：一条命令查 lint、一条查类型**
@@ -225,9 +224,9 @@ uv run ruff check scripts notebooks
 uv run mypy
 ```
 
-- 输出：待 notebook 实际运行回填（预期：`All checks passed!`；mypy 输出 `Success: no issues found in N source files`）
+- 输出：首次跑会报 `F541 f-string without any placeholders`（notebook 里把 `print("-" * 60)` 临时写成 `print(f"-"*60)` 可复现），改回后显示 `All checks passed!`；mypy 输出 `Success: no issues found in 1 source file`，只检查 `scripts/`
 - 一句话：ruff 一个工具替代 flake8 + isort + black 的 lint 部分；mypy 是类型检查器，Python 的类型注解不在运行时强制（为什么这是红利见第 09 篇）
-- 🧪 试一试：在 `scripts/` 里写一行 100 个字符的代码，看 ruff 是否报 `E501`
+- 🧪 试一试：在 `scripts/` 里写一行 90 个字符的代码，看 ruff 是否报 `E501`（阈值来自 `[tool.ruff] line-length = 88`）
 
 **2.3 `pyproject.toml` 四段基线与 `.venv/`：`uv run` 用的是哪个环境**
 
@@ -235,12 +234,12 @@ uv run mypy
 
 ```bash
 # 终端：在 labs/python/ 下
-uv run python -c "import httpx; print(httpx.__file__)"
+uv run python -c "import sys; print(sys.executable)"
 ```
 
-- 输出：待 notebook 实际运行回填（预期路径落在 `labs\python\.venv\Lib\site-packages\httpx\__init__.py`，不是全局 Python 的 site-packages）
+- 输出：路径落在 `labs\python\.venv\Scripts\python.exe`（notebook 里用 `import ipykernel; print(ipykernel.__file__)` 印证路径落在 `.venv\Lib\site-packages\`）
 - 一句话：`pyproject.toml` 同时承担 `package.json`（`[project]`）+ devDependencies（`[dependency-groups]`）+ eslint 配置（`[tool.ruff]`）+ tsconfig（`[tool.mypy]`）的角色；`uv.lock` ≈ `pnpm-lock.yaml`；uv 的环境在 `.venv/`，`uv run` 自动用它，不需要 `activate`
-- 🧪 试一试：在 `labs/python/` 下运行 `python -c "import httpx; print(httpx.__file__)"`（不带 `uv run`），看是否报 `ModuleNotFoundError`
+- 🧪 试一试：在 `labs/python/` 下运行 `python -m mypy`（不带 `uv run`），看是否报 `No module named mypy`
 
 #### 三、像但不一样：心智差异对照
 
@@ -251,7 +250,7 @@ uv run python -c "import httpx; print(httpx.__file__)"
 
 #### 四、踩一次坑
 
-- 坑 1：在项目根目录直接 `python -m pytest` 或 `pip install`，用的是全局 Python 而不是项目环境。真实输出：`ModuleNotFoundError: No module named 'httpx'`（明明 `uv add` 过）。修正：一律 `uv run`。原因：uv 的环境在 `.venv/`，不激活就不生效
+- 坑 1：在项目根目录直接 `python -m mypy`，用的是全局 Python 而不是项目环境。真实输出：`python.exe: No module named mypy`（明明 `uv add --dev mypy` 过）。修正：一律 `uv run`。原因：uv 的环境在 `.venv/`，不激活就不生效
 - 坑 2：在 notebook 里 `!pip install xxx`，包装到了全局 Python 而不是项目 `.venv`。修正：回到终端 `uv add xxx`，notebook 里只用 `!uv add xxx`（会先同步环境）。原因：`!` 开头的命令继承 kernel 的环境变量，而 `pip` 不认 uv 的锁文件
 
 #### 五、为什么这样设计 + 落到 druglabel
@@ -266,8 +265,21 @@ uv run python -c "import httpx; print(httpx.__file__)"
 import tomllib
 from pathlib import Path
 
-project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
-print(project["project"]["name"], project["dependency-groups"]["dev"])
+def find_pyproject(start: Path) -> Path:
+    for directory in (start, *start.parents):
+        candidate = directory / "pyproject.toml"
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError("pyproject.toml not found")
+
+pyproject_path = find_pyproject(Path.cwd())
+project = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
+print("path :", pyproject_path)
+print("name :", project["project"]["name"])
+print("deps :", project["project"]["dependencies"])
+print("dev  :", project["dependency-groups"]["dev"])
+print("ruff :", project["tool"]["ruff"])
+print("mypy :", project["tool"]["mypy"])
 ```
 
 - 改一改落地代码：把 `[tool.ruff] line-length` 改成 100，写一行 90 字符的代码，看 ruff 是否还报 `E501`（提示：改完要重新运行 cell，答案在 notebook 末 cell）
