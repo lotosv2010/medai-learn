@@ -750,4 +750,4 @@ druglabel 0.1.0
 
 ---
 
-> 🔖 这是「Python 学习路线」的第 2 篇。上一篇：《Python 环境与工具链：uv、ruff、mypy 与第一个 notebook》；下一篇预告：《数字、字符串与 str vs bytes》
+> 🔖 这是「Python 学习路线」的第 2 篇。上一篇：《Python 环境与工具链：uv、ruff、mypy 与第一个 notebook（面试收藏级）》；下一篇预告：《Python 基础语法：字面量、变量、字符串、数字与 str vs bytes（面试收藏级）》
