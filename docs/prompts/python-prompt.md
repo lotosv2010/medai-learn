@@ -1,34 +1,34 @@
 # prompt
 
 ```text
-/publish 下面我们规划 Python 学习路线 阶段的第 4 篇文章，具体如下：
+/publish 下面我们规划 Python 学习路线 阶段的第 5 篇文章，具体如下：
 {{
-第 04 篇：容器、推导式与 dataclasses
+第 05 篇：条件与循环：`for...in`、`match/case` 与循环的 `else`
 
-**副标题**：JS 用 `Array` + `Object` 打天下，Python 有四种容器——选错一种，性能和可读性都差一截
+**副标题**：Python 的 `for` 不是计数循环，是「遍历任何可迭代对象」——而循环还能带 `else`
 
-**学习目标**：能根据「有序 / 无序、可变 / 不可变、是否去重」选对 list / tuple / dict / set；能写列表 / 字典 / 集合推导式；能用 `collections`、`enum`、`@dataclass` 建模药品数据并说清 dataclass 与 Pydantic 的边界
+**学习目标**：能写 `if / elif / else`、`for / while`、`break / continue`；能解释 `for...in` 遍历的是可迭代对象而不是索引；能用 `match/case` 做结构化分支；能说清循环 `else` 的执行时机
 
-**前置准备**：第 03 篇；预计 2.5 小时；notebook：`labs/python/notebooks/04-containers-dataclasses.ipynb`（运行：在 `labs/python/` 下 `uv run jupyter lab`）
+**前置准备**：第 04 篇；预计 1.5 小时；notebook：`labs/python/notebooks/05-control-flow.ipynb`（运行：在 `labs/python/` 下 `uv run jupyter lab`）
 
 **开篇模式 A（可迁移概念）**
 
-> 本篇讲容器选型与数据建模。可变默认参数的坑留第 06 篇；`__eq__` / `__hash__` 的契约留第 13 篇；Pydantic 留第 23 篇。
+> 本篇只讲控制流写法。`range` / `enumerate` / `zip` 的「循环技巧」在这里顺带讲；迭代协议本身留第 10 篇。
 
 #### 一、开篇：终点图与问题
 
-- 场景：说明书里有「适应症列表」「规格键值对」「厂家集合」，还要一个 `Drug` 对象——在 Node 里你会用数组、对象字面量、`Set`，以及 interface / class
-- 你熟悉的代码：`const tags = ['a', 'b']`、`const spec = { size: '24粒' }`、`new Set()`、`interface Drug { ... }`
-- 本篇终点图：读完后 `druglabel/models.py` 多出 `DosageForm`（`StrEnum`）、`Drug`、`Instruction` 三个类型，`Drug("D001", ...)` 不用手写 `__init__` / `__repr__` 就能实例化和打印；对应 JS 里写 `interface Drug { ... }` + 构造函数
-- 学习目标复述：① 按「有序 / 无序、可变 / 不可变、是否去重」选对 list / tuple / dict / set；② 写列表 / 字典 / 集合推导式；③ 用 `collections`、`enum`、`@dataclass` 建模药品数据并说清 dataclass 与 Pydantic 的边界
+- 场景：遍历说明书行号与内容、按剂型分支处理——Node 里你会 `for (let i = 0; ...)`、`for...of` + `entries()`、`switch`
+- 你熟悉的代码：`for (const [i, line] of lines.entries())`、`switch (form) { case '片剂': ... }`
+- 本篇终点图：读完后 `druglabel/clean.py` 多出 `parse_sections(lines)`，把说明书行按「适应症 / 用法用量 / 禁忌」等标题切成 `{标题: [行]}` 的字典；对应 JS 里 `lines.entries()` + `switch` 的分支遍历
+- 学习目标复述：① 写 `if / elif / else`、`for / while`、`break / continue`；② 解释 `for...in` 遍历的是可迭代对象而不是索引；③ 用 `match/case` 做结构化分支；④ 说清循环 `else` 的执行时机
 
-#### 二、知识点 1：四种容器怎么选，tuple 到底什么时候用
+#### 二、知识点 1：`for` 为什么不是计数循环，索引去哪了
 
 ##### 定义
 
-- Python 有四种内置容器：list（有序可变）、tuple（有序不可变、可哈希）、dict（键值映射、保序）、set（去重、O(1) 成员检测）——按「需要什么操作」选
-- 为什么这样设计：list（有序可变）、tuple（有序不可变、可哈希）、dict（键值映射、保序）、set（去重、O(1) 成员检测）——按「需要什么操作」选，不像 JS 只有两个
-- JS 对照：list ≈ `Array`、dict ≈ `Object`（但 key 可以是任意可哈希对象）、set ≈ `Set`；tuple 在 JS 里没有对应物
+- Python 的 `for x in xs` 遍历的是「可迭代对象」里的元素，不是索引；需要索引时用 `enumerate(xs)`，同时遍历多个用 `zip(a, b)`，`range(n)` 是惰性对象不是列表
+- 为什么这样设计：绝大多数循环都是「对每个元素做事」，索引是少数需求；这也让自定义对象只要实现迭代协议就能被 `for`（第 10 篇）
+- JS 对照：`for (let i = 0; i < n; i++)` ↔ `for i in range(n)`；`lines.entries()` ↔ `enumerate(lines)`；`for...of` ↔ `for x in`
 
 ##### 基本使用
 
@@ -36,64 +36,69 @@
 
 ```python
 # notebook cell 2.1
-tags = ["otc", "解热", "otc"]             # list：有序可变
-print(set(tags))                          # set：去重
-print("解热" in tags)
-spec = {"size": "24粒", "price": 12.5}    # dict：键值映射
-print(spec["size"])
+lines = ["适应症：感冒", "用法用量：每日两次"]
+for i, line in enumerate(lines):
+    print(i, line)
+for i, (a, b) in enumerate(zip(lines, ["a", "b"])):
+    print(i, a, b)
+print(list(reversed(lines)))
 ```
 
-- 输出：待 notebook 实际运行回填（预期 `{'otc', '解热'}`；`True`；`24粒`）
-- 一句话：list ≈ Array、dict ≈ Object、set ≈ Set；多出来一个 tuple（不可变、可哈希、可作 dict 键）——按「有序 / 可变 / 是否去重」四选一
-- 🧪 试一试：把 `set(tags)` 换成 `tuple(tags)` 并试试 `t = tuple(tags); t[0] = "x"`，看报什么错
+- 输出：待 notebook 实际运行回填（预期 `0 适应症：感冒` / `1 用法用量：每日两次`；`0 适应症：感冒 a` / `1 用法用量：每日两次 b`；`['用法用量：每日两次', '适应症：感冒']`）
+- 一句话：`for (let i = 0; i < n; i++)` ↔ `for i in range(n)`；需要索引时用 `enumerate(xs)`，同时遍历多个用 `zip(a, b)`，`range()` 是惰性对象不是列表
+- 🧪 试一试：把 `enumerate(lines)` 换成 `lines` 直接遍历，看输出少了什么；再加 `start=1` 看编号从几开始
 
 ##### 高阶用法
 
-- `dict.fromkeys` 去重且保持顺序（比 `set` 更常用，因为下游要稳定顺序）；set 支持 `&` / `|` / `-` 集合运算；tuple 可以解包成多个名字
-- 需要「可哈希的只读序列」当 dict 键或放进 set 时用 tuple，list 会直接报 `TypeError: unhashable type: 'list'`
+- `enumerate(xs, start=1)` 直接生成从 1 开始的编号，配合 `dict(enumerate(...))` 一行建出「编号 → 内容」的映射
+- `zip(a, b, strict=True)` 在两边长度不一致时直接抛 `ValueError`，避免静默截断（Python 3.10+）；`range` 只占常量内存，不要为了「先看一眼」去 `list(range(...))`
 
 ```python
 # notebook cell 2.1-高阶
-tags = ["otc", "解热", "otc"]
-print(list(dict.fromkeys(tags)))          # 去重且保持顺序
-print({"otc", "解热"} & {"解热", "处方药"})  # set 交集
-
-point = ("阿莫西林", "0.25g")
-name, spec = point                         # tuple 解包
-print(name, spec)
+lines = ["适应症：感冒", "用法用量：每日两次"]
+print(list(enumerate(lines, start=1)))
+print(dict(enumerate(lines, start=1)))
+try:
+    print(list(zip(lines, ["a"], strict=True)))
+except ValueError as e:
+    print(type(e).__name__, e)
 ```
 
-- 输出：待 notebook 实际运行回填（预期 `['otc', '解热']`；`{'解热'}`；`阿莫西林 0.25g`）
-- 🧪 试一试：把 `point` 从 tuple 换成 list 再当 dict 的键用，看报什么错
+- 输出：待 notebook 实际运行回填（预期 `[(1, '适应症：感冒'), (2, '用法用量：每日两次')]`；`{1: '适应症：感冒', 2: '用法用量：每日两次'}`；第三行抛 `ValueError` 并打印其信息）
+- 🧪 试一试：把 `strict=True` 去掉，看 `zip(lines, ["a"])` 是不是静默只返回一项
 
 ##### 注意事项
 
-- 坑：`matrix = [[0] * 3] * 3` 然后改 `matrix[0][0]`，发现三行全变。非预期输出。修正：`[[0] * 3 for _ in range(3)]`。原因：`* 3` 复制的是「同一个内层 list 的引用」
+- 坑：边遍历 list 边 `remove` 元素，结果跳过了相邻元素。非预期输出。修正：遍历副本 `for x in xs[:]` 或推导式新建列表。原因：遍历依赖索引，删除后索引错位
 
 ```python
-matrix = [[0] * 3] * 3        # 三行是同一个 list 的引用
-matrix[0][0] = 1
-print(matrix)                 # [[1, 0, 0], [1, 0, 0], [1, 0, 0]]
+xs = [1, 2, 2, 3]
+for x in xs:            # 错误：边遍历边删，相邻元素被跳过
+    if x == 2:
+        xs.remove(x)
+print(xs)               # [1, 2, 3]
 
-matrix = [[0] * 3 for _ in range(3)]   # 每行独立
-matrix[0][0] = 1
-print(matrix)                 # [[1, 0, 0], [0, 0, 0], [0, 0, 0]]
+xs = [1, 2, 2, 3]
+for x in xs[:]:         # 正确：遍历副本
+    if x == 2:
+        xs.remove(x)
+print(xs)               # [1, 3]
 ```
 
 ##### 面试（简版）
 
-- 考点：list 与 tuple 的区别；tuple 里的元素能不能改
-- 答案：list 有序可变，tuple 有序不可变、可哈希、可作 dict 键；tuple 本身不可变，但元素如果是可变对象（如 list），元素的内容仍可修改
-- 佐证代码：cell 2.1 的 `set(tags)` 去重得到 `{'otc', '解热'}`；`t = tuple(tags); t[0] = "x"` 会抛 `TypeError`
+- 考点：Python 的 `for` 与 JS 的 `for` 的本质区别；需要索引怎么办
+- 答案：Python 的 `for` 遍历可迭代对象的元素，不是计数循环；需要索引时用 `enumerate(xs)`，同时遍历多个序列用 `zip(a, b)`，要计数循环写 `for i in range(n)`
+- 佐证代码：cell 2.1 的 `for i, line in enumerate(lines)` 输出 `0 适应症：感冒` / `1 用法用量：每日两次`
 - （完整答法见文末「面试核心问」）
 
-#### 二、知识点 2：为什么一行推导式能替代 `map` + `filter`
+#### 二、知识点 2：`match/case` 和 `switch` 差在哪
 
 ##### 定义
 
-- 推导式用一行表达式构造 list / dict / set：`[x for x in arr if cond]`，读起来是「对每个元素做什么、满足什么条件」
-- 为什么这样设计：把「map + filter」压缩成一行，且比 `map()` 更可读
-- JS 对照：`arr.map(...).filter(...)` ↔ `[x for x in arr if cond]`；dict / set 推导式同理
+- `match/case` 是结构化模式匹配：`case` 里可以 `|` 合并多个模式、可以解包序列 / 映射、可以加 `if` 守卫——不是 JS `switch` 那种常量比较
+- 为什么这样设计：`match/case` 按「模式」而不是「值」分支，能同时做解包与守卫，避免 JS `switch` 里写一堆 `if` 判断
+- JS 对照：`switch (form) { case '片剂': ... }` ↔ `match form: case "片剂": ...`，但 Python 的 `case` 是模式、不需要 `break`、能解包
 
 ##### 基本使用
 
@@ -101,51 +106,73 @@ print(matrix)                 # [[1, 0, 0], [0, 0, 0], [0, 0, 0]]
 
 ```python
 # notebook cell 2.2
-nums = [1, 2, 3, 4]
-print([n * 2 for n in nums])
-print({n: n * n for n in nums})
-print({n % 2 for n in nums})
+def describe(form: str) -> str:
+    match form:
+        case "片剂" | "胶囊":
+            return "固体制剂"
+        case str() as other if other:
+            return f"其他剂型：{other}"
+        case _:
+            return "未知"
+
+print(describe("片剂"), describe("口服液"), describe(""))
 ```
 
-- 输出：待 notebook 实际运行回填（预期 `[2, 4, 6, 8]`；`{1: 1, 2: 4, 3: 9, 4: 16}`；`{0, 1}`）
-- 一句话：`[x for x in arr if cond]` 一行替代 `arr.map(...).filter(...)`，dict / set 推导式同理
-- 🧪 试一试：给 list 推导式加上 `if n % 2 == 0`，看只剩哪些数
+- 输出：待 notebook 实际运行回填（预期 `固体制剂 其他剂型：口服液 未知`）
+- 一句话：`switch` ↔ `match/case`，但 `case` 是模式匹配（可 `|` 合并、可解包、可加 `if` 守卫），不是常量比较；`case 1 | 2:` 不能写成 `case (1 or 2):`
+- 🧪 试一试：把 `case "片剂" | "胶囊":` 改成 `case ("片剂", "胶囊"):` 再调用 `describe("片剂")`，看是否还能匹配上
 
 ##### 高阶用法
 
-- 多重 `for` 可以展平嵌套列表；生成器表达式 `(...)` 不建中间列表，适合传给 `sum()` / `any()` 这类聚合函数
-- 推导式里还能放条件表达式（`a if cond else b`），但嵌套超过两层就该拆成普通循环
+- 序列模式 `case ["clean", *paths]:` 能按位置解包命令参数，`*paths` 捕获剩余部分；映射模式 `case {"size": size}:` 按 key 取值
+- 顺序很重要：`case _:` 必须放最后，`case str() as other if other:` 这类带守卫的模式要放在更具体的字面量模式之后
 
 ```python
 # notebook cell 2.2-高阶
-rows = [["片剂", "胶囊"], ["胶囊", "颗粒"]]
-print([form for row in rows for form in row])          # 展平
-print([n for n in range(10) if n % 2 == 0][:3])
-print(sum(n for n in range(10)))                        # 生成器表达式，不建列表
+def route(command: list[str]) -> str:
+    match command:
+        case ["clean", *paths]:
+            return f"清洗 {len(paths)} 个文件"
+        case ["show", drug_id]:
+            return f"查看 {drug_id}"
+        case _:
+            return "未知命令"
+
+print(route(["clean", "a.md", "b.md"]))
+print(route(["show", "D001"]))
 ```
 
-- 输出：待 notebook 实际运行回填（预期 `['片剂', '胶囊', '胶囊', '颗粒']`；`[0, 2, 4]`；`45`）
-- 🧪 试一试：把 `sum(n for n in range(10))` 改成 `sum([n for n in range(10)])`，用 `sys.getsizeof` 对比两者占用的内存
+- 输出：待 notebook 实际运行回填（预期 `清洗 2 个文件`；`查看 D001`）
+- 🧪 试一试：把 `route(["show", "D001"])` 改成 `route(["show"])`，看落到哪个分支
 
 ##### 注意事项
 
-- 注意：推导式是「先建整个结果」，数据量大时用生成器表达式；带副作用的循环（写文件、调接口）不要塞进推导式
-- dict 推导式里同名键会覆盖，别用它做「累加」——要累加用普通循环或 `Counter`
+- 坑：`match x: case 1 | 2:` 写成 `case (1 or 2):`。真实报错或永远不匹配。修正：`|` 是「或模式」。原因：`match` 里是模式语法，不是布尔表达式
+
+```python
+x = 2
+match x:
+    # 错误：case (1 or 2) 是布尔表达式求值成 1，只有 x == 1 才匹配
+    # case (1 or 2):
+    # 正确：| 是「或模式」
+    case 1 | 2:
+        print("匹配上了")
+```
 
 ##### 面试（简版）
 
-- 考点：推导式的写法与适用场景；和 `map` / `filter` 的关系
-- 答案：`[x for x in arr if cond]` 等价于 `arr.map(...).filter(...)`，dict / set 推导式同理；推导式建整个结果，数据量大或要流式处理时用生成器表达式
-- 佐证代码：cell 2.2 输出 `[2, 4, 6, 8]` / `{1: 1, 2: 4, 3: 9, 4: 16}` / `{0, 1}`
+- 考点：`match/case` 与 `switch` 的差异；`|` 在模式里的含义
+- 答案：`match/case` 是结构化模式匹配，`case` 支持 `|` 合并、序列 / 映射解包、`if` 守卫，不需要 `break`，也没有贯穿；`|` 是或模式，不能写成 `(1 or 2)`
+- 佐证代码：cell 2.2 的 `describe("片剂")` 输出 `固体制剂`，`describe("口服液")` 走守卫分支输出 `其他剂型：口服液`
 - （完整答法见文末「面试核心问」）
 
-#### 二、知识点 3：不写 `__init__` 怎么建模一个 `Drug`
+#### 二、知识点 3：循环后面的 `else` 什么时候执行
 
 ##### 定义
 
-- `@dataclass` 自动生成 `__init__` / `__repr__` / `__eq__`，只建模不校验类型；`StrEnum` 限制取值范围；`Counter` / `defaultdict` / `deque` 是标准库给 list / dict 的补强
-- 为什么这样设计：Python 没有对象字面量，`@dataclass` 让「纯数据类」不用手写 `__init__`；它不校验类型，校验是 Pydantic 的事
-- JS 对照：`interface Drug { ... }` + 手写构造函数 ↔ `@dataclass class Drug:`；`enum` ↔ `StrEnum`；运行时校验（zod / io-ts）↔ Pydantic
+- `for...else` / `while...else` 的 `else` 在「循环正常结束、没被 `break` 打断」时执行，把「找遍了没找到」从标志变量里解放出来
+- 为什么这样设计：把「找遍了没找到」这种逻辑从「标志变量」里解放出来，常用于搜索；语义更接近 `try...else`
+- JS 对照：JS 里没有对应语法，只能用 `found` 标志变量 + 循环后判断
 
 ##### 基本使用
 
@@ -153,132 +180,97 @@ print(sum(n for n in range(10)))                        # 生成器表达式，�
 
 ```python
 # notebook cell 2.3
-from collections import Counter
-from dataclasses import dataclass, field
-from enum import StrEnum
+for x in [1, 3, 5]:
+    if x % 2 == 0:
+        print("找到偶数", x)
+        break
+else:
+    print("没找到偶数")
 
-class DosageForm(StrEnum):
-    TABLET = "片剂"
-    CAPSULE = "胶囊"
-
-@dataclass
-class Drug:
-    drug_id: str
-    form: DosageForm
-    tags: list[str] = field(default_factory=list)
-
-d = Drug("D001", DosageForm.CAPSULE)
-print(d, Counter(["片剂", "胶囊", "胶囊"]).most_common(1))
+for x in [1, 2, 5]:
+    if x % 2 == 0:
+        print("找到偶数", x)
+        break
+else:
+    print("没找到偶数")
 ```
 
-- 输出：待 notebook 实际运行回填（预期 `Drug(drug_id='D001', form=<DosageForm.CAPSULE: '胶囊'>, tags=[]) [('胶囊', 2)]`）
-- 一句话：`@dataclass` 自动生成 `__init__` / `__repr__` / `__eq__`，只建模不校验类型（校验是第 23 篇 Pydantic 的事）；`StrEnum` 限制取值范围；`Counter` / `defaultdict` / `deque` 是标准库给 list / dict 的补强
-- 🧪 试一试：给 `Drug` 加一个 `name: str` 字段再实例化，看报错缺了哪个参数、打印出来的 repr 长什么样
+- 输出：待 notebook 实际运行回填（预期 `没找到偶数` / `找到偶数 2`）
+- 一句话：`for...else` 的 `else` 在「循环没被 `break` 打断」时执行，把「找遍了没找到」从标志变量里解放出来；`while...else` 同理
+- 🧪 试一试：把第二个循环的 `break` 删掉，看 `else` 是否也被执行
 
 ##### 高阶用法
 
-- `dataclasses.replace` 基于已有实例生成新实例（改一个字段、其余沿用）；`asdict` 把实例转成嵌套 dict，方便写日志或喂给 JSON
-- `StrEnum` 是 `str` 的子类，成员可以直接和字符串比较、直接拼进 f-string
+- `continue` 不影响 `else`——只有 `break` 会跳过它；搜索「说明书里有没有禁忌章节」是典型用法
+- `while...else` 同理：条件自然变假时执行 `else`，`break` 则跳过；`try...else` 也是「没走异常分支才执行」的同一思路
 
 ```python
 # notebook cell 2.3-高阶
-from dataclasses import asdict, replace
-
-d = Drug("D001", DosageForm.CAPSULE)
-d2 = replace(d, drug_id="D002")
-print(d2)
-print(asdict(d2))
-print(DosageForm.CAPSULE == "胶囊")
+lines = ["适应症：感冒", "用法用量：每日两次"]
+for i, line in enumerate(lines, start=1):
+    if line.startswith("禁忌"):
+        print("禁忌在第", i, "行")
+        break
+else:
+    print("没有找到禁忌章节")
 ```
 
-- 输出：待 notebook 实际运行回填（预期 `Drug(drug_id='D002', form=<DosageForm.CAPSULE: '胶囊'>, tags=[])`；`asdict` 输出含 `drug_id` / `form` / `tags` 三个键的字典；`True`）
-- 🧪 试一试：在 `replace` 里再传 `tags=["otc"]`，看新实例的 `tags` 与 `d.tags` 是不是同一个 list
+- 输出：待 notebook 实际运行回填（预期 `没有找到禁忌章节`）
+- 🧪 试一试：在 `lines` 里加一行 `"禁忌：尚不明确"`，看 `else` 是否不再执行
 
 ##### 注意事项
 
-- 坑：`@dataclass class D: x: list = []` 报 `ValueError: mutable default <class 'list'> for field x is not allowed`。修正：`x: list = field(default_factory=list)`。原因：默认值在类定义时求值一次，所有实例共享
-
-```python
-# 错误：可变默认值会被所有实例共享（dataclass 直接拒绝）
-# @dataclass
-# class D:
-#     x: list = []
-# 正确：用 default_factory，每次实例化生成新 list
-@dataclass
-class D:
-    x: list = field(default_factory=list)
-```
+- 注意：`else` 缩进要和 `for` / `while` 对齐，不要和循环体里的 `if` 对齐——对齐错位会让「没找到」的逻辑永远不执行
+- 循环体里用 `return` 退出函数时，`else` 同样不会执行；`else` 只关心「有没有 `break`」
 
 ##### 面试（简版）
 
-- 考点：`@dataclass` 做了什么；dataclass 与 Pydantic `BaseModel` 的边界
-- 答案：`@dataclass` 自动生成 `__init__` / `__repr__` / `__eq__`，只建模不校验类型；需要在运行时校验外部输入（接口、配置文件）时用 Pydantic（第 23 篇）
-- 佐证代码：cell 2.3 的 `Drug("D001", DosageForm.CAPSULE)` 打印 `Drug(drug_id='D001', form=<DosageForm.CAPSULE: '胶囊'>, tags=[])`，没有手写 `__init__`
+- 考点：循环 `else` 的执行时机；与 `try...else` 的相似之处
+- 答案：`else` 在循环「正常结束、没有被 `break` 打断」时执行；语义上等价于「找遍了没找到」的分支，和 `try...else`（没抛异常才执行）是同一思路
+- 佐证代码：cell 2.3 第一个循环输出 `没找到偶数`，第二个循环 `break` 后只输出 `找到偶数 2`、不执行 `else`
 - （完整答法见文末「面试核心问」）
 
 #### 三、线上 / 生产环境最佳用法
 
 - 场景 → 做法 → 一行代码 / 配置 → 为什么：
-  - 有序、要增删改 → 用 list → `tags = ["otc", "解热"]` → 可变、可排序、语义最直白
-  - 不可变、要作 dict 键 / 放进 set → 用 tuple → `key = (drug_id, form)` → list 不可哈希，直接报 `TypeError`
-  - 去重 / 成员检测 → 用 set → `"解热" in set(tags)` → O(1)，list 是 O(n)
-  - 键值映射且要稳定顺序 → 用 dict → `dict.fromkeys(tags)` 去重保序 → 3.7+ 保序，下游输出稳定
-  - 建模药品数据 → `@dataclass` + `field(default_factory=list)` → `tags: list[str] = field(default_factory=list)` → 可变默认值不能写成 `= []`
-  - 构造二维结构 → 用推导式而不是 `*` 复制 → `[[0] * 3 for _ in range(3)]` → `*` 复制的是同一个内层 list 的引用
-- 落地：`druglabel/models.py`——全系列复用的 `Drug` / `Instruction`
+  - 遍历时要行号 → 用 `enumerate` 而不是手写计数器 → `for i, line in enumerate(lines, start=1)` → 不用维护索引变量，也不会漏 `i += 1`
+  - 同时遍历多个序列 → `zip(a, b, strict=True)` → `for a, b in zip(lines, expected, strict=True)` → 长度不一致时直接报错，不静默截断
+  - 边遍历边删除 → 遍历副本或新建列表 → `for x in xs[:]:` → 删除会让索引错位、跳过相邻元素
+  - 多分支且要解包 → `match/case` → `case ["clean", *paths]:` → 比 `if / elif` 链更能表达结构
+  - 搜索循环 → 用 `for...else` → `for x in xs: ... else: print("没找到")` → 不用 `found` 标志变量
+- 落地：`clean.py` 增加 `parse_sections`——按「适应症 / 用法用量 / 禁忌」标题切分说明书
 
 ```python
-# labs/python/notebooks/04-containers-dataclasses.ipynb 的「落地」cell（models.py）：全系列复用的数据模型
-"""药品与说明书的数据模型（阶段一用 dataclass，阶段三后可换成 Pydantic）。"""
-
-from dataclasses import dataclass, field
-from enum import StrEnum
+# labs/python/notebooks/05-control-flow.ipynb 的「落地」cell（clean.py（续））：按章节标题切分说明书
+_SECTION_TITLES = ("适应症", "用法用量", "禁忌", "不良反应", "贮藏")
 
 
-class DosageForm(StrEnum):
-    """剂型枚举。"""
-
-    TABLET = "片剂"
-    CAPSULE = "胶囊"
-    GRANULE = "颗粒"
-    LIQUID = "口服液"
-
-
-@dataclass
-class Drug:
-    """药品。"""
-
-    drug_id: str
-    name: str
-    spec: str
-    form: DosageForm
-    manufacturer: str
-    tags: list[str] = field(default_factory=list)
-
-
-@dataclass
-class Instruction:
-    """说明书，与药品一对一。"""
-
-    instruction_id: str
-    drug_id: str
-    indications: list[str] = field(default_factory=list)
-    dosage: str = ""
-    contraindications: list[str] = field(default_factory=list)
-    adverse_reactions: list[str] = field(default_factory=list)
-    storage: str = ""
+def parse_sections(lines: list[str]) -> dict[str, list[str]]:
+    """把说明书行按章节标题切成 {标题: [行]}；标题不在已知列表里的归入空串键。"""
+    sections: dict[str, list[str]] = {}
+    current = ""
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            continue
+        matched = next((t for t in _SECTION_TITLES if line.startswith(t)), "")
+        if matched:
+            current = matched
+            sections.setdefault(current, [])
+            continue
+        sections.setdefault(current, []).append(line)
+    return sections
 ```
 
-- 跑一下落地代码：notebook 里实例化 `Drug(...)` / `Instruction(...)` 并 `print`，看 `@dataclass` 自动生成的 `__repr__`（输出待 notebook 实际运行回填）
-- 改一改落地代码：给 `Drug` 加一个 `@property def is_otc(self) -> bool`（提示：第 09 篇会讲 property，这里先照猫画虎；或者用 `tags` 里是否含 `"otc"` 判断，答案在 notebook 末 cell）
+- 跑一下落地代码：在 notebook 里对示例说明书行调用 `parse_sections`，得到 `{标题: [行]}` 的字典（输出待 notebook 实际运行回填）
+- 改一改落地代码：把 `parse_sections` 改成 `match/case` 实现（提示：`case str() as s if s.startswith(...)` 守卫写法，或回到 `if / elif`，答案在 notebook 末 cell）
 
 #### 四、扩展
 
-- `frozen=True` 与 `__eq__` / `__hash__` 的契约：留第 13 篇
-- 可变默认参数的坑（函数版）：留第 06 篇
-- Pydantic `BaseModel`（运行时校验、类型转换）：留第 23 篇
-- `collections` 的 `defaultdict` / `deque` / `namedtuple`：Python 官方文档「`collections`」按需查
-- `typing` 的 `TypedDict` / `Literal` / 泛型容器：留第 09 篇类型注解部分
+- 生成器与 `itertools`：留第 10 篇
+- 迭代协议（`__iter__` / `__next__`）：留第 10 篇
+- `match/case` 的完整模式语法（类模式、OR 模式、AS 模式）：Python 官方文档「复合语句 · match」按需查
+- `if / elif / else` 与 `and` / `or` / `not` 的短路求值：Python 官方文档「更多控制流工具」按需查
 
 #### 五、小结
 
@@ -286,52 +278,51 @@ class Instruction:
 
 | 可直接迁移 | 像但不同 | Python 独有 |
 |---|---|---|
-| list ≈ Array、dict ≈ Object（但 key 可以是任意可哈希对象） | tuple 是「不可变 list」，但元素本身可变；可作 dict 键 | 推导式（list / dict / set）；`collections.deque` / `Counter` / `defaultdict` |
-| `for...of` ↔ `for x in` | `{}` 是空 dict 不是空块；没有对象字面量里的方法简写 | `@dataclass`：自动生成 `__init__` / `__repr__` / `__eq__`；`Enum` / `StrEnum` |
+| `if / else if / else` ↔ `if / elif / else` | `for` 没有 C 风格三段式，遍历的是元素；需要索引用 `enumerate` | `for...else` / `while...else`：循环「正常结束」时执行，`break` 则不执行 |
+| `break` / `continue` | `match/case` 是模式匹配（可解包、可守卫），不只是常量比较 | `range()` 是惰性对象，不是列表 |
 
 - 小结：
-  - 按「有序 / 可变 / 去重」四选一容器
-  - 用推导式替代 `map` + `filter`
-  - 用 `@dataclass` 建模纯数据，可变默认值用 `default_factory`
+  - 用 `enumerate` / `zip` 替代索引循环
+  - 遍历时不要修改正在遍历的容器
+  - 循环 `else` 在「没 `break`」时执行
 
-**产出物**：`druglabel/models.py`（`DosageForm` / `Drug` / `Instruction`）
+**产出物**：`clean.parse_sections`
 
 #### 六、面试核心问
 
-**面试核心问 1：list 和 tuple 的区别是什么？tuple 里的元素可以修改吗？**
+**面试核心问 1：Python 的 `for` 循环和 JS 的 `for` 有什么本质区别？**
 
-- 💬 面试官：list 和 tuple 的区别是什么？tuple 里的元素可以修改吗？
-- ✅ 标准答案：list 有序可变，可以增删改、支持排序；tuple 有序不可变、可哈希，能作 dict 的键或放进 set。tuple 本身不可变，但如果元素是可变对象（比如 tuple 里放了一个 list），元素的内容仍然可以修改——「不可变」说的是 tuple 的引用不指向别的对象
-- 🎁 加分答案：选容器的标准是「有序 / 可变 / 是否去重」三问；需要不可变、可哈希、能作键的只读序列就用 tuple，需要增删改就用 list
-- 🔧 真实案例：`t = tuple(tags)` 之后 `t[0] = "x"` 会抛 `TypeError`，说明 tuple 不支持项赋值
+- 💬 面试官：Python 的 `for` 循环和 JS 的 `for` 有什么本质区别？
+- ✅ 标准答案：Python 的 `for x in xs` 遍历的是可迭代对象的元素，不是索引，也没有 C 风格的三段式；需要索引时用 `enumerate(xs)`，同时遍历多个序列用 `zip(a, b)`，计数循环写 `for i in range(n)`。因为遍历的是元素，任何实现了迭代协议的自定义对象都能直接放进 `for`（第 10 篇）
+- 🎁 加分答案：`range()` 是惰性对象不是列表，不会一次建出整个序列；`zip(..., strict=True)` 在长度不一致时直接抛 `ValueError`，避免静默截断
+- 🔧 真实案例：cell 2.1 用 `enumerate(lines)` 得到 `0 适应症：感冒` / `1 用法用量：每日两次`，用 `enumerate(zip(lines, ["a", "b"]))` 同时拿到行号、行内容和对齐的第二列
 
-**面试核心问 2：`[[0] * 3] * 3` 有什么问题？为什么？**
+**面试核心问 2：边遍历边删除元素会出什么问题？怎么解决？**
 
-- 💬 面试官：`[[0] * 3] * 3` 有什么问题？为什么？
-- ✅ 标准答案：`* 3` 复制的是「同一个内层 list 的引用」，三行其实指向同一个对象；改 `matrix[0][0]` 会让三行全变。修正：用推导式 `[[0] * 3 for _ in range(3)]`，每一行独立创建
-- 🎁 加分答案：这和「赋值是名字绑定而不是拷贝」是同一件事——需要独立副本时要显式复制，二维结构用推导式建
-- 🔧 真实案例：`matrix = [[0] * 3] * 3; matrix[0][0] = 1` 之后 `print(matrix)` 得到 `[[1, 0, 0], [1, 0, 0], [1, 0, 0]]`；换成推导式后得到 `[[1, 0, 0], [0, 0, 0], [0, 0, 0]]`
+- 💬 面试官：边遍历边删除元素会出什么问题？怎么解决？
+- ✅ 标准答案：遍历依赖索引，删除元素后后面的元素前移，索引错位，导致相邻元素被跳过、或访问越界。解决：遍历副本 `for x in xs[:]`，或者用推导式新建一个列表，或者倒序遍历
+- 🎁 加分答案：更 Python 的做法是不原地改——`[x for x in xs if x != 2]` 一行得到新列表，既不会错位，也符合「遍历时不要修改正在遍历的容器」这条习惯
+- 🔧 真实案例：`xs = [1, 2, 2, 3]` 边遍历边 `remove(2)` 之后 `print(xs)` 输出 `[1, 2, 3]`（漏掉一个 2）；改成 `for x in xs[:]` 后输出 `[1, 3]`
 
-**面试核心问 3：dataclass 和 Pydantic `BaseModel` 有什么区别？什么时候用哪个？**
+**面试核心问 3：循环的 `else` 子句什么时候执行？它和 `try...else` 有什么相似之处？**
 
-- 💬 面试官：dataclass 和 Pydantic `BaseModel` 有什么区别？什么时候用哪个？
-- ✅ 标准答案：`@dataclass` 自动生成 `__init__` / `__repr__` / `__eq__`，只建模不校验类型，轻量、无额外依赖；Pydantic `BaseModel` 会在构造时校验类型、做类型转换、给出清晰的校验错误。项目内部流转的数据用 dataclass，跨边界（接口入参、配置文件）用 Pydantic
-- 🎁 加分答案：dataclass 的可变默认值必须写 `field(default_factory=list)`，直接写 `= []` 会报 `ValueError: mutable default <class 'list'> for field x is not allowed`；`StrEnum` 和 `dataclass` 组合就能把「剂型」的取值范围收住
-- 🔧 真实案例：`Drug("D001", DosageForm.CAPSULE)` 打印 `Drug(drug_id='D001', form=<DosageForm.CAPSULE: '胶囊'>, tags=[])`，没写一行 `__init__`；但把 `drug_id` 传成数字不会报错——这正是第 23 篇换 Pydantic 的理由
+- 💬 面试官：循环的 `else` 子句什么时候执行？它和 `try...else` 有什么相似之处？
+- ✅ 标准答案：`for...else` / `while...else` 的 `else` 在循环「正常结束、没有被 `break` 打断」时执行；循环体里用 `return` 退出函数或 `break` 跳出，`else` 都不会执行。它和 `try...else`（没有抛异常才执行）是同一思路：描述「没有走异常 / 中断分支」时该做的事
+- 🎁 加分答案：`continue` 不影响 `else`；典型用法是「搜索」——找到了就 `break`，循环走完还没找到才进 `else`，不用维护 `found` 标志变量
+- 🔧 真实案例：cell 2.3 第一个循环（`[1, 3, 5]` 找偶数）输出 `没找到偶数`，第二个循环（`[1, 2, 5]`）`break` 后输出 `找到偶数 2`，`else` 没有执行
 
 #### 七、参考
 
-- Python 官方文档 3.13（中文）「数据结构」：https://docs.python.org/zh-cn/3/tutorial/datastructures.html
-- Python 官方文档 3.13（中文）「`dataclasses`」：https://docs.python.org/zh-cn/3/library/dataclasses.html
-- Python 官方文档 3.13（中文）「`enum`」：https://docs.python.org/zh-cn/3/library/enum.html
+- Python 官方文档 3.13（中文）「更多控制流工具」：https://docs.python.org/zh-cn/3/tutorial/controlflow.html
+- Python 官方文档 3.13（中文）「复合语句 · match」：https://docs.python.org/zh-cn/3/reference/compound_stmts.html#the-match-statement
+- PEP 634 – Structural Pattern Matching: Specification：https://peps.python.org/pep-0634/
 
-> 🔖 这是「Python 学习路线」的第 4 篇。上一篇：《数字、字符串与 `str` vs `bytes`》；下一篇预告：《条件与循环：`for...in`、`match/case` 与循环的 `else`》
-
+> 🔖 这是「Python 学习路线」的第 5 篇。上一篇：《容器、推导式与 dataclasses》；下一篇预告：《函数、作用域与 functools》
 }}
 
 ## 已有笔记
 
-- @
+- @labs\python\notebooks\05-control-flow.ipynb
 
 ## plans 地址
 
