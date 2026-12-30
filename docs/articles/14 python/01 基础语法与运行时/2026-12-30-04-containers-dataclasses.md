@@ -1172,24 +1172,18 @@ True
 
 | 知识点 | 一句话说清 | 考察频率 |
 |--------|-----------|---------|
-| list vs tuple | list 有序可变；tuple 有序不可变、可哈希、可作 dict 键 | 必考 |
-| tuple 的「不可变」 | 引用不可换；元素是 list 时内容仍可改 | 高频 |
-| list 不可哈希 | 作 dict 键报 `TypeError: unhashable type: 'list'` | 高频 |
-| dict 保序 | 3.7+ 插入顺序；`{}` 是空 dict，空 set 写 `set()` | 高频 |
-| dict 取值 | `d[key]` 抛 `KeyError`；`d.get(key, default)` 返回默认值 | 高频 |
-| set 去重与运算 | `&` / `|` / `-` / `^`；无序、O(1) 成员检测 | 高频 |
-| `remove` vs `discard` | 删不存在的元素：remove 抛 `KeyError`，discard 静默返回 | 中频 |
-| `dict.fromkeys` | 去重且保持顺序，比 `set` 更适合下游要顺序的场景 | 中频 |
-| `[[0] * 3] * 3` | `*` 复制的是同一内层 list 的引用；用推导式建二维 | 必考 |
-| 推导式 | `[x for x in arr if cond]` ≈ `map + filter`；dict / set 同理 | 高频 |
-| 生成器表达式 | `(...)` 惰性求值；100 万元素 192 字节 vs 列表 8448728 字节 | 高频 |
-| 解包与 `*` | `a, *rest = seq` 收剩余；`a, b = b, a` 交换 | 高频 |
+| list vs tuple | list 有序可变；tuple 有序不可变，只有元素都可哈希时才能作 dict 键或放进 set | 必考 |
+| tuple 的「不可变」 | 引用不能换指向；元素是 list 时，内容仍可修改 | 高频 |
+| list 不可哈希 | 作 dict 键或放进 set 报 `TypeError: unhashable type: 'list'` | 高频 |
+| dict 取值 | `d[key]` 缺键抛 `KeyError`；`d.get(key, default)` 返回默认值 | 高频 |
+| dict 保序 | 3.7+ 按插入顺序遍历 | 中频 |
+| set 运算与去重 | 支持交、并、差、对称差；无序，成员检测平均 O(1)；空集合写 `set()`，`{}` 是空 dict | 高频 |
+| `remove` vs `discard` | 元素不存在时，`remove` 抛 `KeyError`，`discard` 静默 | 中频 |
+| `[[0] * 3] * 3` | `*` 复制的是同一个内层 list 的引用；二维结构用推导式建 | 必考 |
+| 推导式 vs 生成器表达式 | 推导式立即建出列表；生成器惰性求值，100 万元素时仅 192 字节，列表为 8448728 字节 | 高频 |
 | `@dataclass` | 自动生成 `__init__` / `__repr__` / `__eq__`，不校验类型 | 必考 |
-| `default_factory` | 可变默认值写 `= []` 报 `ValueError`，用 `field(default_factory=list)` | 必考 |
-| `StrEnum` | `str` 子类，成员可直接和字符串比较；`Enum` 收取值范围 | 高频 |
-| dataclass vs Pydantic | 内部数据用 dataclass；跨边界校验用 Pydantic | 必考 |
-| `Counter` / `defaultdict` / `deque` | 标准库给 list / dict 的补强；`most_common` 统计频次 | 中频 |
-| `replace` / `asdict` | 基于已有实例生成新实例；实例转 dict | 中频 |
+| 可变默认值 | dataclass 里写 `= []` 报 `ValueError`，改用 `field(default_factory=list)` | 必考 |
+| dataclass vs Pydantic | 内部数据用 dataclass；跨边界（接口入参、配置）用 Pydantic 校验 | 必考 |
 
 ---
 
