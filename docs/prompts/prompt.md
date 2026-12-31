@@ -1,66 +1,71 @@
 # prompt
 
 ```text
-/publish 下面我们规划 泛客户端：微信小程序系列 的第12篇文章，具体如下：
+/publish 下面我们规划 前端专题 系列 的第1篇文章，具体如下：
 {{
 ## 知识点范围
 
-### 第 12 篇：小程序云开发：云函数 / 云数据库 / 云调用与自建后端对比
+### 第 01 篇：CSS-in-JS 深度：运行时 vs 零运行时
 
-**副标题**：云开发不是要取代后端工程师，而是给"没有后端团队"的场景提供另一个选择
+**副标题**：样式写进 JS 是进步还是倒退？关键看运行时成本落在哪
 
-> 本篇讲云开发能力边界与选型判断，自建 Node.js 后端的具体架构设计见《09 Node.js 全栈》系列，本篇重点是"什么场景选云开发、什么场景选自建后端"的决策依据，不重复讲解 Node.js 后端工程细节
+> 与已有系列的分工：《03 工程化与构建工具》的 CSS 工程化篇讲 Modules / Tailwind / Design Token 基础，本篇不重复入门用法，只讲**为什么零运行时、动态性怎么解决、成本落在哪**；React commit 阶段见《07 React 18》commit 篇。
 
-#### 一、使用与实践
+#### 一、样式方案全景（按方案分章）
 
-- 医疗集团的一个小型内部工具小程序（如内部用药登记表），没有独立后端团队支持，用云开发可以让前端工程师独立完成全部开发，不依赖后端排期
-- 已有成熟的 `apps/his-api`（Node.js/Hono 后端）承载核心业务，新的营销活动小程序页面是否值得再引入一套云开发体系，还是直接复用现有后端接口——这是真实项目中常见的选型判断
-- 云函数里直接操作云数据库、调用微信开放接口，省去了"部署服务器、管理运维"的环节，但也带来了供应商锁定的代价
+- 开篇：药师工作台药品状态标签 → 传统 class 拼接痛点 → CSS-in-JS 的价值点 → 全景表（运行时开销 × 动态能力）
+- 主线：同一个「药品状态标签」用六种方案各写一遍
 
-#### 二、设计与原理
+#### 二、运行时 CSS-in-JS
 
-- **云函数（Cloud Functions）**：运行在腾讯云环境的 Node.js 函数，小程序端可以直接 `wx.cloud.callFunction()` 调用，无需自己搭建 HTTP 服务器和处理路由——类似 Serverless/FaaS 架构，按调用次数和资源消耗计费
-- **云数据库**：基于 MongoDB 的文档型数据库，提供小程序端直接读写的 SDK（需配合安全规则限制权限），也可以在云函数内用管理员权限访问——省去了搭建和运维数据库的成本，但查询能力和复杂事务支持不如自建 MySQL/PostgreSQL 灵活
-- **云调用（Cloud Call）**：云函数内可以直接、免鉴权地调用微信开放接口（如发送订阅消息、获取 openid），不需要像自建后端那样自己维护 access_token 的获取和刷新逻辑
-- **云开发 vs 自建后端**（决策核心）：云开发的优势是**开发效率高、无需运维、与微信生态无缝集成**，代价是**供应商锁定**（迁移成本高）、**复杂业务逻辑和多端复用能力弱于自建后端**（如果同时要支持 App/H5/小程序共享同一套后端，云开发不是好选择）；自建后端（如本项目 `apps/his-api`）的优势是架构自主可控、可被多端复用、复杂查询和事务能力更强，代价是需要自己承担运维和基础设施成本
-- **适用边界判断**：功能相对独立、生命周期短、无需与现有后端数据打通的小工具/活动页适合云开发；核心业务、需要多端复用、需要复杂数据关系和事务保证的场景应该用自建后端，医疗行业对数据合规和可控性要求高，核心处方/病历数据更适合放在自建后端而非云开发
+- 一次 `styled.span` 的完整链路：模板字面量 → 插值求值 → CSS 文本 → hash → `StyleSheet` `insertRule` → className；`StyleSheetManager`
+- emotion：`serializeStyles` → `@emotion/hash` → `insertStyles`；`createCache` 的 `inserted` / `registered`；stylis 预处理
+- 动态 props 插值的真实代价：静态 vs 动态、props 组合膨胀
+- SSR 提取与注水：`ServerStyleSheet`、`CacheProvider` + `extractCritical`（`{ html, css, ids }`）、`hydrate(ids)`、FOUC
+- `useInsertionEffect`：三个 effect 顺序、官方限制、官方定位「给 CSS-in-JS 库作者」
 
-#### 三、工程落地参考
+#### 三、零运行时 CSS-in-JS 全景
 
-```typescript
-// 云函数：直接操作云数据库并云调用发送订阅消息
-// cloudfunctions/reviewPrescription/index.js
-exports.main = async (event) => {
-  const db = cloud.database();
-  await db.collection('prescriptions').doc(event.id).update({ data: { status: 'approved' } });
-  await cloud.openapi.subscribeMessage.send({ // 云调用：免鉴权调用微信开放接口
-    touser: event.openid,
-    templateId: TEMPLATE_ID,
-    data: { thing1: { value: '处方审核已通过' } },
-  });
-};
-```
+- `vanilla-extract`：`style` / `styleVariants` / `recipe`（`@vanilla-extract/recipes`）/ `createTheme` / `createThemeContract`、构建产物与机制
+- `Linaria`：`styled` + `css`、WyW-in-JS 编译、动态值转 CSS 变量、`__wywPreval`
+- `Panda CSS`：`css({...})` 原子类 + `cva`、`defineConfig` tokens、`styled-system` codegen
+- `StyleX`：`stylex.create` / `stylex.props` / `defineVars` / `createTheme`
+- `Compiled`：`css` prop、`@compiled/babel-plugin`、`extractStylesToDirectory`
+- `next-yak`（现名 `@yak/react`）：`@yak/swc`、RSC
+- 零运行时动态性边界：变体枚举 + CSS 变量桥接
 
-```typescript
-// 小程序端调用云函数
-await wx.cloud.callFunction({ name: 'reviewPrescription', data: { id: prescriptionId } });
-```
+#### 四、CSS Modules 与 Tailwind
 
-#### 四、实践演示与验证
+- CSS Modules：hash 输入是「文件路径 + 类名」、`generateScopedName` / `localIdentName`、`composes` / `:global` / typed、`data-status` + CSS 变量动态性
+- Tailwind：`cva` utility-first 最小示例、JIT / content 扫描、`bg-${color}` 丢样式、v4 `@theme` / 自动 content 检测 / `@source` / `@tailwindcss/vite`
+- Tailwind 动态性解法：`cva` + `clsx` 完整组件、CSS 变量桥接、主题切换、边界
+- 与 CSS-in-JS 的融合：Panda / StyleX / Compiled / twind
 
-用云开发快速搭建一个最小化的"用药登记"云函数+云数据库 demo，验证从提交到发送订阅消息的完整链路；对比同一个功能如果改用 `apps/his-api` 自建后端实现，两者的开发耗时和后续可扩展性差异；整理一份"云开发 vs 自建后端"的选型决策清单。
+#### 五、Vue scoped 与 SFC
 
-#### 五、参考
+- `data-v-<hash>` 编译前后产物；`:deep()` / `:slotted()` / `:global()` / `<style module>`
+- `v-bind()` in CSS：编译成带 hash 的 CSS 自定义属性 + 根元素 inline style
+- 为什么 Vue 不需要 CSS-in-JS、React 生态分裂原因
 
-- 微信官方文档《云开发》
-- 腾讯云开发官方文档《云函数》《云数据库》
+#### 六、实践演示、生态与选型
+
+- 同一个标签六种写法 + 产物对比表 + 测量方法
+- 组件库与框架生态：AntD 5 `@ant-design/cssinjs`、MUI / Mantine / Chakra、Radix / shadcn；Next.js App Router `useServerInsertedHTML` + Registry、styled-components v6 RSC 支持
+- 选型：横向对比表、新项目决策路径、老项目去运行时迁移（Linaria / Compiled、分批、codemod、视觉回归、迁移 vs 重构边界、什么时候不该迁）
+
+#### 七、参考
+
+- styled-components / emotion / vanilla-extract / @vanilla-extract/recipes / Linaria / WyW-in-JS / Panda CSS / StyleX / Compiled / @yak/react / Tailwind v4 / cva / Vue SFC CSS / React `useInsertionEffect` / Next.js `useServerInsertedHTML`（均以「搜索关键词」形式给出）
 
 **面试核心问**：
-- 云开发和 Serverless/FaaS 架构是什么关系？
-- 云开发相比自建后端的优势和代价分别是什么？
-- 什么场景应该用云开发，什么场景应该用自建后端？结合业务复杂度和多端复用需求说明。
 
----
+- 运行时 CSS-in-JS 是怎么生成类名并注入样式的？hash 类名如何保证不冲突？
+- `useInsertionEffect` 解决了什么问题？放在 `useLayoutEffect` 里会怎样？它有哪些官方限制？
+- 零运行时 CSS-in-JS 是怎么在构建期抽离样式的？动态性边界在哪？
+- Tailwind 为什么 `bg-${color}` 会丢样式？动态颜色怎么解决？
+- Vue 的 `<style scoped>` 和 `v-bind()` in CSS 分别是怎么实现的？
+- 为什么说零运行时天然兼容 RSC？运行时方案在 App Router 下要做什么？
+- CSS-in-JS、CSS Modules、Tailwind 三种方案怎么选？（新项目 vs 老项目迁移分开答）
 
 }}
 
@@ -70,26 +75,19 @@ await wx.cloud.callFunction({ name: 'reviewPrescription', data: { id: prescripti
 
 ## plans 地址
 
-- @docs\plans\09 miniprogram-series-outline.md
+- @docs\plans\11 frontend-topics-series-outline.md
 
 ## 规则
 
 - 补全内容（保留原有内容，只增不删），保留图片，一些知识点的说明图片可以从网络上获取，尽量使用图片加以说明，这样跟容易学习和理解
-- 将整理后的内容生成公众号文章，输出到 @docs\articles\13 miniprogram
+- 将整理后的内容生成公众号文章，输出到 @docs\articles\15 topics
 - 文章结构：先出大纲等我确认，再逐节写作
 
 ## 注意⚠️
-- 本系列 适用于 5-10年的开发者，想要系统性的学习，并且想要完全掌握 泛客户端：微信小程序系列 相关 的开发者。
+- 本系列 适用于 5-10年的开发者，想要系统性的学习，并且想要完全掌握 前端专题 系列 相关 的开发者。
 - 保留笔记完整代码和图片，一些笔记中没有的配图从网络上搜索。
 - 可以根据你的经验和最佳实践查漏补缺；主线要明确清晰；每个知识点都要由浅入深的彻底讲透，讲明白。
 
-## 补充
-
-全系列以**同一个虚拟的「处方助手」小程序**为案例串联：所有文章里的代码示例、页面路径、数据模型、业务场景都来自这同一个项目，读者读完 12 篇，等于完整走了一遍这个项目的设计。
-
-- **案例设定**：一个「在线问诊 → 电子处方 → 购药支付」的医疗小程序。核心页面路径统一为 `/pages/xxx/index`（如 `/pages/prescription/index` 处方详情、`/pages/payment/index` 支付页、`/pages/result/index` 结果页）；核心数据模型统一为 `Prescription`（处方）、`DrugItem`（药品）、`Order`（订单）等 TypeScript 类型，各篇复用同一套命名。
-- **不新建项目**：仓库里**不落真实的小程序工程**（不建 `project.config.json`、不建 wxml/wxss 等可运行目录）。案例项目只存在于文章的示例代码中，靠「同一套页面路径 + 同一套数据模型 + 同一套命名」形成跨篇一致性。
-- **每篇只补完整代码块**：每篇文章的代码示例都是**完整、可复制、类型正确**的代码块——类型定义有出处、方法体有实现、变量有来源，读者照抄到自己的项目里即可运行；但不要求跨文件真实编译通过，也不以「仓库里能跑起来」为目标。
 
 ```
 

@@ -42,7 +42,7 @@
 | 12 | 设计模式 | 📋 规划中（大纲已定稿 17 篇，详见 `docs/plans/08 design-patterns-series-outline.md`） | — | ④ |
 | 13 | 前端运维 | 📋 规划中（大纲已定稿 18 篇，详见 `docs/plans/10 frontend-ops-series-outline.md`） | — | ⑥ |
 | 14 | AI 工程（应用开发）+ Python | 🚧 进行中（**2026-12 合并为新主线八阶段**，详见 `docs/roadmap/ai-agent-fullstack-roadmap.md`；阶段零「认知与上下文」已完成 17/18 篇，阶段一「Python 学习」0/33，大纲已定稿：`docs/plans/12 python-learning-series-outline.md`） | 17（阶段零） | ★ 同步进行 |
-| 专题 | 前端专题（跨系列） | 📋 规划中（大纲已定稿：首批 28 篇 + 第二批候选 4 篇，详见 `docs/plans/11 frontend-topics-series-outline.md`） | — | 按专题优先级 |
+| 专题 | 前端专题（跨系列） | 🚧 进行中（大纲已定稿：首批 28 篇 + 第二批候选 4 篇，详见 `docs/plans/11 frontend-topics-series-outline.md`；已发布 1 篇） | 1 | 按专题优先级 |
 | — | ~~独立学习路线：Python~~ | 已并入系列 14 新主线阶段一（详见 `docs/roadmap/ai-agent-fullstack-roadmap.md`） | — | — |
 
 > **目录编号说明**：`docs/articles/` 下的目录编号按文件夹顺序递增，与系列编号自 10 起不一一对应：`10 data`=算法（系列 11）、`11 design`=设计模式（系列 12）、`12 ops`=前端运维（系列 13）、`13 miniprogram`=小程序（系列 10）、`14 python`=独立学习路线（无系列编号）、`15 frontend-topics`=前端专题（无系列编号）；AI 工程（系列 14）的文章在 `docs/articles/00 AI/`。

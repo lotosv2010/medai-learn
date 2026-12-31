@@ -24,7 +24,7 @@
 
 | 组 | 编号 | 标题 | 核心主题 | 来源 | 状态 |
 |---|------|------|----------|------|------|
-| 样式与主题 | 01 | CSS-in-JS 深度：运行时 vs 零运行时 | 样式方案原理与选型 | 点名 | ⬜ 待写 |
+| 样式与主题 | 01 | CSS-in-JS 深度：运行时 vs 零运行时 | 样式方案原理与选型 | 点名 | ✅ 已完成 |
 | 样式与主题 | 02 | 前端换肤与主题系统：CSS 变量、Design Token 与多品牌 | 主题体系落地 | 点名 | ⬜ 待写 |
 | 样式与主题 | 03 | 大屏适配与等比缩放：vw/vh/rem/scale 与超宽屏布局 | 大屏布局方案 | 点名 | ⬜ 待写 |
 | 样式与主题 | 04 | 移动端适配与响应式布局：viewport、rem/vw、1px、安全区、DPR、软键盘 | 移动端适配 | 补漏 | ⬜ 待写 |
@@ -69,42 +69,65 @@
 
 **副标题**：样式写进 JS 是进步还是倒退？关键看运行时成本落在哪
 
-> 与已有系列的分工：《03 工程化与构建工具》的 CSS 工程化篇讲 Modules / Tailwind / Design Token 基础，本篇只讲 CSS-in-JS 的运行时机制、零运行时方案与选型。
+> 与已有系列的分工：《03 工程化与构建工具》的 CSS 工程化篇讲 Modules / Tailwind / Design Token 基础，本篇不重复入门用法，只讲**为什么零运行时、动态性怎么解决、成本落在哪**；React commit 阶段的位置见《07 React 18》commit 阶段篇，本篇只讲 `useInsertionEffect` 是给谁开的。
 
-#### 一、使用与实践
+> ✅ 已按「样式方案全景矩阵」重写（约 1200 行 / 53 个代码块）：不再按「使用 / 原理 / 实践」五段式，而是**按方案分章**——每章一类方案：原理 → 代码示例 → 成本 → 面试追问 → 医疗案例；开头是全景分类表，结尾是选型 / 迁移 / 速记表。新增覆盖：emotion SSR（`extractCritical`）、Linaria / Panda CSS / StyleX / Compiled / next-yak（`@yak/react`）示例、CSS Modules hash 生成机制、Tailwind 动态性解法（`cva` + CSS 变量桥接）、Vue `<style scoped>` 编译产物与 `v-bind()` in CSS、RSC + `useServerInsertedHTML`、老项目去运行时迁移。
 
-- 药师工作台需要按角色动态生成药品状态颜色（审核中 / 已通过 / 已驳回），样式依赖运行时 props，传统 class 拼接维护困难
-- React 组件库需要「组件即样式」的封装体验，同时担心运行时样式注入拖慢首屏——引出「运行时 vs 零运行时」的选型
-- 面试高频：「styled-components 怎么实现样式隔离的？」「`useInsertionEffect` 是干嘛的？」
+#### 样式方案全景（按方案分章）
 
-#### 二、设计与原理
+- 开篇：药师工作台药品状态标签 → 传统 class 拼接痛点 → CSS-in-JS 的价值点 → 全景表（运行时开销 × 动态能力）
+- 主线：同一个「药品状态标签」用六种方案各写一遍
 
-- 运行时 CSS-in-JS：`styled-components` / `emotion` 的 `style` 标签注入、hash 类名、动态 props 插值、SSR 样式提取与注水
-- 零运行时：`vanilla-extract` / `Linaria` 在构建期把样式抽成静态 CSS 文件，只保留静态类名引用
-- React 18 的 `useInsertionEffect`：为什么 CSS-in-JS 库需要它——在 DOM 变更前插入样式，避免 `useLayoutEffect` 读布局时样式未生效
-- 样式优先级与层叠、动态主题切换、SSR 首屏闪烁问题
+#### 运行时 CSS-in-JS
 
-#### 三、工程落地参考
+- 一次 `styled.span` 的完整链路：模板字面量 → 插值求值 → CSS 文本 → hash → `StyleSheet` `insertRule` → className；`StyleSheetManager`
+- emotion：`serializeStyles` → `@emotion/hash` → `insertStyles`；`createCache` 的 `inserted` / `registered`；stylis 预处理
+- 动态 props 插值的真实代价：静态 vs 动态、props 组合膨胀
+- SSR 提取与注水：`ServerStyleSheet`、`CacheProvider` + `extractCritical`（`{ html, css, ids }`）、`hydrate(ids)`、FOUC
+- `useInsertionEffect`：三个 effect 顺序、官方限制（仅客户端、ref 未挂载、不能 `setState`、cleanup/setup 逐组件穿插）、官方定位「给 CSS-in-JS 库作者」
 
-- `styled-components` 的 `StyleSheet` / `createStylesheet`（源码路径）
-- `emotion` 的 `insertStyles` 与 `serializeStyles`
-- `useInsertionEffect` 在 React 源码中的标记与执行时机（`ReactFiberCommitWork`）
+#### 零运行时 CSS-in-JS 全景
 
-#### 四、实践演示与验证
+- `vanilla-extract`：`style` / `styleVariants` / `recipe`（`@vanilla-extract/recipes`）/ `createTheme` / `createThemeContract`、构建产物与机制
+- `Linaria`：`styled`（`@linaria/react`）+ `css`（`@linaria/core`）、WyW-in-JS 编译、动态值转 CSS 变量、`__wywPreval`
+- `Panda CSS`：`css({...})` 原子类 + `cva`、`defineConfig` tokens、`styled-system` codegen
+- `StyleX`：`stylex.create` / `stylex.props` / `defineVars` / `createTheme`
+- `Compiled`：`css` prop、`@compiled/babel-plugin`、`extractStylesToDirectory`
+- `next-yak`（现名 `@yak/react`）：`@yak/swc`、RSC
+- 零运行时动态性边界：变体枚举 + CSS 变量桥接
 
-分别用 `styled-components` 与 `vanilla-extract` 实现同一个「药品状态标签」组件，对比构建产物（是否有运行时代码）、首屏样式注入时机与 bundle 体积。
+#### CSS Modules 与 Tailwind
 
-#### 五、参考
+- CSS Modules：hash 输入是「文件路径 + 类名」、`generateScopedName` / `localIdentName`、`composes` / `:global` / typed、`data-status` + CSS 变量动态性
+- Tailwind：`cva` utility-first 最小示例、JIT / content 扫描、`bg-${color}` 丢样式、v4 `@theme` / 自动 content 检测 / `@source` / `@tailwindcss/vite`
+- Tailwind 动态性解法：`cva` + `clsx` 完整组件、CSS 变量桥接（`bg-[var(--tag-bg)]` + `style`）、主题切换、边界
+- 与 CSS-in-JS 的融合：Panda / StyleX / Compiled / twind
 
-- styled-components / emotion / vanilla-extract / Linaria 官方文档
-- React 官方文档 `useInsertionEffect`
+#### Vue scoped 与 SFC
+
+- `data-v-<hash>` 编译前后产物；`:deep()` / `:slotted()` / `:global()` / `<style module>`
+- `v-bind()` in CSS：编译成带 hash 的 CSS 自定义属性 + 根元素 inline style
+- 为什么 Vue 不需要 CSS-in-JS、React 生态分裂原因
+
+#### 实践演示、生态与选型
+
+- 同一个标签六种写法 + 产物对比表 + 测量方法（`vite build` / `source-map-explorer` / DevTools / `document.styleSheets`）
+- 组件库与框架生态：AntD 5 `@ant-design/cssinjs`、MUI / Mantine / Chakra 基于 emotion、Radix / shadcn；Next.js App Router `useServerInsertedHTML` + Registry、styled-components v6 RSC 支持
+- 选型：横向对比表、新项目决策路径、老项目去运行时迁移（Linaria / Compiled 语法兼容替换、分批、codemod、视觉回归、迁移 vs 重构边界、什么时候不该迁）
+
+#### 参考
+
+- styled-components / emotion / vanilla-extract / @vanilla-extract/recipes / Linaria / WyW-in-JS / Panda CSS / StyleX / Compiled / @yak/react / Tailwind v4 / cva / Vue SFC CSS / React `useInsertionEffect` / Next.js `useServerInsertedHTML`（均以「搜索关键词」形式给出）
 
 **面试核心问**：
 
 - 运行时 CSS-in-JS 是怎么生成类名并注入样式的？hash 类名如何保证不冲突？
-- `useInsertionEffect` 解决了什么问题？放在 `useLayoutEffect` 里会怎样？
-- 零运行时 CSS-in-JS 是怎么在构建期抽离样式的？
-- CSS-in-JS、CSS Modules、Tailwind 三种方案怎么选？
+- `useInsertionEffect` 解决了什么问题？放在 `useLayoutEffect` 里会怎样？它有哪些官方限制？
+- 零运行时 CSS-in-JS 是怎么在构建期抽离样式的？动态性边界在哪？
+- Tailwind 为什么 `bg-${color}` 会丢样式？动态颜色怎么解决？
+- Vue 的 `<style scoped>` 和 `v-bind()` in CSS 分别是怎么实现的？
+- 为什么说零运行时天然兼容 RSC？运行时方案在 App Router 下要做什么？
+- CSS-in-JS、CSS Modules、Tailwind 三种方案怎么选？（新项目 vs 老项目迁移分开答）
 
 ---
 
